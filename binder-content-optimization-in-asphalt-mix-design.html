@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Binder Content Optimization in Asphalt Mix Design</title>
+<style>
+:root {
+  --bg: #ffffff;
+  --fg: #1c1c1c;
+  --ink: #1c1c1c;
+  --muted: #5b6472;
+  --sub: #5b6472;
+  --border: #e4e0da;
+  --line: #e4e0da;
+  --table-border: #8a857d;
+  --chip: #f1ede6;
+  --code: #f4f4f0;
+  --accent: #7a4a63;
+  --link: #2456c7;
+  --sidebar-bg: #23222a;
+  --sidebar-ink: #eae7e2;
+  --sidebar-sub: #9d97a8;
+  --sidebar-line: rgba(255, 255, 255, 0.1);
+  --sidebar-active: #c98fa8;
+  --sidebar-width: 300px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; padding: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+/* a11y: focus-visible (light content + dark sidebar) + skip link (FR-OB-14.1) */
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.sidebar :focus-visible { outline: 2px solid var(--sidebar-active); outline-offset: 2px; }
+.skip-link { position: absolute; left: -9999px; top: 0; background: var(--bg);
+  color: var(--link); padding: .5rem 1rem; border: 1px solid var(--border); z-index: 100; }
+.skip-link:focus { left: 0; }
+
+/* layout shell (adapted from example/00_table_of_contents.html) */
+.shell { display: flex; min-height: 100vh; }
+.sidebar { position: sticky; top: 0; align-self: flex-start; width: var(--sidebar-width);
+  flex: 0 0 var(--sidebar-width); height: 100vh; overflow-y: auto; background: var(--sidebar-bg);
+  color: var(--sidebar-ink); padding: 28px 20px 40px;
+  font-family: "Helvetica Neue", Arial, sans-serif; }
+.sidebar-head { margin-bottom: 18px; padding-bottom: 16px;
+  border-bottom: 1px solid var(--sidebar-line); }
+.brand-kicker { margin: 0 0 6px; letter-spacing: .14em; text-transform: uppercase;
+  font-size: .72rem; color: var(--sidebar-active); font-weight: 700; }
+.brand-title { margin: 0 0 8px; font-size: 1.1rem; line-height: 1.3; font-weight: 700;
+  color: var(--sidebar-ink); }
+.brand-count { margin: 0; font-size: .8rem; color: var(--sidebar-sub); }
+.sidebar-filter { width: 100%; padding: .5rem .7rem; margin: 0 0 16px; font: inherit;
+  font-size: .85rem; color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--sidebar-line); border-radius: 6px; }
+.sidebar-filter::placeholder { color: var(--sidebar-sub); }
+.content { flex: 1 1 auto; min-width: 0; padding: 48px 56px 120px; max-width: none; }
+.nav-toggle { display: none; }
+
+/* sidebar hierarchy tree: native <details>, indent capped for 375px (FR-OB-6.4) */
+.tree, .tree ul { list-style: none; margin: 0; padding: 0; }
+.tree li { padding: 1px 0; }
+.tree ul { margin-left: .3rem; padding-left: .6rem; border-left: 1px solid var(--sidebar-line); }
+.tree a { display: inline-block; color: var(--sidebar-sub); text-decoration: none;
+  padding: 3px 6px; border-radius: 5px; overflow-wrap: break-word; word-break: break-word; }
+.tree a:hover { color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06); }
+.tree a.active { color: var(--sidebar-ink); font-weight: 700;
+  border-left: 3px solid var(--sidebar-active); padding-left: 6px;
+  background: rgba(201, 143, 168, 0.16); }
+.tree details { display: inline; }
+.tree summary { list-style: none; cursor: pointer; color: var(--sidebar-sub);
+  user-select: none; padding: 0 4px; display: inline-block; }
+.tree summary::-webkit-details-marker { display: none; }
+.tree details[open] > summary { color: var(--sidebar-ink); }
+.tree li[hidden] { display: none; }
+
+/* content typography */
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+/* WCAG 1.4.1 (FR-OB-14.2, amended 2026-09-29): a link in running text is underlined, not
+   marked by colour alone. `:where` keeps the rule at the weight of `a`, so `sup a` and `.tag`
+   keep their own style; nav (breadcrumb, page TOC, sidebar) is chrome. */
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)) {
+  text-decoration: underline; }
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)):hover {
+  text-decoration-thickness: 2px; }
+h1 { font-size: 1.75rem; line-height: 1.25; margin: .1em 0 .4em;
+  border-bottom: 3px solid var(--accent); padding-bottom: .35em; color: var(--ink); }
+h2 { font-size: 1.25rem; color: var(--accent); margin-top: 2rem; padding-bottom: .3rem;
+  border-bottom: 1px solid var(--border); }
+h3 { font-size: 1.05rem; color: var(--sub); }
+p, li { color: var(--ink); }
+blockquote { margin: 1rem 0; padding: .1rem 1rem; border-left: 3px solid var(--border);
+  color: var(--muted); }
+hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+code { background: var(--code); padding: .1em .35em; border-radius: 4px; font-size: .9em; }
+pre { background: var(--code); padding: .75rem 1rem; border-radius: 6px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+
+/* tables keep display:table; each sits in a focusable, named div.table-scroll region that
+   scrolls instead (FR-OB-5.1, amended 2026-09-28) */
+table { border-collapse: collapse; }
+div.table-scroll { overflow-x: auto; margin: 1rem 0; }
+div.table-scroll:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+th, td { border: 1px solid var(--table-border); padding: .35rem .65rem; text-align: left; }
+th { background: var(--chip); color: var(--fg); }
+caption { text-align: left; font-weight: 600; padding-bottom: .35rem; color: var(--fg); }
+
+/* images capped to the content column (FR-OB-3.4) */
+img { max-width: 100%; height: auto; display: block; margin: 1rem 0;
+  border: 1px solid var(--border); border-radius: 4px; }
+article img { max-width: 100%; height: auto; }
+figure { margin: 1.4em 0; }
+figcaption { font-size: .86rem; color: var(--sub); margin-top: .5em; font-style: italic; }
+
+/* concept-viewer content classes, retuned to the light content palette */
+nav { margin-bottom: 1.5rem; font-size: .9rem; }
+.muted { color: var(--muted); }
+.meta { margin: .25rem 0 1.75rem; padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--border); font-size: .85rem; color: var(--muted); }
+.meta div { margin-top: .2rem; }
+.tag { display: inline-block; background: var(--chip); border: 1px solid var(--border);
+  border-radius: 999px; padding: 0 .6em; font-size: .74rem; color: var(--muted);
+  margin: 0 .15rem .15rem 0; white-space: nowrap; }
+a.tag:hover { text-decoration: none; color: var(--fg); border-color: var(--muted); }
+.src { font-size: .78em; color: var(--muted); }
+a.src { color: var(--link); }
+.missing { color: var(--muted); border-bottom: 1px dotted var(--muted); cursor: help; }
+.breadcrumb { color: var(--muted); }
+.breadcrumb a { color: var(--link); }
+.breadcrumb .crumb-sep { margin: 0 .35em; color: var(--muted); }
+.breadcrumb .crumb-current { color: var(--fg); }
+.part-of { color: var(--muted); }
+.part-of::before { content: "\2193 "; }
+.subconcepts { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts::before { content: "\25b8 "; }
+
+/* citation rules */
+sup a { text-decoration: none; color: var(--link); }
+.references { margin-top: 2.5rem; font-size: .9rem; }
+.references li { margin: .35rem 0; overflow-wrap: anywhere; }
+.references li:target { background: var(--chip); outline: 2px solid var(--accent); }
+.page-toc { border: 1px solid var(--border); border-radius: 6px; padding: .55rem .9rem;
+  margin: 1.25rem 0 1.75rem; background: var(--chip); font-size: .9rem; }
+.page-toc-title { margin: 0 0 .3rem; font-size: .72rem; text-transform: uppercase;
+  letter-spacing: .05em; color: var(--muted); }
+.page-toc ul { margin: 0; padding-left: 1.15rem; }
+.page-toc ul ul { padding-left: 1rem; }
+.page-toc li { margin: .12rem 0; }
+.sources-toggle { margin: .2rem 0; }
+.sources-toggle > summary { cursor: pointer; color: var(--muted); }
+.sources-toggle > summary:hover { color: var(--fg); }
+.sources-body { margin-top: .35rem; }
+.subconcepts-toggle { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts-toggle > summary { cursor: pointer; }
+.subconcepts-body { margin-top: .4rem; }
+
+/* responsive: off-canvas sidebar */
+@media (max-width: 900px) {
+  .content { padding: 40px 24px 100px; max-width: 100%; }
+}
+@media (max-width: 760px) {
+  .nav-toggle { display: block; position: fixed; top: 14px; left: 14px; z-index: 40;
+    background: var(--sidebar-bg); color: var(--sidebar-ink); border: none;
+    border-radius: 20px; padding: 10px 16px; font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: .85rem; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+  .shell { display: block; }
+  .sidebar { position: fixed; top: 0; left: 0; height: 100vh; z-index: 30;
+    transform: translateX(-100%); transition: transform .2s ease;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.3); }
+  .sidebar.open { transform: translateX(0); }
+  .content { padding: 84px 20px 100px; }
+}
+
+/* print */
+@media print {
+  .sidebar, .nav-toggle { display: none; }
+  .shell { display: block; }
+  .content { padding: 0; max-width: 100%; }
+}
+
+/* reduced motion (FR-OB-14.3) */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; animation: none !important; }
+}
+/* figures: neat max size + centered, with its caption; click-to-zoom lightbox overlay.
+   Inert on figure-free pages (no `article img` -> no handlers). Self-contained, no loads. */
+article img { max-width: 100%; max-height: 20rem; width: auto; height: auto;
+  margin: 1.1rem auto; display: block; cursor: zoom-in; border-radius: 6px;
+  border: 1px solid rgba(128,128,128,.28); }
+article p:has(img) { text-align: center; }
+article p:has(img) em { color: var(--sub); font-size: .9rem; line-height: 1.5; }
+#lightbox { position: fixed; inset: 0; z-index: 3000; display: none;
+  flex-direction: column; align-items: center; justify-content: center; gap: 1.1rem;
+  padding: 3rem 1.5rem; background: rgba(0,0,0,.9); cursor: zoom-out; }
+#lightbox.open { display: flex; }
+#lightbox img { max-width: 94vw; max-height: 80vh; width: auto; height: auto;
+  object-fit: contain; border-radius: 4px; box-shadow: 0 8px 44px rgba(0,0,0,.6); }
+#lightbox .lb-cap { color: #f1f1f1; max-width: 58rem; text-align: center;
+  font-size: .95rem; line-height: 1.5; }
+#lightbox .lb-close { position: fixed; top: .6rem; right: 1rem; color: #fff;
+  font: 400 2.2rem/1 system-ui, sans-serif; background: none; border: 0;
+  cursor: pointer; opacity: .85; }
+#lightbox .lb-close:focus-visible { outline: 2px solid #ffffff; }
+/* concept-compliance figures (FR-OB-14.8): the image centred and capped by `article img`; the
+   figcaption styled as the `<p><img><em>` caption line; the long description a native
+   disclosure (ring: :focus-visible). */
+figure.cmp-figure { text-align: center; }
+figure.cmp-figure figcaption { color: var(--sub); font-size: .9rem; line-height: 1.5;
+  font-style: italic; }
+details.cmp-longdesc > summary { cursor: pointer; color: var(--muted); }
+/* the lightbox opener LIGHTBOX_JS puts after each image: a native button, shown while it has
+   keyboard focus (mouse users click the image, as before) */
+.lb-open { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.lb-open:focus-visible { position: static; display: block; width: auto; height: auto;
+  margin: 0 auto 1rem; padding: .2rem .7rem; overflow: visible; clip-path: none;
+  font: inherit; font-size: .85rem; color: var(--link); background: var(--bg);
+  border: 1px solid var(--border); border-radius: 4px; cursor: zoom-in; }
+
+/* FR-MH-5.1: parent_relation typed-edge chip + reading sub-line (md->html reverse builder) */
+.edge { display: inline-block; margin-left: .5em; padding: 0 .55em; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--chip); color: var(--muted);
+  font-size: .72rem; white-space: nowrap; vertical-align: baseline; }
+.edge-taxonomic { border-color: #6b7fd7; color: #4a5fc0; }
+.edge-evaluative { border-color: #d78f6b; color: #b5673f; }
+.edge-attributive { border-color: #6bb2d7; color: #3f86b5; }
+.edge-compositional { border-color: #7ac07a; color: #4a9a4a; }
+.edge-causal { border-color: #c07a9a; color: #a04a72; }
+.edge-reading { font-size: .8rem; color: var(--muted); font-style: italic; margin-top: .15rem; }
+
+/* FR-MH-17: per-page under-construction badge (md->html reverse builder) */
+#uc-banner{position:fixed;top:14px;right:14px;z-index:100000;display:inline-flex;align-items:center;
+  gap:.45em;padding:.5em .9em;background:#ffcf33;color:#1a1a1a;border:2px solid #1a1a1a;border-radius:10px;
+  font:700 .82rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:.03em;
+  text-transform:uppercase;box-shadow:0 3px 12px rgba(0,0,0,.28);pointer-events:none;user-select:none}
+@media (prefers-reduced-motion:no-preference){#uc-banner{animation:uc-bob 1.8s ease-in-out infinite}
+  @keyframes uc-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}}
+@media (max-width:760px){#uc-banner{top:10px;right:10px;font-size:.72rem;padding:.4em .7em}}
+</style>
+</head>
+<body>
+<!-- Generated by output-builder 1.0 from corpus: /private/var/folders/xw/2czr5dw570s6ch6fmb3rxllh0000gn/T/tmp.4Ih7Ms1p2U -->
+<a class="skip-link" href="#content">Skip to content</a>
+<button id="navToggle" class="nav-toggle" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">&#9776; Concepts</button>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Concept hierarchy">
+<div class="sidebar-head">
+<p class="brand-kicker">Wiki</p>
+<p class="brand-title">Concepts</p>
+<p class="brand-count">91 concepts</p>
+</div>
+<input id="filter" class="sidebar-filter" type="search" aria-label="Filter concepts by title, tag, or alias" placeholder="Filter concepts…">
+<ul class="tree" id="tree"><li><a href="fhwa-asphalt-pavement-guides.html">FHWA Asphalt Pavement Guides (Sustainability, Recycled Tire Rubber, LTPP Laboratory Testing)</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="sustainable-pavement-materials-and-mixtures.html">Sustainable Pavement Materials and Mixtures</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binders-and-mixtures.html">Asphalt Binders and Mixtures</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-production-and-utilization.html">Asphalt Production and Utilization</a></li><li><a href="binder-content-optimization-in-asphalt-mix-design.html" class="active" aria-current="page">Binder Content Optimization in Asphalt Mix Design</a></li><li><a href="gtr-modified-asphalt-binder-design.html">GTR Modified Asphalt Binder Design</a></li><li><a href="reclaimed-asphalt-material-utilization-in-mixture-design.html">Reclaimed Asphalt Material Utilization in Mixture Design</a></li><li><a href="warm-mix-asphalt-production-management.html">Warm-Mix Asphalt Production Management</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="warm-mix-asphalt-production-technologies.html">Warm-Mix Asphalt Production Technologies</a></li></ul></details></li></ul></details></li><li><a href="sustainable-aggregate-selection-and-material-processing.html">Sustainable Aggregate Selection and Material Processing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-concrete-aggregate-properties-and-applications.html">Recycled Concrete Aggregate Properties and Applications</a></li></ul></details></li><li><a href="sustainable-concrete-mix-design.html">Sustainable Concrete Mix Design</a></li></ul></details></li><li><a href="sustainable-pavement-construction.html">Sustainable Pavement Construction</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="construction-emissions.html">Construction Emissions</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="construction-traffic-delays-and-emissions.html">Construction Traffic Delays and Emissions</a></li><li><a href="energy-efficiency-in-pavement-construction.html">Energy Efficiency in Pavement Construction</a></li></ul></details></li><li><a href="nondestructive-testing-in-asphalt-pavement-quality-assurance.html">Nondestructive Testing in Asphalt Pavement Quality Assurance</a></li><li><a href="pavement-construction-noise-and-emissions.html">Pavement Construction Noise and Emissions</a></li><li><a href="timely-joint-sawing.html">Timely Joint Sawing</a></li><li><a href="two-lift-paving-environmental-sustainability.html">Two-Lift Paving Environmental Sustainability</a></li></ul></details></li><li><a href="pavement-maintenance-rehabilitation-and-end-of-life.html">Pavement Maintenance, Rehabilitation and End of Life</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-end-of-life-options.html">Concrete Pavement End-of-Life Options</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-reuse.html">Concrete Pavement Reuse</a></li></ul></details></li><li><a href="foamed-asphalt-recycling-technique.html">Foamed Asphalt Recycling Technique</a></li><li><a href="sustainable-pavement-maintenance-practices.html">Sustainable Pavement Maintenance Practices</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-preservation-and-rehabilitation.html">Concrete Pavement Preservation and Rehabilitation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="bonding-quality-in-concrete-overlays.html">Bonding Quality in Concrete Overlays</a></li><li><a href="diamond-grinding-surface-texture-enhancement.html">Diamond Grinding Surface Texture Enhancement</a></li><li><a href="dowel-bar-load-transfer-enhancement.html">Dowel Bar Load Transfer Enhancement</a></li><li><a href="drainable-material-use-in-pavement-maintenance.html">Drainable Material Use in Pavement Maintenance</a></li><li><a href="slab-stabilization-and-repair-techniques.html">Slab Stabilization and Repair Techniques</a></li></ul></details></li><li><a href="asphalt-overlay-environmental-burden.html">Asphalt Overlay Environmental Burden</a></li><li><a href="crack-sealing-and-chip-sealing.html">Crack Sealing and Chip Sealing</a></li><li><a href="environmental-impact-of-preservation-treatments.html">Environmental Impact of Preservation Treatments</a></li><li><a href="hot-in-place-recycling-process.html">Hot In-Place Recycling Process</a></li><li><a href="ultra-thin-bonded-wearing-course-application.html">Ultra-Thin Bonded Wearing Course Application</a></li></ul></details></li></ul></details></li><li><a href="material-testing-methods.html">LTPP Laboratory Test Methods for Pavement Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binder-characterization.html">Laboratory Characterization of Asphalt Binders</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binder-rheological-testing.html">Asphalt Binder Rheological Testing</a></li><li><a href="asphalt-cement-recovery-and-testing.html">Asphalt Cement Recovery and Testing</a></li><li><a href="asphalt-viscosity-measurement.html">Asphalt Viscosity Measurement</a></li></ul></details></li><li><a href="seal-and-sealant-material-testing.html">Seal and Sealant Material Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="emulsified-asphalt-testing-procedures.html">Emulsified Asphalt Testing Procedures</a></li><li><a href="joint-sealant-evaluation-protocol.html">Joint Sealant Evaluation Protocol</a></li><li><a href="slurry-seal-testing-procedures.html">Slurry Seal Testing Procedures</a></li></ul></details></li><li><a href="aggregate-sieve-analysis-and-specific-gravity-testing.html">Aggregate Sieve Analysis and Specific Gravity Testing</a></li><li><a href="environmental-control-in-specimen-testing.html">Environmental Control in Specimen Testing</a></li><li><a href="pavement-material-sampling-and-testing.html">Pavement Material Sampling and Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="aggregate-sample-separation-protocol.html">Aggregate Sample Separation Protocol</a></li><li><a href="ltpp-subgrade-and-base-material-testing.html">LTPP Subgrade and Base Material Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-specimen-dimensional-reporting.html">LTPP Specimen Dimensional Reporting</a></li></ul></details></li><li><a href="mold-usage-in-testing-procedures.html">Mold Usage in Testing Procedures</a></li><li><a href="permeability-testing-of-unbound-granular-layers.html">Permeability Testing of Unbound Granular Layers</a></li></ul></details></li><li><a href="standardized-asphalt-concrete-testing-procedures.html">Standardized Asphalt Concrete Testing Procedures</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="resilient-modulus-testing.html">Resilient Modulus, Creep Compliance and Indirect Tensile Strength Testing of Asphalt Concrete (LTPP P07)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="mechanical-testing-data-organization-and-analysis.html">Mechanical Test Data Files and Deformation Analysis (LTPP P07)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-testing-data-file-standards.html">Asphalt Testing Data File Standards</a></li><li><a href="body-deformation-regression-analysis.html">Body Deformation Regression Analysis</a></li><li><a href="cycle-deformation-normalization.html">Cycle Deformation Normalization</a></li><li><a href="data-averaging-for-deformation-analysis.html">Data Averaging for Deformation Analysis</a></li><li><a href="subscript-convention-for-specimen-and-cycle-numbers.html">Subscript Convention for Specimen and Cycle Numbers</a></li></ul></details></li><li><a href="axial-load-measurement.html">Axial Load Measurement</a></li><li><a href="creep-testing-load-application.html">Creep Testing Load Application</a></li><li><a href="indirect-tensile-strength-calculation.html">Indirect Tensile Strength Calculation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="failure-load-determination.html">Failure Load Determination</a></li></ul></details></li></ul></details></li><li><a href="asphalt-concrete-testing-protocols.html">Asphalt Concrete Testing Protocols</a></li><li><a href="test-specimen-preparation.html">Test Specimen Preparation</a></li><li><a href="water-absorption-testing.html">Water Absorption Testing</a></li></ul></details></li><li><a href="standardized-concrete-testing-methods.html">Standardized Concrete Testing Methods</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="portland-cement-testing-protocols.html">Portland Cement Testing Protocols</a></li></ul></details></li></ul></details></li><li><a href="pavement-material-analysis-quality-control.html">Pavement Material Analysis Quality Control</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-test-assignment-and-protocol-usage.html">LTPP Test Assignment and Protocol Usage</a></li><li><a href="ltpp-test-documentation-and-reporting.html">LTPP Test Documentation and Reporting</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-laboratory-data-reporting.html">LTPP Laboratory Data Reporting</a></li><li><a href="sample-identification-and-test-documentation.html">Sample Identification and Test Documentation</a></li><li><a href="si-unit-expression-method.html">SI Unit Expression Method</a></li></ul></details></li><li><a href="pavement-layer-structure-analysis.html">Pavement Layer Structure Analysis</a></li><li><a href="sample-receipt-and-inspection-details.html">Sample Receipt and Inspection Details</a></li></ul></details></li><li><a href="sustainability-in-pavement-design.html">Sustainability in Pavement Design</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-reflectivity-impact-on-thermal-performance.html">Pavement Reflectivity Impact on Thermal Performance</a></li><li><a href="pavement-structural-responsiveness-and-fuel-efficiency.html">Pavement Structural Responsiveness and Fuel Efficiency</a></li><li><a href="permeable-pavement-stormwater-management.html">Permeable Pavement Stormwater Management</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="porous-pavement-structural-advantages.html">Porous Pavement Structural Advantages</a></li></ul></details></li></ul></details></li><li><a href="sustainability-in-pavement-life-cycle.html">Sustainability in Pavement Life Cycle</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-sustainability-practices.html">Pavement Sustainability Practices</a></li><li><a href="sustainability-measurement-and-risk-assessment.html">Sustainability Measurement and Risk Assessment</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-cost-analysis.html">Life-Cycle Cost Analysis</a></li><li><a href="pavement-life-cycle-assessment-frameworks.html">Pavement Life Cycle Assessment Frameworks</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="environmental-impact-allocation-in-pavement-systems.html">Environmental Impact Allocation in Pavement Systems</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-material-benefit-allocation.html">Recycled Material Benefit Allocation</a></li></ul></details></li></ul></details></li><li><a href="sustainable-pavement-life-cycle-analysis.html">Sustainable Pavement Life Cycle Analysis</a></li></ul></details></li></ul></details></li></ul></details></li></ul>
+</nav>
+<main class="content" id="content" tabindex="-1">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">All concepts</a><span class="crumb-sep">›</span><a href="fhwa-asphalt-pavement-guides.html">FHWA Asphalt Pavement Guides (Sustainability, Recycled Tire Rubber, LTPP Laboratory Testing)</a><span class="crumb-sep">›</span><a href="sustainable-pavement-materials-and-mixtures.html">Sustainable Pavement Materials and Mixtures</a><span class="crumb-sep">›</span><a href="asphalt-binders-and-mixtures.html">Asphalt Binders and Mixtures</a><span class="crumb-sep">›</span><span class="crumb-current">Binder Content Optimization in Asphalt Mix Design</span></nav>
+<article><h1>Binder Content Optimization in Asphalt Mix Design</h1>
+<div class="meta"><div class="part-of">Part of: <a href="asphalt-binders-and-mixtures.html">Asphalt Binders and Mixtures</a> <span class="edge edge-taxonomic" title="Binder Content Optimization in Asphalt Mix Design is a topic under Asphalt Binders and Mixtures.">is-subtopic-of</span></div><div class="edge-reading">Binder Content Optimization in Asphalt Mix Design is a topic under Asphalt Binders and Mixtures.</div><div><a class="tag" href="index.html?q=balanced-mixture-design">balanced-mixture-design</a><a class="tag" href="index.html?q=asphalt-pavement-construction">asphalt-pavement-construction</a><a class="tag" href="index.html?q=performance-tests">performance-tests</a><a class="tag" href="index.html?q=binder-content">binder-content</a><a class="tag" href="index.html?q=durability-and-stability">durability-and-stability</a></div><div>Created 2026-11-23 · Updated 2026-12-02</div></div>
+<p>Binder content optimization is a performance‑based design strategy that selects a single binder level to balance the opposite extremes of an asphalt mixture—excessive softness that leads to early‑life rutting and shoving, and excessive brittleness that causes premature cracking, raveling, moisture damage, and poor compaction[<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>][<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]. It establishes a maximum binder content that must satisfy a high‑temperature rutting criterion (e.g., high‑temperature wheel tracking or Hamburg Wheel‑Track testing) and a minimum binder content that must meet a low‑temperature cracking criterion (e.g., bending beam rheometer testing), calibrating the effective binder volume (V_be) against the aggregate gradation and any reclaimed or modified binder constituents[<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>][<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]. The finalized mix is then verified through the required performance and moisture‑damage tests to ensure the necessary workability, durability, and compliance with state DOT specifications across diverse mixture types and binder grades[<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>][<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>].</p>
+
+<nav class="page-toc" aria-label="On this page"><p class="page-toc-title">Contents</p><ul><li><a href="#purpose-and-design-objectives">Purpose and design objectives</a></li><li><a href="#scope-and-applicability">Scope and applicability</a></li><li><a href="#design-inputs-and-requirements">Design inputs and requirements</a></li><li><a href="#design-methods-and-criteria">Design methods and criteria</a></li><li><a href="#materials-and-mixture-design">Materials and mixture design</a></li><li><a href="#drainage-environment-and-accessibility">Drainage, environment, and accessibility</a></li><li><a href="#verification-and-expected-performance">Verification and expected performance</a></li></ul></nav>
+<details class="sources-toggle"><summary>Sources (2)</summary><div class="sources-body"><a href="#ref-1">Towards Sustainable Pavement Systems: A Reference Document (2015)</a>, <a href="#ref-2">Recycled Tire Rubber – Hybrid GTR Binders and Dry Added GTR How to use them in Asphalt Pavement Mixtures (2021)</a></div></details>
+
+<h2 id="purpose-and-design-objectives">Purpose and design objectives</h2>
+<p>Binder content optimization is directed at the fundamental engineering challenge of avoiding the two opposite extremes of an asphalt mixture—excessive softness that leads to early‑life rutting and shoving, and excessive brittleness that causes premature cracking, raveling, moisture damage and poor compaction. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>][<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>] The approach seeks to select a final binder content based on the relationship between binder volume and the other mixture proportions so that the aggregate skeleton can fully absorb the binder, providing sufficient resistance to deformation while retaining the flexibility needed at low temperatures. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>][<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>] To achieve this, the Balanced Mixture Design (BMD) establishes a maximum binder content that must satisfy a rutting criterion, typically verified with a high‑temperature wheel tracking (HWTT) test, and a minimum binder content that must meet a cracking criterion, often evaluated with low‑temperature bending beam rheometer (BBR) testing. [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>] By calibrating the effective binder volume (V_be) together with the aggregate gradation, the design ensures that the binder is fully utilized within the aggregate framework, delivering the workability required for construction and the durability needed to resist permanent deformation, fatigue, low‑temperature cracking, and moisture‑induced distress. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>][<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>] The inclusion of moisture‑damage performance tests alongside the stability and durability tests further guards against moisture‑related stripping, completing the performance‑based strategy that aims to deliver a pavement capable of withstanding rutting, cracking, and moisture damage throughout its service life. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>][<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>] In this way, binder content optimization addresses the need for a mixture that performs adequately during the early years, when excess binder would otherwise cause deformation, and continues to provide long‑term resistance to cracking and other distresses, thereby meeting the overall performance objectives of modern state DOT specifications. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>][<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]</p>
+<p>The following figure illustrates the balanced mixture design approach used to optimize binder content.</p>
+<!-- concept-compliance:begin fig=27360277 n=1 -->
+<figure class="cmp-figure" id="cmp-binder-content-optimization-in-asphalt-mix-design-1">
+<img src="assets/binder-content-optimization-in-asphalt-mix-design/2736027786cf3e4c311822dff1a7822d08ab8a092a815affe7db3867c4e17bef.jpg" alt="Graph showing the intersection of durability and stability curves to determine the acceptable asphalt binder range." aria-describedby="cmp-binder-content-optimization-in-asphalt-mix-design-1-ld">
+<figcaption>Graphical representation of the balanced mixture design approach showing the relationship between asphalt content and mixture performance. [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]</figcaption>
+</figure>
+<div id="cmp-binder-content-optimization-in-asphalt-mix-design-1-ld" hidden>
+<p>A line chart plots asphalt content on the horizontal axis against two performance metrics on the vertical axes. The left vertical axis represents Cracking Resistance, and the right vertical axis represents Rutting Resistance. A solid line labeled Durability Curve rises from left to right, indicating that cracking resistance increases with asphalt content. A dashed line labeled Stability Curve falls from left to right, indicating that rutting resistance decreases as asphalt content increases.</p>
+<p>Horizontal dashed lines indicate Minimum Allowable Durability and Minimum Allowable Stability for Given Traffic Loading. Vertical dashed lines drop from the intersection points of these minimums with the curves to the horizontal axis, marking the MIN and MAX limits. The region between these limits is labeled Acceptable Asphalt Binder Range.</p>
+</div>
+<details class="cmp-longdesc">
+<summary>Text description of this figure</summary>
+<p>A line chart plots asphalt content on the horizontal axis against two performance metrics on the vertical axes. The left vertical axis represents Cracking Resistance, and the right vertical axis represents Rutting Resistance. A solid line labeled Durability Curve rises from left to right, indicating that cracking resistance increases with asphalt content. A dashed line labeled Stability Curve falls from left to right, indicating that rutting resistance decreases as asphalt content increases.</p>
+<p>Horizontal dashed lines indicate Minimum Allowable Durability and Minimum Allowable Stability for Given Traffic Loading. Vertical dashed lines drop from the intersection points of these minimums with the curves to the horizontal axis, marking the MIN and MAX limits. The region between these limits is labeled Acceptable Asphalt Binder Range.</p>
+</details>
+<!-- concept-compliance:end -->
+
+<p>The figure displays a graph with Asphalt Content on the horizontal axis and two vertical axes representing Cracking Resistance and Rutting Resistance. A dashed Stability Curve shows rutting resistance decreasing as asphalt content increases, while a solid Durability Curve shows cracking resistance increasing with asphalt content.</p>
+<p><small>[1] — Ch. 11 (pp. 75–76); [2] — BACKGROUND (pp. 10–11), BMD Example and Considerations (pp. 22–29), Balanced Mixture Design (pp. 20–22)</small></p>
+<p>The design must first align the binder content with the intended functional role of the pavement layer, selecting a mixture type and binder grade appropriate for drainage, structural support, or fatigue‑resistant applications [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. Functionally, the mixture must be capable of passing the prescribed performance tests that simulate the expected traffic loads, climate, and aging for the intended location, demonstrating that the selected binder amount provides the necessary workability and resistance to the targeted distress modes [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]. Structurally, the mix must deliver sufficient stability so that permanent deformation such as rutting does not develop under service loads, avoiding the excess‑binder condition that can lead to early‑life rutting and shoving while also preventing the insufficient‑binder condition that would compromise compaction and load‑bearing capacity [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>][<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]. In terms of durability, the mixture must resist fatigue‑related cracking, low‑temperature cracking, and moisture‑induced damage throughout its design life, balancing the risk of too little binder that causes early cracking, raveling, and water damage with the risk of too much binder that can accelerate aging‑related stiffness loss [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>][<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]. Safety considerations require that the surface remain skid‑resistant and provide a smooth, comfortable ride for users, meeting public expectations for ride quality and minimizing hazards associated with surface distress [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]. Serviceability objectives demand that the pavement satisfy the owner’s service‑life requirements by delivering a durable, smooth riding surface at a competitive cost and with minimal environmental impact over an extended period, thereby supporting long‑term performance and economic viability [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]. By balancing these functional, structural, durability, safety, and serviceability goals, the binder content optimization process ensures a stable, crack‑free riding surface that is protected from moisture‑related distress and capable of sustaining the anticipated traffic and environmental conditions throughout its intended service life [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>][<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>].</p>
+<p><small>[1] — Ch. 11 (pp. 75–76); [2] — BACKGROUND (pp. 10–11), Balanced Mixture Design (pp. 20–22)</small></p>
+<h2 id="scope-and-applicability">Scope and applicability</h2>
+<p>Binder content optimization through a Balanced Mixture Design is suitable for any asphalt pavement layer, including surface drainage layers, surface layers, structural layers, fatigue‑resistant bottom layers, subsurface drainage layers, and bases for concrete or asphalt pavements, provided the mixture type and binder selection are defined. The method can be applied to dense‑graded, gap‑graded, and open‑graded mixtures, as well as to specialty surface mixes such as stone matrix asphalt, open‑graded friction course, and rich‑bottom asphalt, regardless of their structural position within the pavement. It is appropriate for conventional binders, polymer‑modified binders, rubberized binders, terminal‑blend rubberized binders, and for blends that incorporate ground‑tire‑rubber, recycled asphalt pavement, or reclaimed asphalt shingles, because the blended binder properties must be evaluated. Projects that involve high‑speed traffic on thin permeable layers, open‑graded permeable surfaces, or moisture‑sensitive aggregates are candidates for the approach, as performance‑related testing can verify that the final binder content meets functional and durability requirements. The design process establishes an upper binder content limit to satisfy a rutting criterion and a lower limit to satisfy a cracking criterion, with the ultimate binder level derived from performance tests on appropriately conditioned specimens such as the Hamburg Wheel‑Track test for rutting and the BBR test for low‑temperature cracking. By balancing these limits, the approach mitigates the risk of excess binder that could cause permanent deformation and the risk of insufficient binder that could lead to early cracking, raveling, moisture damage, or poor compaction. The method is independent of anticipated traffic loads, climatic regime, or the specific BMD strategy employed, allowing use of any of the four BMD strategies that combine volumetric design with performance verification, optimization, or pure performance‑based adjustments. It is also applicable to dense‑graded asphalt used as a base, binder, or surface course, as well as to dense‑graded mixtures that serve as the base, binder, or surface layer in conventional pavements. The approach is especially favorable for mixtures with more open gradations, such as SMA and open‑graded friction course, because these gradations facilitate the inclusion of ground‑tire‑rubber or other recycled materials. Although SMA and OGFC are specialty surface mixtures with more limited use compared to dense‑graded asphalt, they are still appropriate candidates for binder content optimization when rubber‑modified binders are employed. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>][<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 75–76); [2] — BACKGROUND (pp. 10–11), BMD Example and Considerations (pp. 22–29), Balanced Mixture Design (pp. 20–22)</small></p>
+<p>When a project&rsquo;s risk profile includes high moisture‑damage potential, aggregates that are especially prone to stripping, or a need to balance durability with extensive recycled content, the simple selection of binder content based solely on volumetric relationships can be insufficient, prompting a shift away from the standard BMD routine. Likewise, when mixtures incorporate ground‑rubber tire (GTR) or polymer‑modified binders—particularly in dense‑graded, gap‑graded, or open‑graded configurations—the conventional volumetric procedures such as Superpave, Marshall, or Hveem often cannot guarantee the combined rutting and cracking performance required, creating another condition where BMD may not locate an acceptable binder content. In these situations the aggregate skeleton may be placed on the fine side of the maximum‑density line, as in a dense‑graded aggregate (DGA) blend, leaving little room for rubber‑modified binder and resulting in an effective binder volume that is too low to provide the needed resistance to permanent deformation and low‑temperature cracking. The presence of moisture damage risk, especially with aggregates that have a high stripping susceptibility, adds the danger of early cracking, raveling, water damage, and inadequate compaction if binder content is not carefully controlled, further limiting the applicability of a purely volumetric BMD approach. When a State DOT imposes limited or no volumetric requirements, or when binder chemistry imposes distinct performance thresholds that cannot be satisfied within the BMD iterative optimization, the process can stall, indicating that an alternative design framework is preferable. Under any of these conditions designers typically move to a performance‑design strategy (often referred to as Approach D) that bases mixture proportions directly on performance test outcomes, or they adopt the alternative route outlined in Approach B of AASHTO PP 105‑20, which calls for a re‑evaluation of aggregate gradation, binder formulation, and binder content. Both alternatives may require repeating the entire mix design with different aggregates, binders, recycled materials, or additives until all volumetric and performance criteria are satisfied, a step that is justified when the original BMD cannot meet the required performance targets. Although advanced materials characterization of the draft mix can be performed to confirm compliance, the added cost and time are only warranted when the project risk profile justifies the extra effort, otherwise a different design approach is more efficient. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>][<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 75–76); [2] — BACKGROUND (pp. 10–11), BMD Example and Considerations (pp. 22–29), Balanced Mixture Design (pp. 20–22)</small></p>
+<h2 id="design-inputs-and-requirements">Design inputs and requirements</h2>
+<p>The selection of a mixture type together with an appropriate Performance Grade (PG) binder forms the primary basis for governing binder content, addressing workability, high‑temperature rutting resistance and low‑temperature cracking resistance. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>][<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>] The optimum binder amount is determined by relating it to the aggregate gradation, the level of reclaimed asphalt pavement or reclaimed asphalt shingles incorporated, and the volumetric proportions required for the targeted performance. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>][<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>] Superpave volumetric design standards AASHTO R 35 and AASHTO M 323 provide the procedural framework used by most State DOTs to select the aggregate blend and to calculate the initial binder content. [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>] The Balanced Mixture Design methodology codified in AASHTO PP 105‑20 adds explicit performance criteria for rutting, cracking and moisture damage that the final binder content must satisfy. [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>] Under the BMD approach the binder content must not exceed a maximum level that would cause the mixture to fail the rutting criterion and must not fall below a minimum level that would cause failure of the low‑temperature cracking criterion. [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>] Performance‑related testing prescribed by the BMD standard, such as Hamburg Wheel‑Track testing for rutting resistance and mixture‑beam BBR testing at –16 °C and –22 °C for stiffness and m‑value, is used to verify that the selected binder content meets those limits. [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>] In addition, the binder itself must conform to the voluntary grading specifications AASHTO M 320 and AASHTO M 332, which define the required high‑ and low‑temperature properties of the PG binder. [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>] Project‑specific constraints may impose additional minimum requirements for binder quality and aggregate properties, and may limit the aggregate gradation to the coarse side of the maximum‑density line. [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>] When supplemental binder is required for non‑bituminous components such as ground tire rubber, the guidelines allow an addition of roughly 0.2 % to 0.3 % to the calculated binder content. [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>] If the project risks justify extra cost and time, advanced material characterization and performance‑related testing are applied to the draft mixture to confirm that the proposed binder content satisfies the project’s durability, moisture‑damage resistance, and long‑term performance objectives. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>] The combined effect of these standards, specifications, performance tests, and project constraints is to prevent excess binder, which can lead to stability problems and permanent deformation, and to avoid insufficient binder, which can cause premature cracking, thereby ensuring a durable, skid‑resistant riding surface. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>][<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]</p>
+<p>The following figure illustrates the rutting resistance performance of various modified asphalt binders as determined by Hamburg Wheel-Track testing.</p>
+<!-- concept-compliance:begin fig=94b70429 n=2 -->
+<figure class="cmp-figure" id="cmp-binder-content-optimization-in-asphalt-mix-design-2">
+<img src="assets/binder-content-optimization-in-asphalt-mix-design/94b7042966ca0a05d175d14c5686cd5f3d844489e3ee3b3215e5c9df1591e372.jpg" alt="Bar chart of rut depth versus passes for five asphalt binder types, showing Hybrid and PG 76-22 performance against a 12.5 mm failure limit." aria-describedby="cmp-binder-content-optimization-in-asphalt-mix-design-2-ld">
+<figcaption>Hamburg Wheel-Track Test results showing rut depth progression for various asphalt binder formulations. [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]</figcaption>
+</figure>
+<div id="cmp-binder-content-optimization-in-asphalt-mix-design-2-ld" hidden>
+<p>A bar chart plots Rut Depth in millimeters on the vertical axis against the number of Passes on the horizontal axis. The vertical axis ranges from 0 to 18 mm. The horizontal axis displays data points at 5000, 10000, 15000, and 20000 passes. A dashed horizontal line indicates a Failure Limit of 12.5 mm.</p>
+<p>Five bar patterns represent different asphalt binder formulations: 20 mesh, 30 mesh, 80 mesh, Hybrid, and PG 76-22. At 20000 passes, the Hybrid binder shows the highest rut depth at approximately 12.5 mm, while the PG 76-22 binder shows a rut depth of approximately 10 mm. The 20 mesh and 30 mesh binders show rut depths near 10 mm, whereas the 80 mesh binder shows a significantly lower rut depth of approximately 3.7 mm.</p>
+</div>
+<details class="cmp-longdesc">
+<summary>Text description of this figure</summary>
+<p>A bar chart plots Rut Depth in millimeters on the vertical axis against the number of Passes on the horizontal axis. The vertical axis ranges from 0 to 18 mm. The horizontal axis displays data points at 5000, 10000, 15000, and 20000 passes. A dashed horizontal line indicates a Failure Limit of 12.5 mm.</p>
+<p>Five bar patterns represent different asphalt binder formulations: 20 mesh, 30 mesh, 80 mesh, Hybrid, and PG 76-22. At 20000 passes, the Hybrid binder shows the highest rut depth at approximately 12.5 mm, while the PG 76-22 binder shows a rut depth of approximately 10 mm. The 20 mesh and 30 mesh binders show rut depths near 10 mm, whereas the 80 mesh binder shows a significantly lower rut depth of approximately 3.7 mm.</p>
+</details>
+<!-- concept-compliance:end -->
+
+<p>The figure displays rut depth measurements for five different asphalt binder types—20 mesh, 30 mesh, 80 mesh, Hybrid, and PG 76-22—plotted against the number of wheel passes up to 20,000.</p>
+<!-- concept-tabular:begin key=35c944be src=fhwa-hif-22-011::tab:2 -->
+<p>The table below specifies the AASHTO M 320 and M 332 grades for rubber-modified binders with varying GTR content.</p>
+<div class="table-scroll" role="region" aria-labelledby="ct-binder-content-optimization-in-asphalt-mix-design-1-cap" tabindex="0"><table class="ct-table" id="ct-binder-content-optimization-in-asphalt-mix-design-1" aria-describedby="ct-binder-content-optimization-in-asphalt-mix-design-1-sum">
+<caption id="ct-binder-content-optimization-in-asphalt-mix-design-1-cap">Binder grades for RMB modified asphalt binders.</caption>
+<thead>
+<tr><th scope="col">Binder</th><th scope="col">AASHTO M 320 Grade</th><th scope="col">AASHTO M 332 Grade</th></tr>
+</thead>
+<tbody>
+<tr><th scope="row">PG 64-22</th><td>PG 64-22</td><td>PG 64S-22</td></tr>
+<tr><th scope="row">5 percent GTR (30 mesh)</th><td>PG 70-22</td><td>PG 64H-22</td></tr>
+<tr><th scope="row">10 percent GTR (30 mesh)</th><td>PG 76-22</td><td>PG 70E-22</td></tr>
+<tr><th scope="row">15 percent GTR (30 mesh)</th><td>PG76-22</td><td>PG 70E-22</td></tr>
+</tbody>
+</table></div>
+
+<p class="ct-summary" id="ct-binder-content-optimization-in-asphalt-mix-design-1-sum">Rows list binder compositions, columns give corresponding AASHTO grades for modified asphalt binders.</p>
+<p class="ct-notes">Notes: Source: Paragon Technical Services, Inc.</p>
+
+<p><em>Source: Recycled Tire Rubber – Hybrid GTR Binders and Dry Added GTR – How to use them in Asphalt Pavement Mixtures, Table 2.</em> [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]</p>
+<!-- concept-tabular:end -->
+
+<p><small>[1] — Ch. 11 (pp. 75–76); [2] — BACKGROUND (pp. 10–11), BMD Example and Considerations (pp. 22–29), Balanced Mixture Design (pp. 20–22)</small></p>
+<h2 id="design-methods-and-criteria">Design methods and criteria</h2>
+<p>Binder content optimization proceeds by first establishing a draft final binder content through evaluation of its relationship to aggregate gradation, volumetric targets, and the proportion of reclaimed asphalt pavement or reclaimed asphalt shingles incorporated in the mix, recognizing that these constituents modify the blended binder properties and aggregate characteristics [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>][<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]. The initial binder level is obtained from a conventional volumetric design, most often the Superpave method prescribed in AASHTO R 35 and AASHTO M 323, although agencies may still employ the earlier Marshall or Hveem procedures or locally‑adjusted versions of the AASHTO standards as the basis for the preliminary optimum binder content (OBC) [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]. This preliminary OBC then becomes the input for the Balanced Mix Design (BMD) framework outlined in AASHTO PP 105‑20, which defines four procedural approaches (A through D) for integrating volumetric results with performance verification or optimization [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]. In Approach A, the volumetrically derived OBC is directly checked against performance criteria, while Approach B expands the process by evaluating additional binder levels to locate a single binder content that satisfies all targeted rutting and cracking thresholds; both approaches rely on performance‑related testing after the volumetric step [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]. Rutting resistance is commonly assessed with the Hamburg Wheel‑Track test, and low‑temperature cracking potential is evaluated using mixture‑beam bending beam rheometer (BBR) or alternative low‑temperature tests such as the Semi‑Circular Bend, Indirect Tensile Fatigue, or IDEAL‑CT method, providing the data needed to confirm or adjust the binder quantity [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]. When performance criteria are not met, the BMD process may iterate by modifying the volume of binder not absorbed by the aggregates (V_be), an empirical relationship that quantifies the effective binder available for film formation, either through gradation adjustments or by altering the binder content itself, as described in Approaches C and D [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>][<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. In practice, the binder content is often increased by a modest amount—typically 0.2 to 0.3 percentage points—to accommodate non‑bituminous constituents such as rubber‑modified binders, ensuring that the effective V_be meets the required thresholds [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]. The finalized binder level is then subjected to advanced materials characterization, including measurement of the complex modulus, which is fed into mechanistic‑empirical pavement design models to verify that the selected binder content will achieve the desired stability (rutting resistance) and durability (crack resistance) over the pavement’s service life [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>].</p>
+<p><small>[1] — Ch. 11 (pp. 75–76); [2] — BACKGROUND (pp. 10–11), BMD Example and Considerations (pp. 22–29), Balanced Mixture Design (pp. 20–22)</small></p>
+<p>Binder content optimization must produce a mixture that can be placed and compacted in the field while delivering the required performance attributes of resistance to permanent deformation, fatigue cracking, low‑temperature cracking, and moisture‑induced damage, together with a skid‑resistant, smooth and durable riding surface. The fundamental assumption is that the binder level must be balanced: an excess of binder predisposes the mix to rutting and loss of stability, whereas a deficiency promotes premature cracking and reduced durability. Consequently the optimum binder content is identified through either the traditional Superpave volumetric procedures prescribed in AASHTO R‑35 and AASHTO M‑323, or through a performance‑based Balanced Mix Design (BMD) that incorporates laboratory performance tests. The BMD approach imposes two opposing thresholds on the binder amount: the selected content must be low enough that the mixture satisfies the rutting (permanent deformation) criterion, and high enough to meet a cracking (durability) criterion, with additional verification of moisture‑damage resistance. These limits are derived from tests on specimens conditioned to represent the anticipated aging, traffic loading, climate, and pavement location. When the AASHTO PP 105‑20 methodology is applied, the mix must also comply with any applicable volumetric specifications, but the primary design premise remains that a single optimum binder content exists that fulfills all stipulated performance criteria, thereby providing the required factor of safety and reliability demanded by State DOT specifications. [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]</p>
+<p>The following figure illustrates the concept of balanced asphalt mixture design for balanced performance.</p>
+<!-- concept-compliance:begin fig=551e0914 n=3 -->
+<figure class="cmp-figure" id="cmp-binder-content-optimization-in-asphalt-mix-design-3">
+<img src="assets/binder-content-optimization-in-asphalt-mix-design/551e0914bb23f6848bce72a5ebf122c756613070de873802bba77015867587a2.jpg" alt="Graph showing the relationship between asphalt content and stability versus durability to determine the design asphalt content." aria-describedby="cmp-binder-content-optimization-in-asphalt-mix-design-3-ld">
+<figcaption>Balanced asphalt mixture design for balanced performance. [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]</figcaption>
+</figure>
+<div id="cmp-binder-content-optimization-in-asphalt-mix-design-3-ld" hidden>
+<p>A line chart plots Stability and Durability against Asphalt Content, measured in Percent. The horizontal axis represents Asphalt Content increasing from Low to High. The vertical axes represent Stability and Durability, both increasing from Low to High.</p>
+<p>The Stability Curve starts high at low asphalt content, peaks at the Optimum Asphalt Content for Highest Stability, and then declines. The Durability Curve starts low and rises continuously, reaching Maximum Durability at high asphalt content. The Design Asphalt Content is determined at the intersection of the Stability Curve and the Minimum Allowable Stability for Given Traffic Loading line. A Tolerance range is indicated around this design point.</p>
+</div>
+<details class="cmp-longdesc">
+<summary>Text description of this figure</summary>
+<p>A line chart plots Stability and Durability against Asphalt Content, measured in Percent. The horizontal axis represents Asphalt Content increasing from Low to High. The vertical axes represent Stability and Durability, both increasing from Low to High.</p>
+<p>The Stability Curve starts high at low asphalt content, peaks at the Optimum Asphalt Content for Highest Stability, and then declines. The Durability Curve starts low and rises continuously, reaching Maximum Durability at high asphalt content. The Design Asphalt Content is determined at the intersection of the Stability Curve and the Minimum Allowable Stability for Given Traffic Loading line. A Tolerance range is indicated around this design point.</p>
+</details>
+<!-- concept-compliance:end -->
+
+<p>The figure displays a graph with Asphalt Content on the horizontal axis and Stability and Durability on the vertical axes. Two curves are plotted: a Stability Curve that peaks at low asphalt content and a Durability Curve that rises with increasing asphalt content.</p>
+<p><small>[2] — BACKGROUND (pp. 10–11), Balanced Mixture Design (pp. 20–22)</small></p>
+<h2 id="materials-and-mixture-design">Materials and mixture design</h2>
+<p>Binder content optimization requires the explicit identification of the asphalt binder type—whether conventional, polymer‑modified, rubberized, or terminal‑blend—and the selection of a Performance Grade that addresses workability, high‑temperature rutting resistance, and low‑temperature cracking resistance [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>][<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]. When modification is employed, the proportion of the modifier, such as ground‑tire‑rubber, must be stated, commonly at 5, 10 or 15 percent of the binder by weight and using a specified mesh size, typically 30 mesh [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]. The design must also specify the nominal maximum aggregate size of the aggregate system, for example a 12.5 mm NMAS for a fine‑graded dense‑graded mix, and must identify the aggregate source, such as limestone for a dense‑graded aggregate (DGA) mixture, together with the target gradation relative to the maximum‑density line [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]. Aggregate sources must be selected to meet required properties, and the gradation of the aggregate must be defined in accordance with the volumetric design criteria [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>][<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]. The final binder content is defined in relation to the other mixture proportions, incorporating the percentage of reclaimed asphalt pavement or reclaimed asphalt shingle that will be blended with virgin binder, and the effective binder volume that remains unabsorbed by the aggregates (V_be) must be quantified [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>][<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]. A binder‑content range is established with an upper limit sufficient to satisfy the rutting performance limit and a lower limit that meets the cracking criterion, both derived from the initial volumetric design (Superpave, Marshall, Hveem, etc.) and refined through performance testing [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]. To prevent a lean mixture when using modified binders, an allowance of approximately 0.2 to 0.3 percent of the total binder content is added to account for the non‑bituminous material present in the modified binder [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]. Moisture‑damage mitigation additives must be identified, with lime typically added at about one percent by weight of the total mixture and liquid anti‑strip agents typically added at about one percent by weight of the asphalt cement [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. Any additional supplementary components, such as recycled materials or other additives, must be listed together with their exact proportions in the mix design [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>][<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. State and local agencies may impose minimum quality requirements for both binder and aggregate properties, which the optimization must satisfy [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>].</p>
+<!-- concept-tabular:begin key=39083c63 src=fhwa-hif-22-011::tab:3 -->
+<p>The table below specifies the AASHTO M 320 and M 323 grades for various recycled tire rubber and SBS modified asphalt binders.</p>
+<div class="table-scroll" role="region" aria-labelledby="ct-binder-content-optimization-in-asphalt-mix-design-2-cap" tabindex="0"><table class="ct-table" id="ct-binder-content-optimization-in-asphalt-mix-design-2" aria-describedby="ct-binder-content-optimization-in-asphalt-mix-design-2-sum">
+<caption id="ct-binder-content-optimization-in-asphalt-mix-design-2-cap">Binder grades for RMB, Hybrid GTR (GTR plus SBS), and PG 76-22 (SBS) modified asphalt binders.</caption>
+<thead>
+<tr><th scope="col">Binder</th><th scope="col">AASHTO M 320 Grade</th><th scope="col">AASHTO M 323 Grade</th></tr>
+</thead>
+<tbody>
+<tr><th scope="row">10 Percent GTR (20 mesh)</th><td>PG 76-22</td><td>PG 64V-22</td></tr>
+<tr><th scope="row">10 Percent GTR (30 mesh)</th><td>PG 76-22</td><td>PG 64V-22</td></tr>
+<tr><th scope="row">10 Percent GTR (80 mesh)</th><td>PG 76-22</td><td>PG 64V-22</td></tr>
+<tr><th scope="row">PG 76-22</th><td>PG 82-22</td><td>PG 70E-22</td></tr>
+<tr><th scope="row">Hybrid GTR</th><td>PG 76-22</td><td>PG 64E-22</td></tr>
+</tbody>
+</table></div>
+
+<p class="ct-summary" id="ct-binder-content-optimization-in-asphalt-mix-design-2-sum">Rows list binder types and compositions, columns give performance grades for AASHTO M 320 and AASHTO M 323 standards.</p>
+<p class="ct-notes">Notes: Source: Paragon Technical Services, Inc.</p>
+
+<p><em>Source: Recycled Tire Rubber – Hybrid GTR Binders and Dry Added GTR – How to use them in Asphalt Pavement Mixtures, Table 3.</em> [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]</p>
+<!-- concept-tabular:end -->
+
+<p><small>[1] — Ch. 11 (pp. 75–76); [2] — BMD Example and Considerations (pp. 22–29), Balanced Mixture Design (pp. 20–22)</small></p>
+<p>The mix designer begins by defining the pavement layer function and selecting a dense‑graded aggregate structure that matches the intended structural role, typically using a nominal maximum aggregate size of 12.5 mm placed on the coarse side of the gradation band. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>][<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>] A compatible polymer‑modified or rubber‑modified binder is then chosen, with a performance‑grade (PG) rating appropriate to the climate and traffic, and aggregate sources are identified that can meet the required gradation. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>][<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>] The gradation is adjusted, often by opening the No. 8, 16, and 30 screens and reducing the sand fraction, to create additional void space for the effective binder volume and to accommodate non‑bituminous components such as ground‑tire‑rubber. [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>] If the adjusted gradation still produces a lean mixture, the binder content is increased by approximately 0.2 to 0.3 percent to ensure sufficient effective binder volume. [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>] An initial optimum binder content (OBC) is obtained using a conventional volumetric method such as Superpave, Marshall, or Hveem, which establishes the relationship between binder percentage and other mixture proportions. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>][<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>] Performance specimens are then prepared at this OBC and at additional binder levels, and they are subjected to rutting (stability) tests such as the Hamburg Wheel‑Track and low‑temperature cracking tests such as mixture‑beam BBR to evaluate both early‑life deformation risk and long‑term cracking risk. [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>] The binder amount is iteratively refined together with the aggregate gradation, the proportion of reclaimed asphalt pavement (RAP) or reclaimed asphalt shingles (RAS), and any additives, so that the final binder content lies between the maximum required to satisfy the rutting criterion and the minimum required to meet the cracking criterion, while also respecting moisture‑damage limits. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>][<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>] The presence of RAP or RAS is explicitly accounted for because it modifies the blended binder properties and the aggregate gradation, influencing the volumetric proportions that must be verified through performance testing. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>] When moisture susceptibility is anticipated, lime or liquid anti‑strip agents are incorporated at typical dosages to enhance durability without compromising workability or other performance attributes. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>] The resulting target OBC therefore balances the early‑life risks of excess binder, such as rutting and shoving, against the long‑term risks of insufficient binder, including early cracking, raveling, water damage, and inadequate compaction. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>][<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>] By satisfying the combined criteria for rutting, cracking, moisture damage, skid resistance, and constructability, the mix achieves the required structural strength, long‑term durability, and ease of placement demanded by the owner’s performance objectives. [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]</p>
+<p>The following figure illustrates the aggregate gradation bands for the E1-12.5mm NMAS mix design discussed above.</p>
+<!-- concept-compliance:begin fig=bb2637e0 n=4 -->
+<figure class="cmp-figure" id="cmp-binder-content-optimization-in-asphalt-mix-design-4">
+<img src="assets/binder-content-optimization-in-asphalt-mix-design/bb2637e0733e58f7961f1fc7f190ec56674661905471607389712ebb582be157.jpg" alt="Line chart comparing percent passing of a 12.5 mm NMAS Specification and a Design Blend against sieve size." aria-describedby="cmp-binder-content-optimization-in-asphalt-mix-design-4-ld">
+<figcaption>Gradation comparison of a 12.5 mm NMAS specification and a design blend. [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]</figcaption>
+</figure>
+<div id="cmp-binder-content-optimization-in-asphalt-mix-design-4-ld" hidden>
+<p>The vertical axis ranges from 0 to 100. The horizontal axis displays specific sieve sizes: 0.075, 0.150, 0.300, 0.600, 1.18, 2.36, 4.75, 9.5, 12.5, and 19.0.</p>
+<p>Two series are plotted. The 12.5 mm NMAS Specification is represented by a dashed line with solid circle markers. The Design Blend is represented by a solid line with open triangle markers. The Design Blend curve generally lies above the dashed specification line, indicating a coarser gradation, particularly between sieve sizes 0.300 and 12.5.</p>
+</div>
+<details class="cmp-longdesc">
+<summary>Text description of this figure</summary>
+<p>The vertical axis ranges from 0 to 100. The horizontal axis displays specific sieve sizes: 0.075, 0.150, 0.300, 0.600, 1.18, 2.36, 4.75, 9.5, 12.5, and 19.0.</p>
+<p>Two series are plotted. The 12.5 mm NMAS Specification is represented by a dashed line with solid circle markers. The Design Blend is represented by a solid line with open triangle markers. The Design Blend curve generally lies above the dashed specification line, indicating a coarser gradation, particularly between sieve sizes 0.300 and 12.5.</p>
+</details>
+<!-- concept-compliance:end -->
+
+<p>The figure displays a semi-logarithmic plot of Percent Passing versus Sieve Size, comparing the gradation of a 12.5 mm NMAS Specification against a Design Blend. The Design Blend gradation is plotted on the fine side of the maximum density line, a configuration that is generally avoided with respect to GTR modified asphalt binders. This gradation selection is relevant to binder content optimization because a fine gradation restricts the mixture matrix, potentially leading to insufficient effective binder to provide the desired resistance to permanent deformation.</p>
+<p><small>[1] — Ch. 11 (pp. 75–76); [2] — BACKGROUND (pp. 10–11), BMD Example and Considerations (pp. 22–29), Balanced Mixture Design (pp. 20–22)</small></p>
+<h2 id="drainage-environment-and-accessibility">Drainage, environment, and accessibility</h2>
+<p>Binder content optimization begins by defining the pavement layer’s role—such as a surface or subsurface drainage layer—and choosing a mixture type that provides the needed permeability, often an open‑graded asphalt concrete for permeable surfaces. The binder grade is then selected by its Performance Grade (PG) to match the climate’s high‑ and low‑temperature demands, and the final binder content is set to balance the hazards of excess binder (rutting) against those of insufficient binder (early cracking, water damage, poor compaction). When moisture susceptibility is a concern, additives such as lime or liquid anti‑strip agents may be incorporated, and recycled materials can be used to improve sustainability without compromising durability. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 75–76)</small></p>
+<h2 id="verification-and-expected-performance">Verification and expected performance</h2>
+<p>After the binder content has been optimized, the design is verified by running the required performance tests on specimens prepared at the proposed binder level (and, where applicable, at adjacent levels) to confirm that the mix meets the established rutting, cracking and moisture‑damage thresholds. If the test results satisfy those performance criteria and any state‑specified volumetric limits, the job‑mix formula is approved for production, indicating that the mix is compliant, constructible, and consistent with the project’s service‑ability and economic requirements; otherwise the mix proportions or materials must be revised and retested. [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]</p>
+<p><small>[2] — Balanced Mixture Design (pp. 20–22)</small></p>
+<p>The optimized binder content is intended to produce an asphalt mixture that resists rutting, shoving, early cracking, raveling, and moisture‑induced damage, thereby extending service life and increasing the interval between maintenance or rehabilitation actions. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>][<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>] Across the guides the performance expectations are expressed in terms of durability against permanent deformation, low‑temperature cracking, and moisture susceptibility, which together support a smoother ride and longer pavement life. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>][<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>] To verify that the selected binder content meets these expectations, the mixture is subjected to performance‑related laboratory testing on appropriately conditioned specimens. [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>] Rutting resistance is quantified by the Hamburg Wheel‑Track Test, in which the depth of permanent deformation after a prescribed number of load cycles—commonly twenty‑thousand passes—is measured against a maximum allowable rut depth. [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>] Cracking resistance is evaluated through mixture‑beam testing such as the Bending Beam Rheometer, which provides stiffness and m‑value data at low temperatures, and may be supplemented by state‑DOT cracking tests such as the Semi‑Circular Bend, Indirect Tensile Fatigue, or IDEAL‑CT to confirm that the mixture satisfies established stiffness or m‑value thresholds. [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>] Moisture susceptibility is assessed with moisture‑damage tests that confirm the mixture’s durability under wet conditions, ensuring that the optimized binder content does not compromise resistance to water‑induced distress. [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>] In addition, the complex modulus of the draft mix is measured and used as an input to mechanistic‑empirical pavement design analyses, allowing prediction of overall durability and distress resistance over the design period. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>] The combined criteria—maximum rut depth, minimum stiffness/m‑value limits, and satisfactory moisture‑damage results—define the acceptable range of binder content, with the upper bound preventing early rutting and the lower bound preventing early cracking and related distresses. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>][<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>] When these laboratory thresholds are met, the guides anticipate that the pavement will exhibit extended service life, reduced occurrence of rutting, shoving, cracking, and raveling, and maintain a smooth ride throughout its functional period. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>][<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]</p>
+<p>The figure below illustrates the BBR stiffness and m-value data used to evaluate cracking resistance at low temperatures.</p>
+<!-- concept-compliance:begin fig=af3c5a2f n=5 -->
+<figure class="cmp-figure" id="cmp-binder-content-optimization-in-asphalt-mix-design-5">
+<img src="assets/binder-content-optimization-in-asphalt-mix-design/af3c5a2f99ddff8c54db4822c749a7439b93142aa37599506ea2f0792233c043.jpg" alt="Scatter plot of BBR stiffness versus m-value for asphalt mixtures at -16°C and -22°C, showing Fail, Risk, and Pass performance zones." aria-describedby="cmp-binder-content-optimization-in-asphalt-mix-design-5-ld">
+<figcaption>Source: Paragon Technical Services, Inc. the figure. Design Blend Mixture BBR S(60) vs. m-value(60) data at - 1 6 ° C and - 2 2 ° C . [<sup><a href="#ref-2" aria-label="Reference 2">2</a></sup>]</figcaption>
+</figure>
+<div id="cmp-binder-content-optimization-in-asphalt-mix-design-5-ld" hidden>
+<p>A scatter plot displays BBR mixture beam stiffness in GPa on a logarithmic y-axis (1.00 to 100.00) against m-value on a linear x-axis (0.000 to 0.250). The chart is divided into three vertical zones labeled Fail, Risk, and Pass. Data points represent PG64-22 and GTR modified binders tested at -16°C (open symbols) and -22°C (solid symbols). The 15 percent GTR mixture at -22°C falls in the Fail zone, while the 5 percent GTR at -22°C is in the Risk zone. Other mixtures cluster in the Pass zone.</p>
+</div>
+<details class="cmp-longdesc">
+<summary>Text description of this figure</summary>
+<p>A scatter plot displays BBR mixture beam stiffness in GPa on a logarithmic y-axis (1.00 to 100.00) against m-value on a linear x-axis (0.000 to 0.250). The chart is divided into three vertical zones labeled Fail, Risk, and Pass. Data points represent PG64-22 and GTR modified binders tested at -16°C (open symbols) and -22°C (solid symbols). The 15 percent GTR mixture at -22°C falls in the Fail zone, while the 5 percent GTR at -22°C is in the Risk zone. Other mixtures cluster in the Pass zone.</p>
+</details>
+<!-- concept-compliance:end -->
+
+<p>The plot includes a &lsquo;Pass&rsquo; region defined by specific stiffness and m-value thresholds, which is used to evaluate low-temperature cracking resistance.</p>
+<p><small>[1] — Ch. 11 (pp. 75–76); [2] — BMD Example and Considerations (pp. 22–29), Balanced Mixture Design (pp. 20–22)</small></p>
+<section class="references" aria-labelledby="references-heading">
+<h2 id="references-heading">References</h2>
+<ol>
+<li id="ref-1">T. J. Van Dam, J. T. Harvey, S. T. Muench, K. D. Smith, M. B. Snyder, I. L. Al-Qadi, H. Ozer, J. Meijer, P. V. Ram, J. R. Roesler, and A. Kendall, &quot;Towards Sustainable Pavement Systems: A Reference Document,&quot; Applied Pavement Technology, Inc., Rep. FHWA-HIF-15-002, 2015.</li><li id="ref-2">G. Baumgardner, A. J. T. Hand, and T. B. Aschenbrener, &quot;Recycled Tire Rubber – Hybrid GTR Binders and Dry Added GTR How to use them in Asphalt Pavement Mixtures,&quot; Department of Civil and Environmental Engineering, University of Nevada, Rep. FHWA-HIF-22-011; FHWA-HICP-40, 2021.</li>
+</ol>
+</section></article>
+<div id="uc-banner" role="status" title="This page is still being built and may change."><span aria-hidden="true">🚧</span> Under construction</div>
+</main>
+</div>
+<div id="lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="lb-cap"><button class="lb-close" aria-label="Close">×</button><img alt=""><div class="lb-cap" id="lb-cap"></div></div>
+<script>
+(function () {
+  var toggle = document.getElementById('navToggle');
+  var sidebar = document.getElementById('sidebar');
+  var mobile = window.matchMedia('(max-width: 760px)');
+  function setInert() { if (sidebar) { if (mobile.matches && !sidebar.classList.contains('open')) { sidebar.setAttribute('inert', ''); } else { sidebar.removeAttribute('inert'); } } }
+  setInert();
+  if (mobile.addEventListener) mobile.addEventListener('change', setInert);
+  if (toggle && sidebar) {
+    toggle.addEventListener('click', function () {
+      var open = sidebar.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        sidebar.removeAttribute('inert');
+        var first = sidebar.querySelector('input, a, summary');
+        if (first) first.focus();
+      } else {
+        setInert();
+        toggle.focus();
+      }
+    });
+    sidebar.addEventListener('click', function (e) {
+      if (e.target.closest('a') && mobile.matches) {
+        sidebar.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+        setInert();
+      }
+    });
+  }
+  var filter = document.getElementById('filter');
+  var tree = document.getElementById('tree');
+  if (filter && tree) {
+    var snapshot = new Set();
+    tree.querySelectorAll('details').forEach(function (d) { if (d.hasAttribute('open')) snapshot.add(d); });
+    filter.addEventListener('input', function () {
+      var q = filter.value.trim().toLowerCase();
+      var items = tree.querySelectorAll('li');
+      if (!q) {
+        items.forEach(function (li) { li.hidden = false; });
+        tree.querySelectorAll('details').forEach(function (d) { d.open = snapshot.has(d); });
+        return;
+      }
+      items.forEach(function (li) { li.hidden = true; });
+      tree.querySelectorAll('li > a').forEach(function (a) {
+        if (a.textContent.toLowerCase().indexOf(q) === -1) return;
+        var li = a.parentElement;
+        li.hidden = false;
+        var p = li.parentElement;
+        while (p && p !== tree) {
+          if (p.tagName === 'LI') p.hidden = false;
+          if (p.tagName === 'DETAILS') p.open = true;
+          p = p.parentElement;
+        }
+      });
+    });
+  }
+})();
+</script>
+<script>
+(function () {
+  var lb, img, cap, closeBtn, opener;
+  function capFor(el) { var f = el.closest('figure'), fc = f && f.querySelector('figcaption');
+    var p = el.closest('p'), em = p && p.querySelector('em');
+    return (fc ? fc.textContent.trim().replace(/\s*\[\d+\]$/, '') : '')
+      || (em ? em.textContent.trim() : '') || el.getAttribute('alt') || ''; }
+  function openLb(el, btn) { if (!lb) return; opener = btn; img.setAttribute('src', el.getAttribute('src'));
+    var c = capFor(el); img.setAttribute('alt', c); cap.textContent = c;
+    cap.style.display = c ? '' : 'none';
+    lb.classList.add('open'); lb.setAttribute('aria-hidden', 'false'); closeBtn.focus(); }
+  function closeLb() { if (!lb || !lb.classList.contains('open')) return; lb.classList.remove('open');
+    lb.setAttribute('aria-hidden', 'true'); img.removeAttribute('src');
+    if (opener) { opener.focus(); opener = null; } }
+  document.addEventListener('DOMContentLoaded', function () {
+    lb = document.getElementById('lightbox'); if (!lb) return;
+    img = lb.querySelector('img'); cap = lb.querySelector('.lb-cap'); closeBtn = lb.querySelector('.lb-close');
+    lb.addEventListener('click', closeLb);
+    document.querySelectorAll('article img').forEach(function (el) {
+      var c = capFor(el), btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'lb-open'; btn.textContent = 'Enlarge figure';
+      btn.setAttribute('aria-label', c ? 'Enlarge figure: ' + c : 'Enlarge figure');
+      el.insertAdjacentElement('afterend', btn);
+      btn.addEventListener('click', function () { openLb(el, btn); });
+      el.addEventListener('click', function () { openLb(el, btn); });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!lb.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLb();
+      else if (e.key === 'Tab') { e.preventDefault(); closeBtn.focus(); }
+    });
+  });
+})();
+</script>
+</body>
+</html>

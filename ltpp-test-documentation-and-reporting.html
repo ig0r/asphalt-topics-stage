@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LTPP Test Documentation and Reporting</title>
+<style>
+:root {
+  --bg: #ffffff;
+  --fg: #1c1c1c;
+  --ink: #1c1c1c;
+  --muted: #5b6472;
+  --sub: #5b6472;
+  --border: #e4e0da;
+  --line: #e4e0da;
+  --table-border: #8a857d;
+  --chip: #f1ede6;
+  --code: #f4f4f0;
+  --accent: #7a4a63;
+  --link: #2456c7;
+  --sidebar-bg: #23222a;
+  --sidebar-ink: #eae7e2;
+  --sidebar-sub: #9d97a8;
+  --sidebar-line: rgba(255, 255, 255, 0.1);
+  --sidebar-active: #c98fa8;
+  --sidebar-width: 300px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; padding: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+/* a11y: focus-visible (light content + dark sidebar) + skip link (FR-OB-14.1) */
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.sidebar :focus-visible { outline: 2px solid var(--sidebar-active); outline-offset: 2px; }
+.skip-link { position: absolute; left: -9999px; top: 0; background: var(--bg);
+  color: var(--link); padding: .5rem 1rem; border: 1px solid var(--border); z-index: 100; }
+.skip-link:focus { left: 0; }
+
+/* layout shell (adapted from example/00_table_of_contents.html) */
+.shell { display: flex; min-height: 100vh; }
+.sidebar { position: sticky; top: 0; align-self: flex-start; width: var(--sidebar-width);
+  flex: 0 0 var(--sidebar-width); height: 100vh; overflow-y: auto; background: var(--sidebar-bg);
+  color: var(--sidebar-ink); padding: 28px 20px 40px;
+  font-family: "Helvetica Neue", Arial, sans-serif; }
+.sidebar-head { margin-bottom: 18px; padding-bottom: 16px;
+  border-bottom: 1px solid var(--sidebar-line); }
+.brand-kicker { margin: 0 0 6px; letter-spacing: .14em; text-transform: uppercase;
+  font-size: .72rem; color: var(--sidebar-active); font-weight: 700; }
+.brand-title { margin: 0 0 8px; font-size: 1.1rem; line-height: 1.3; font-weight: 700;
+  color: var(--sidebar-ink); }
+.brand-count { margin: 0; font-size: .8rem; color: var(--sidebar-sub); }
+.sidebar-filter { width: 100%; padding: .5rem .7rem; margin: 0 0 16px; font: inherit;
+  font-size: .85rem; color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--sidebar-line); border-radius: 6px; }
+.sidebar-filter::placeholder { color: var(--sidebar-sub); }
+.content { flex: 1 1 auto; min-width: 0; padding: 48px 56px 120px; max-width: none; }
+.nav-toggle { display: none; }
+
+/* sidebar hierarchy tree: native <details>, indent capped for 375px (FR-OB-6.4) */
+.tree, .tree ul { list-style: none; margin: 0; padding: 0; }
+.tree li { padding: 1px 0; }
+.tree ul { margin-left: .3rem; padding-left: .6rem; border-left: 1px solid var(--sidebar-line); }
+.tree a { display: inline-block; color: var(--sidebar-sub); text-decoration: none;
+  padding: 3px 6px; border-radius: 5px; overflow-wrap: break-word; word-break: break-word; }
+.tree a:hover { color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06); }
+.tree a.active { color: var(--sidebar-ink); font-weight: 700;
+  border-left: 3px solid var(--sidebar-active); padding-left: 6px;
+  background: rgba(201, 143, 168, 0.16); }
+.tree details { display: inline; }
+.tree summary { list-style: none; cursor: pointer; color: var(--sidebar-sub);
+  user-select: none; padding: 0 4px; display: inline-block; }
+.tree summary::-webkit-details-marker { display: none; }
+.tree details[open] > summary { color: var(--sidebar-ink); }
+.tree li[hidden] { display: none; }
+
+/* content typography */
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+/* WCAG 1.4.1 (FR-OB-14.2, amended 2026-09-29): a link in running text is underlined, not
+   marked by colour alone. `:where` keeps the rule at the weight of `a`, so `sup a` and `.tag`
+   keep their own style; nav (breadcrumb, page TOC, sidebar) is chrome. */
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)) {
+  text-decoration: underline; }
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)):hover {
+  text-decoration-thickness: 2px; }
+h1 { font-size: 1.75rem; line-height: 1.25; margin: .1em 0 .4em;
+  border-bottom: 3px solid var(--accent); padding-bottom: .35em; color: var(--ink); }
+h2 { font-size: 1.25rem; color: var(--accent); margin-top: 2rem; padding-bottom: .3rem;
+  border-bottom: 1px solid var(--border); }
+h3 { font-size: 1.05rem; color: var(--sub); }
+p, li { color: var(--ink); }
+blockquote { margin: 1rem 0; padding: .1rem 1rem; border-left: 3px solid var(--border);
+  color: var(--muted); }
+hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+code { background: var(--code); padding: .1em .35em; border-radius: 4px; font-size: .9em; }
+pre { background: var(--code); padding: .75rem 1rem; border-radius: 6px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+
+/* tables keep display:table; each sits in a focusable, named div.table-scroll region that
+   scrolls instead (FR-OB-5.1, amended 2026-09-28) */
+table { border-collapse: collapse; }
+div.table-scroll { overflow-x: auto; margin: 1rem 0; }
+div.table-scroll:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+th, td { border: 1px solid var(--table-border); padding: .35rem .65rem; text-align: left; }
+th { background: var(--chip); color: var(--fg); }
+caption { text-align: left; font-weight: 600; padding-bottom: .35rem; color: var(--fg); }
+
+/* images capped to the content column (FR-OB-3.4) */
+img { max-width: 100%; height: auto; display: block; margin: 1rem 0;
+  border: 1px solid var(--border); border-radius: 4px; }
+article img { max-width: 100%; height: auto; }
+figure { margin: 1.4em 0; }
+figcaption { font-size: .86rem; color: var(--sub); margin-top: .5em; font-style: italic; }
+
+/* concept-viewer content classes, retuned to the light content palette */
+nav { margin-bottom: 1.5rem; font-size: .9rem; }
+.muted { color: var(--muted); }
+.meta { margin: .25rem 0 1.75rem; padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--border); font-size: .85rem; color: var(--muted); }
+.meta div { margin-top: .2rem; }
+.tag { display: inline-block; background: var(--chip); border: 1px solid var(--border);
+  border-radius: 999px; padding: 0 .6em; font-size: .74rem; color: var(--muted);
+  margin: 0 .15rem .15rem 0; white-space: nowrap; }
+a.tag:hover { text-decoration: none; color: var(--fg); border-color: var(--muted); }
+.src { font-size: .78em; color: var(--muted); }
+a.src { color: var(--link); }
+.missing { color: var(--muted); border-bottom: 1px dotted var(--muted); cursor: help; }
+.breadcrumb { color: var(--muted); }
+.breadcrumb a { color: var(--link); }
+.breadcrumb .crumb-sep { margin: 0 .35em; color: var(--muted); }
+.breadcrumb .crumb-current { color: var(--fg); }
+.part-of { color: var(--muted); }
+.part-of::before { content: "\2193 "; }
+.subconcepts { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts::before { content: "\25b8 "; }
+
+/* citation rules */
+sup a { text-decoration: none; color: var(--link); }
+.references { margin-top: 2.5rem; font-size: .9rem; }
+.references li { margin: .35rem 0; overflow-wrap: anywhere; }
+.references li:target { background: var(--chip); outline: 2px solid var(--accent); }
+.page-toc { border: 1px solid var(--border); border-radius: 6px; padding: .55rem .9rem;
+  margin: 1.25rem 0 1.75rem; background: var(--chip); font-size: .9rem; }
+.page-toc-title { margin: 0 0 .3rem; font-size: .72rem; text-transform: uppercase;
+  letter-spacing: .05em; color: var(--muted); }
+.page-toc ul { margin: 0; padding-left: 1.15rem; }
+.page-toc ul ul { padding-left: 1rem; }
+.page-toc li { margin: .12rem 0; }
+.sources-toggle { margin: .2rem 0; }
+.sources-toggle > summary { cursor: pointer; color: var(--muted); }
+.sources-toggle > summary:hover { color: var(--fg); }
+.sources-body { margin-top: .35rem; }
+.subconcepts-toggle { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts-toggle > summary { cursor: pointer; }
+.subconcepts-body { margin-top: .4rem; }
+
+/* responsive: off-canvas sidebar */
+@media (max-width: 900px) {
+  .content { padding: 40px 24px 100px; max-width: 100%; }
+}
+@media (max-width: 760px) {
+  .nav-toggle { display: block; position: fixed; top: 14px; left: 14px; z-index: 40;
+    background: var(--sidebar-bg); color: var(--sidebar-ink); border: none;
+    border-radius: 20px; padding: 10px 16px; font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: .85rem; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+  .shell { display: block; }
+  .sidebar { position: fixed; top: 0; left: 0; height: 100vh; z-index: 30;
+    transform: translateX(-100%); transition: transform .2s ease;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.3); }
+  .sidebar.open { transform: translateX(0); }
+  .content { padding: 84px 20px 100px; }
+}
+
+/* print */
+@media print {
+  .sidebar, .nav-toggle { display: none; }
+  .shell { display: block; }
+  .content { padding: 0; max-width: 100%; }
+}
+
+/* reduced motion (FR-OB-14.3) */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; animation: none !important; }
+}
+/* figures: neat max size + centered, with its caption; click-to-zoom lightbox overlay.
+   Inert on figure-free pages (no `article img` -> no handlers). Self-contained, no loads. */
+article img { max-width: 100%; max-height: 20rem; width: auto; height: auto;
+  margin: 1.1rem auto; display: block; cursor: zoom-in; border-radius: 6px;
+  border: 1px solid rgba(128,128,128,.28); }
+article p:has(img) { text-align: center; }
+article p:has(img) em { color: var(--sub); font-size: .9rem; line-height: 1.5; }
+#lightbox { position: fixed; inset: 0; z-index: 3000; display: none;
+  flex-direction: column; align-items: center; justify-content: center; gap: 1.1rem;
+  padding: 3rem 1.5rem; background: rgba(0,0,0,.9); cursor: zoom-out; }
+#lightbox.open { display: flex; }
+#lightbox img { max-width: 94vw; max-height: 80vh; width: auto; height: auto;
+  object-fit: contain; border-radius: 4px; box-shadow: 0 8px 44px rgba(0,0,0,.6); }
+#lightbox .lb-cap { color: #f1f1f1; max-width: 58rem; text-align: center;
+  font-size: .95rem; line-height: 1.5; }
+#lightbox .lb-close { position: fixed; top: .6rem; right: 1rem; color: #fff;
+  font: 400 2.2rem/1 system-ui, sans-serif; background: none; border: 0;
+  cursor: pointer; opacity: .85; }
+#lightbox .lb-close:focus-visible { outline: 2px solid #ffffff; }
+/* concept-compliance figures (FR-OB-14.8): the image centred and capped by `article img`; the
+   figcaption styled as the `<p><img><em>` caption line; the long description a native
+   disclosure (ring: :focus-visible). */
+figure.cmp-figure { text-align: center; }
+figure.cmp-figure figcaption { color: var(--sub); font-size: .9rem; line-height: 1.5;
+  font-style: italic; }
+details.cmp-longdesc > summary { cursor: pointer; color: var(--muted); }
+/* the lightbox opener LIGHTBOX_JS puts after each image: a native button, shown while it has
+   keyboard focus (mouse users click the image, as before) */
+.lb-open { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.lb-open:focus-visible { position: static; display: block; width: auto; height: auto;
+  margin: 0 auto 1rem; padding: .2rem .7rem; overflow: visible; clip-path: none;
+  font: inherit; font-size: .85rem; color: var(--link); background: var(--bg);
+  border: 1px solid var(--border); border-radius: 4px; cursor: zoom-in; }
+
+/* FR-MH-5.1: parent_relation typed-edge chip + reading sub-line (md->html reverse builder) */
+.edge { display: inline-block; margin-left: .5em; padding: 0 .55em; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--chip); color: var(--muted);
+  font-size: .72rem; white-space: nowrap; vertical-align: baseline; }
+.edge-taxonomic { border-color: #6b7fd7; color: #4a5fc0; }
+.edge-evaluative { border-color: #d78f6b; color: #b5673f; }
+.edge-attributive { border-color: #6bb2d7; color: #3f86b5; }
+.edge-compositional { border-color: #7ac07a; color: #4a9a4a; }
+.edge-causal { border-color: #c07a9a; color: #a04a72; }
+.edge-reading { font-size: .8rem; color: var(--muted); font-style: italic; margin-top: .15rem; }
+
+/* FR-MH-17: per-page under-construction badge (md->html reverse builder) */
+#uc-banner{position:fixed;top:14px;right:14px;z-index:100000;display:inline-flex;align-items:center;
+  gap:.45em;padding:.5em .9em;background:#ffcf33;color:#1a1a1a;border:2px solid #1a1a1a;border-radius:10px;
+  font:700 .82rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:.03em;
+  text-transform:uppercase;box-shadow:0 3px 12px rgba(0,0,0,.28);pointer-events:none;user-select:none}
+@media (prefers-reduced-motion:no-preference){#uc-banner{animation:uc-bob 1.8s ease-in-out infinite}
+  @keyframes uc-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}}
+@media (max-width:760px){#uc-banner{top:10px;right:10px;font-size:.72rem;padding:.4em .7em}}
+</style>
+</head>
+<body>
+<!-- Generated by output-builder 1.0 from corpus: /private/var/folders/xw/2czr5dw570s6ch6fmb3rxllh0000gn/T/tmp.4Ih7Ms1p2U -->
+<a class="skip-link" href="#content">Skip to content</a>
+<button id="navToggle" class="nav-toggle" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">&#9776; Concepts</button>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Concept hierarchy">
+<div class="sidebar-head">
+<p class="brand-kicker">Wiki</p>
+<p class="brand-title">Concepts</p>
+<p class="brand-count">91 concepts</p>
+</div>
+<input id="filter" class="sidebar-filter" type="search" aria-label="Filter concepts by title, tag, or alias" placeholder="Filter concepts…">
+<ul class="tree" id="tree"><li><a href="fhwa-asphalt-pavement-guides.html">FHWA Asphalt Pavement Guides (Sustainability, Recycled Tire Rubber, LTPP Laboratory Testing)</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="sustainable-pavement-materials-and-mixtures.html">Sustainable Pavement Materials and Mixtures</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binders-and-mixtures.html">Asphalt Binders and Mixtures</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-production-and-utilization.html">Asphalt Production and Utilization</a></li><li><a href="binder-content-optimization-in-asphalt-mix-design.html">Binder Content Optimization in Asphalt Mix Design</a></li><li><a href="gtr-modified-asphalt-binder-design.html">GTR Modified Asphalt Binder Design</a></li><li><a href="reclaimed-asphalt-material-utilization-in-mixture-design.html">Reclaimed Asphalt Material Utilization in Mixture Design</a></li><li><a href="warm-mix-asphalt-production-management.html">Warm-Mix Asphalt Production Management</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="warm-mix-asphalt-production-technologies.html">Warm-Mix Asphalt Production Technologies</a></li></ul></details></li></ul></details></li><li><a href="sustainable-aggregate-selection-and-material-processing.html">Sustainable Aggregate Selection and Material Processing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-concrete-aggregate-properties-and-applications.html">Recycled Concrete Aggregate Properties and Applications</a></li></ul></details></li><li><a href="sustainable-concrete-mix-design.html">Sustainable Concrete Mix Design</a></li></ul></details></li><li><a href="sustainable-pavement-construction.html">Sustainable Pavement Construction</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="construction-emissions.html">Construction Emissions</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="construction-traffic-delays-and-emissions.html">Construction Traffic Delays and Emissions</a></li><li><a href="energy-efficiency-in-pavement-construction.html">Energy Efficiency in Pavement Construction</a></li></ul></details></li><li><a href="nondestructive-testing-in-asphalt-pavement-quality-assurance.html">Nondestructive Testing in Asphalt Pavement Quality Assurance</a></li><li><a href="pavement-construction-noise-and-emissions.html">Pavement Construction Noise and Emissions</a></li><li><a href="timely-joint-sawing.html">Timely Joint Sawing</a></li><li><a href="two-lift-paving-environmental-sustainability.html">Two-Lift Paving Environmental Sustainability</a></li></ul></details></li><li><a href="pavement-maintenance-rehabilitation-and-end-of-life.html">Pavement Maintenance, Rehabilitation and End of Life</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-end-of-life-options.html">Concrete Pavement End-of-Life Options</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-reuse.html">Concrete Pavement Reuse</a></li></ul></details></li><li><a href="foamed-asphalt-recycling-technique.html">Foamed Asphalt Recycling Technique</a></li><li><a href="sustainable-pavement-maintenance-practices.html">Sustainable Pavement Maintenance Practices</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-preservation-and-rehabilitation.html">Concrete Pavement Preservation and Rehabilitation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="bonding-quality-in-concrete-overlays.html">Bonding Quality in Concrete Overlays</a></li><li><a href="diamond-grinding-surface-texture-enhancement.html">Diamond Grinding Surface Texture Enhancement</a></li><li><a href="dowel-bar-load-transfer-enhancement.html">Dowel Bar Load Transfer Enhancement</a></li><li><a href="drainable-material-use-in-pavement-maintenance.html">Drainable Material Use in Pavement Maintenance</a></li><li><a href="slab-stabilization-and-repair-techniques.html">Slab Stabilization and Repair Techniques</a></li></ul></details></li><li><a href="asphalt-overlay-environmental-burden.html">Asphalt Overlay Environmental Burden</a></li><li><a href="crack-sealing-and-chip-sealing.html">Crack Sealing and Chip Sealing</a></li><li><a href="environmental-impact-of-preservation-treatments.html">Environmental Impact of Preservation Treatments</a></li><li><a href="hot-in-place-recycling-process.html">Hot In-Place Recycling Process</a></li><li><a href="ultra-thin-bonded-wearing-course-application.html">Ultra-Thin Bonded Wearing Course Application</a></li></ul></details></li></ul></details></li><li><a href="material-testing-methods.html">LTPP Laboratory Test Methods for Pavement Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binder-characterization.html">Laboratory Characterization of Asphalt Binders</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binder-rheological-testing.html">Asphalt Binder Rheological Testing</a></li><li><a href="asphalt-cement-recovery-and-testing.html">Asphalt Cement Recovery and Testing</a></li><li><a href="asphalt-viscosity-measurement.html">Asphalt Viscosity Measurement</a></li></ul></details></li><li><a href="seal-and-sealant-material-testing.html">Seal and Sealant Material Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="emulsified-asphalt-testing-procedures.html">Emulsified Asphalt Testing Procedures</a></li><li><a href="joint-sealant-evaluation-protocol.html">Joint Sealant Evaluation Protocol</a></li><li><a href="slurry-seal-testing-procedures.html">Slurry Seal Testing Procedures</a></li></ul></details></li><li><a href="aggregate-sieve-analysis-and-specific-gravity-testing.html">Aggregate Sieve Analysis and Specific Gravity Testing</a></li><li><a href="environmental-control-in-specimen-testing.html">Environmental Control in Specimen Testing</a></li><li><a href="pavement-material-sampling-and-testing.html">Pavement Material Sampling and Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="aggregate-sample-separation-protocol.html">Aggregate Sample Separation Protocol</a></li><li><a href="ltpp-subgrade-and-base-material-testing.html">LTPP Subgrade and Base Material Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-specimen-dimensional-reporting.html">LTPP Specimen Dimensional Reporting</a></li></ul></details></li><li><a href="mold-usage-in-testing-procedures.html">Mold Usage in Testing Procedures</a></li><li><a href="permeability-testing-of-unbound-granular-layers.html">Permeability Testing of Unbound Granular Layers</a></li></ul></details></li><li><a href="standardized-asphalt-concrete-testing-procedures.html">Standardized Asphalt Concrete Testing Procedures</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="resilient-modulus-testing.html">Resilient Modulus, Creep Compliance and Indirect Tensile Strength Testing of Asphalt Concrete (LTPP P07)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="mechanical-testing-data-organization-and-analysis.html">Mechanical Test Data Files and Deformation Analysis (LTPP P07)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-testing-data-file-standards.html">Asphalt Testing Data File Standards</a></li><li><a href="body-deformation-regression-analysis.html">Body Deformation Regression Analysis</a></li><li><a href="cycle-deformation-normalization.html">Cycle Deformation Normalization</a></li><li><a href="data-averaging-for-deformation-analysis.html">Data Averaging for Deformation Analysis</a></li><li><a href="subscript-convention-for-specimen-and-cycle-numbers.html">Subscript Convention for Specimen and Cycle Numbers</a></li></ul></details></li><li><a href="axial-load-measurement.html">Axial Load Measurement</a></li><li><a href="creep-testing-load-application.html">Creep Testing Load Application</a></li><li><a href="indirect-tensile-strength-calculation.html">Indirect Tensile Strength Calculation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="failure-load-determination.html">Failure Load Determination</a></li></ul></details></li></ul></details></li><li><a href="asphalt-concrete-testing-protocols.html">Asphalt Concrete Testing Protocols</a></li><li><a href="test-specimen-preparation.html">Test Specimen Preparation</a></li><li><a href="water-absorption-testing.html">Water Absorption Testing</a></li></ul></details></li><li><a href="standardized-concrete-testing-methods.html">Standardized Concrete Testing Methods</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="portland-cement-testing-protocols.html">Portland Cement Testing Protocols</a></li></ul></details></li></ul></details></li><li><a href="pavement-material-analysis-quality-control.html">Pavement Material Analysis Quality Control</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-test-assignment-and-protocol-usage.html">LTPP Test Assignment and Protocol Usage</a></li><li><a href="ltpp-test-documentation-and-reporting.html" class="active" aria-current="page">LTPP Test Documentation and Reporting</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-laboratory-data-reporting.html">LTPP Laboratory Data Reporting</a></li><li><a href="sample-identification-and-test-documentation.html">Sample Identification and Test Documentation</a></li><li><a href="si-unit-expression-method.html">SI Unit Expression Method</a></li></ul></details></li><li><a href="pavement-layer-structure-analysis.html">Pavement Layer Structure Analysis</a></li><li><a href="sample-receipt-and-inspection-details.html">Sample Receipt and Inspection Details</a></li></ul></details></li><li><a href="sustainability-in-pavement-design.html">Sustainability in Pavement Design</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-reflectivity-impact-on-thermal-performance.html">Pavement Reflectivity Impact on Thermal Performance</a></li><li><a href="pavement-structural-responsiveness-and-fuel-efficiency.html">Pavement Structural Responsiveness and Fuel Efficiency</a></li><li><a href="permeable-pavement-stormwater-management.html">Permeable Pavement Stormwater Management</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="porous-pavement-structural-advantages.html">Porous Pavement Structural Advantages</a></li></ul></details></li></ul></details></li><li><a href="sustainability-in-pavement-life-cycle.html">Sustainability in Pavement Life Cycle</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-sustainability-practices.html">Pavement Sustainability Practices</a></li><li><a href="sustainability-measurement-and-risk-assessment.html">Sustainability Measurement and Risk Assessment</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-cost-analysis.html">Life-Cycle Cost Analysis</a></li><li><a href="pavement-life-cycle-assessment-frameworks.html">Pavement Life Cycle Assessment Frameworks</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="environmental-impact-allocation-in-pavement-systems.html">Environmental Impact Allocation in Pavement Systems</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-material-benefit-allocation.html">Recycled Material Benefit Allocation</a></li></ul></details></li></ul></details></li><li><a href="sustainable-pavement-life-cycle-analysis.html">Sustainable Pavement Life Cycle Analysis</a></li></ul></details></li></ul></details></li></ul></details></li></ul>
+</nav>
+<main class="content" id="content" tabindex="-1">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">All concepts</a><span class="crumb-sep">›</span><a href="fhwa-asphalt-pavement-guides.html">FHWA Asphalt Pavement Guides (Sustainability, Recycled Tire Rubber, LTPP Laboratory Testing)</a><span class="crumb-sep">›</span><a href="pavement-material-analysis-quality-control.html">Pavement Material Analysis Quality Control</a><span class="crumb-sep">›</span><span class="crumb-current">LTPP Test Documentation and Reporting</span></nav>
+<article><h1>LTPP Test Documentation and Reporting</h1>
+<div class="meta"><div class="part-of">Part of: <a href="pavement-material-analysis-quality-control.html">Pavement Material Analysis Quality Control</a> <span class="edge edge-taxonomic" title="LTPP Test Documentation and Reporting is a topic under Pavement Material Analysis Quality Control.">is-subtopic-of</span></div><div class="edge-reading">LTPP Test Documentation and Reporting is a topic under Pavement Material Analysis Quality Control.</div><div><a class="tag" href="index.html?q=ltpp-testing">ltpp-testing</a><a class="tag" href="index.html?q=test-documentation">test-documentation</a><a class="tag" href="index.html?q=standard-reporting">standard-reporting</a><a class="tag" href="index.html?q=sample-identification">sample-identification</a><a class="tag" href="index.html?q=test-results">test-results</a></div><div>Created 2026-11-23 · Updated 2026-12-02</div></div>
+<p>LTPP Test Documentation and Reporting is a standardized protocol that controls the measurement, traceability, and reporting of key performance characteristics of pavement materials, ensuring consistency across laboratories [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. It operates by requiring every specimen and test to be recorded with a complete set of identification fields—laboratory code, region, state, SHRP ID, layer, sample area, location and LTPP sample number—as well as the test designation, protocol number, laboratory test number and date, and by mandating that results be entered on prescribed forms with defined numerical precision and approved comment codes [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. These stringent requirements provide traceable, comparable data, flag deviations through special comment codes, and uphold the quality needed for reliable pavement performance evaluation [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>].</p>
+<!-- HIER-DIAGRAM:START -->
+<p><a href="https://highways.dot.gov">FHWA</a> asphalt pavement guides covering <strong>“LTPP Test Documentation and Reporting”</strong> also include the following subtopics: <a href="ltpp-laboratory-data-reporting.html">LTPP Laboratory Data Reporting</a>, <a href="sample-identification-and-test-documentation.html">Sample Identification and Test Documentation</a>, and <a href="si-unit-expression-method.html">SI Unit Expression Method</a>.</p>
+<figure class="hier-diagram">
+  <svg class="hd" viewBox="0 0 534 192" width="534" height="192" role="group" aria-label="Concept map: LTPP Test Documentation and Reporting and its subtopics" xmlns="http://www.w3.org/2000/svg">
+    <g class="hd-hub"><rect x="162" y="16" width="210" height="48" rx="6"/><text class="hd-hub-label" text-anchor="middle" dominant-baseline="central" font-size="14"><tspan x="267" y="32">LTPP Test Documentation and</tspan> <tspan x="267" y="48">Reporting</tspan></text></g>
+    <path class="hd-edge" d="M267 64 V 96 H 91 V 128"/>
+    <path class="hd-edge" d="M267 64 V 96 H 267 V 128"/>
+    <path class="hd-edge" d="M267 64 V 96 H 443 V 128"/>
+    <g class="hd-child" data-slug="ltpp-laboratory-data-reporting" data-desc="The LTPP Laboratory Data Reporting system is a systematic framework that evaluates and controls the documentation of the physical and mechanical characteristics of all pavement materials, using…"><title>The LTPP Laboratory Data Reporting system is a systematic framework that evaluates and controls the documentation of the physical and mechanical characteristics of all pavement materials, using…</title><a href="ltpp-laboratory-data-reporting.html"><rect x="16" y="128" width="150" height="48" rx="6"/><text class="hd-child-label" text-anchor="middle" dominant-baseline="central" font-size="13"><tspan x="91" y="144">LTPP Laboratory</tspan> <tspan x="91" y="160">Data Reporting</tspan></text></a></g>
+    <g class="hd-child" data-slug="sample-identification-and-test-documentation" data-desc="Sample Identification and Test Documentation is the systematic process by which every laboratory specimen removed from a pavement structure—whether an asphaltic‑concrete core, unbound granular base…"><title>Sample Identification and Test Documentation is the systematic process by which every laboratory specimen removed from a pavement structure—whether an asphaltic‑concrete core, unbound granular base…</title><a href="sample-identification-and-test-documentation.html"><rect x="192" y="128" width="150" height="48" rx="6"/><text class="hd-child-label" text-anchor="middle" dominant-baseline="central" font-size="13"><tspan x="267" y="144">Sample</tspan> <tspan x="267" y="160">Identification and…</tspan></text></a></g>
+    <g class="hd-child" data-slug="si-unit-expression-method" data-desc="The SI Unit Expression Method is a formatting protocol that requires every measured quantity to be expressed first in the International System of Units and immediately followed by the equivalent U.S.…"><title>The SI Unit Expression Method is a formatting protocol that requires every measured quantity to be expressed first in the International System of Units and immediately followed by the equivalent U.S.…</title><a href="si-unit-expression-method.html"><rect x="368" y="128" width="150" height="48" rx="6"/><text class="hd-child-label" text-anchor="middle" dominant-baseline="central" font-size="13"><tspan x="443" y="144">SI Unit Expression</tspan> <tspan x="443" y="160">Method</tspan></text></a></g>
+  </svg>
+</figure>
+<!-- HIER-DIAGRAM:END -->
+
+<p><a href="ltpp-laboratory-data-reporting.html">LTPP Laboratory Data Reporting</a> provides the systematic framework for evaluating physical and mechanical characteristics using prescribed forms and comment codes. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>] <a href="sample-identification-and-test-documentation.html">Sample Identification and Test Documentation</a> ensures traceability by linking every specimen to its corresponding test record through complete identifier fields. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>] The <a href="si-unit-expression-method.html">SI Unit Expression Method</a> standardizes communication by requiring metric values followed by U.S. Customary equivalents in parentheses. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+
+<nav class="page-toc" aria-label="On this page"><p class="page-toc-title">Contents</p><ul><li><a href="#purpose-and-quality-objectives">Purpose and quality objectives</a></li><li><a href="#scope-and-applicability">Scope and applicability</a></li><li><a href="#test-methods-and-procedures">Test methods and procedures</a></li><li><a href="#sampling-and-testing-frequency">Sampling and testing frequency</a></li><li><a href="#acceptance-criteria-and-tolerances">Acceptance criteria and tolerances</a></li><li><a href="#quality-control-and-process-monitoring">Quality control and process monitoring</a></li><li><a href="#nonconformance-and-corrective-action">Nonconformance and corrective action</a></li><li><a href="#documentation-and-reporting">Documentation and reporting</a></li><li><a href="#relationship-to-long-term-performance">Relationship to long-term performance</a></li><li><a href="#related-concepts">Related Concepts</a></li></ul></nav>
+<details class="sources-toggle"><summary>Sources (1)</summary><div class="sources-body"><a href="#ref-1">Long Term Pavement Performance Project Laboratory Materials Testing And Handling Guide (2007)</a></div></details>
+<details class="subconcepts-toggle"><summary>Sub-concepts (3)</summary><div class="subconcepts-body"><a href="ltpp-laboratory-data-reporting.html">LTPP Laboratory Data Reporting</a> · <a href="sample-identification-and-test-documentation.html">Sample Identification and Test Documentation</a> · <a href="si-unit-expression-method.html">SI Unit Expression Method</a></div></details>
+<h2 id="purpose-and-quality-objectives">Purpose and quality objectives</h2>
+<p>The LTPP documentation and reporting protocol controls the measurement and traceability of the key performance characteristics of pavement materials. For binder rheology it requires the recording of the complex shear modulus and phase angle, which together define binder stiffness and visco‑elastic response, along with the material aging condition, test temperature, frequency and strain or stress mode. For soils and aggregates it mandates precise capture of moisture content to the nearest tenth of a percent, initial and final dry densities, optimum moisture content, maximum dry density, specimen dimensions, mass, water content, and back‑pressure values. Permeability testing must report the hydraulic gradient to the nearest hundredth and hydraulic conductivity with two significant figures in scientific notation. Granular‑material testing is required to include the percent passing the No. 40 sieve, natural moisture content, liquid limit, plastic limit and pavement void ratio. Thermal‑expansion testing must record temperature to the nearest 0.1 °C, LVDT readings to the nearest 0.00025 mm and ensure that the two coefficient‑of‑thermal‑expansion values agree within 0.3 microstrain/°C. In every case the protocol demands unique sample and test identification and the use of prescribed comment codes on the appropriate forms, thereby ensuring that these material‑specific performance characteristics are consistently measured, reported, and comparable across laboratories. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<!-- concept-tabular:begin key=d78badab src=fhwa-hrt-07-052::tab:1#p401#2 -->
+<p>The table below presents the potential for expansion based on liquid limit and plasticity index.</p>
+<div class="table-scroll" role="region" aria-labelledby="ct-ltpp-test-documentation-and-reporting-1-cap" tabindex="0"><table class="ct-table" id="ct-ltpp-test-documentation-and-reporting-1" aria-describedby="ct-ltpp-test-documentation-and-reporting-1-sum">
+<caption id="ct-ltpp-test-documentation-and-reporting-1-cap">Potential for Expansion</caption>
+<thead>
+<tr><th scope="col">Degree of Expansion</th><th scope="col">Liquid Limit</th><th scope="col">Plasticity Index</th></tr>
+</thead>
+<tbody>
+<tr><th scope="row">High</th><td>&gt; 60</td><td>&gt;35</td></tr>
+<tr><th scope="row">Marginal</th><td>50-60</td><td>25-35</td></tr>
+<tr><th scope="row">Low</th><td>&lt;50</td><td>&lt;25</td></tr>
+</tbody>
+</table></div>
+
+<p class="ct-summary" id="ct-ltpp-test-documentation-and-reporting-1-sum">Rows list the degree of expansion, columns give the corresponding Liquid Limit and Plasticity Index ranges.</p>
+
+<p><em>Source: Long Term Pavement Performance Project Laboratory Materials Testing and Handling Guide, Table 1.</em> [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<!-- concept-tabular:end -->
+
+<p><small>[1] — App. B (pp. 224–225), App. D (pp. 356–419)</small></p>
+<p>The LTPP documentation and reporting system is designed to guarantee that every test result can be traced back to its exact source and meets the precision required for reliable pavement performance evaluation. To achieve this, each specimen must be recorded with a complete set of identification fields—including laboratory code, region, state, state code, SHRP ID, experiment or field set number, layer, sample area, location and LTPP sample number—while each test record must contain the LTPP test designation, protocol number, laboratory test number and the test date. The required test forms prescribe the level of numerical detail: moisture content is entered to the nearest tenth of a percent, specimen mass is measured to within one‑tenth of one percent of the total mass, hydraulic conductivity is reported with two significant figures in scientific notation, and coefficient‑of‑thermal‑expansion values must agree within 0.3 microstrain per degree Celsius. Results such as complex modulus, phase angle, average values and standard deviations are also mandated. When a specimen contains up to five percent coarse fraction, Method D of Protocol P55 is applied and the deviation is flagged with a special comment code; if optimum moisture cannot be located within the fifth increment, a comment code is recorded; and if successive CTE measurements differ by more than the 0.3 microstrain/°C tolerance, additional test segments are performed until the tolerance is met. All comments must use the approved LTPP comment codes defined in Section 4.3 together with any supplemental notes. By enforcing comprehensive identification, strict measurement tolerances, and uniform coding of observations, the documentation and reporting protocol addresses the quality need for traceable, complete and consistent data and prevents problems such as misidentification, missing information, inconsistent reporting, and undetected anomalies that could undermine pavement research. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 224–225), App. D (pp. 356–457)</small></p>
+<h2 id="scope-and-applicability">Scope and applicability</h2>
+<p>LTPP test documentation and reporting is required whenever any of the LTPP laboratory protocols are applied to the materials, construction processes, pavement components, or project conditions described below. For asphalt binder testing with the Dynamic Shear Rheometer under Protocol P27, the procedure covers original binder as well as binder that has been conditioned in a Rolling Thin Film Oven, a Pressure Aging Vessel, or that has been field‑aged; field‑aged samples must also include the elapsed time since construction expressed in months. The test temperature for each SPS project must be selected according to the laboratory testing plan and the rheometer must be allowed to stabilize within plus or minus 0.1 °C before data are recorded. Moisture‑density testing of subgrade soil samples is required for both fine‑only material and material that contains a coarse fraction; when the coarse fraction passes the 1½‑inch sieve at a percentage up to 5 % the Method D portion of Protocol P55 is used, and any deviation beyond that threshold triggers special comment codes. All subgrade samples must be prepared in accordance with AASHTO T87‑86, and the test identification must include the LTPP test designation, protocol number, laboratory test number and test date. In‑place subgrade density determinations also fall under the LTPP documentation requirements; each core must be extruded, measured and weighed with dimensional tolerances of 0.1 % and mass tolerances of 0.1 %, and the specimen height‑to‑diameter ratio must lie between 2 and 2.5. Results such as specimen dimensions, moist and oven‑dry masses, calculated dry density and moisture content are recorded on Form T56 together with the full sample and test identification. The LTPP protocols for evaluating the permeability of unbound base and subbase materials, as well as for determining the natural moisture content of unbound base, subbase and subgrade soils, likewise invoke the same documentation requirements, with results reported on Form T57. For Portland cement concrete (PCC) specimens tested for coefficient of thermal expansion, both the test specimens and the calibration specimens used to establish the apparatus correction factor must be identified on Form T63. The test is conducted at temperature set points of 10 ± 1 °C and 50 ± 1 °C, with length measurements recorded to the nearest 0.1 mm; the average of the two CTE values from the expansion and contraction segments is accepted only when the two values agree within 0.3 microstrain/°C, otherwise additional segments are run and any early‑cycle misalignment is noted as a corrective observation. Across all of these applications the same comprehensive sample identification fields are required—Laboratory Identification Code, Region, State, State Code, SHRP ID, Layer Number, Field Set Number, Sample Area Number, Sample Location Number and LTPP Sample Number—along with the corresponding test identification fields, ensuring a standardized record for every LTPP test run. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 224–225), App. D (pp. 387–419)</small></p>
+<!-- formulas-check:begin fhwa-hrt-07-052::f:8fe03821559a x ltpp-test-documentation-and-reporting -->
+
+<p>The average coefficient of thermal expansion is calculated from the values of the first and second test segments:</p>
+<!-- gaps: 925b3e9273a736ab -->
+
+<!-- formula-anchor: eq-fhwa-hrt-07-052-4 -->
+
+<div class="fc-math" id="eq-fhwa-hrt-07-052-4" role="region" aria-label="Formula 1" tabindex="0"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block" alttext="C T E = ( C T E _ { 1 } + C T E _ { 2 } ) / 2"><mrow><mi>C</mi><mi>T</mi><mi>E</mi><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><mi>C</mi><mi>T</mi><msub><mi>E</mi><mrow><mn>1</mn></mrow></msub><mo>&#x0002B;</mo><mi>C</mi><mi>T</mi><msub><mi>E</mi><mrow><mn>2</mn></mrow></msub><mo stretchy="false">&#x00029;</mo><mo>&#x0002F;</mo><mn>2</mn></mrow></math></div>
+<p>The formula computes the average coefficient of thermal expansion from the CTE value from the first test segment and the CTE value from the second test segment. As the CTE value from the first test segment grows, the average coefficient of thermal expansion rises. As the CTE value from the second test segment grows, the average coefficient of thermal expansion rises.</p>
+<div class="table-scroll" role="region" aria-labelledby="tbl-cap-2" tabindex="0"><table class="fc-symbols">
+<caption id="tbl-cap-2">Symbols: Average CTE from two test segments ([1] Eq. 4)</caption>
+<tr><th scope="col">Symbol</th><th scope="col">Meaning</th><th scope="col">Unit</th><th scope="col">Role</th><th scope="col">Value or range</th></tr>
+<tr><td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" alttext="CTE"><mrow><mi>C</mi><mi>T</mi><mi>E</mi></mrow></math></td><td>CTE values</td><td>not stated near this formula</td><td>output</td><td></td></tr>
+<tr><td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" alttext="CTE_1"><mrow><mi>C</mi><mi>T</mi><msub><mi>E</mi><mn>1</mn></msub></mrow></math></td><td>not stated near this formula</td><td>not stated near this formula</td><td>input</td><td></td></tr>
+<tr><td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" alttext="CTE_2"><mrow><mi>C</mi><mi>T</mi><msub><mi>E</mi><mn>2</mn></msub></mrow></math></td><td>not stated near this formula</td><td>not stated near this formula</td><td>input</td><td></td></tr>
+</table></div>
+
+<p><small>[1] — Eq. 4 (p. 411; PDF p. 419)</small></p>
+<details class="fc-calc"><summary>Calculator: Average CTE from two test segments ([1] Eq. 4)</summary><iframe src="_apps/fhwa-hrt-07-052-4.html" title="Calculator: Average CTE from two test segments ([1] Eq. 4)" loading="lazy"></iframe><p><a href="_apps/fhwa-hrt-07-052-4.html">Open the calculator on its own page</a></p></details>
+<!-- formulas-check:end -->
+
+<p>In every instance of the Determination of Applied Contact Load test, the LTPP documentation and reporting step is mandatory; the test must be recorded on Form T49 and the moisture content of the specimen must be reported to the nearest one‑tenth of a percent. The report must also contain the prescribed LTPP standard comment codes, and no alternative reporting format is permitted. Likewise, for Protocol P55 Method D the documentation and reporting requirement is compulsory. All tests are to be entered on Form T55 and must include the complete set of sample‑identification fields—laboratory code, region, state, state code, SHRP ID, layer number, field‑set number, sample‑area number, sample‑location number, and LTPP sample number—as well as the full test‑identification fields—test designation, protocol number, laboratory test number, and test date. Any deviation such as the presence of coarse material exceeding the 5 % threshold or failure to locate optimum moisture content within five water‑addition increments must be flagged with the appropriate special comment codes (for example, codes 76, 77, 78) on the same form; using any other reporting approach would be inappropriate. The same mandatory stance applies to the natural‑moisture‑content test under Protocol P49, which requires completion of Form T56 with the full sample‑ and test‑identification data, and the measured height, diameter, moist mass, oven‑dry mass, dry density, and moisture content must be reported with the specified precision—dimensions to two decimal places, masses to one decimal place—and must satisfy instrument tolerances of plus‑or‑minus 0.1 % for both dimensions and mass. Standard LTPP comment codes are also required for any notes. Across all three procedures there is no provision for optional reporting; the documentation is required for every execution, and any omission of the prescribed fields, precision limits, or comment codes renders the reporting inappropriate. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. D (pp. 358–394)</small></p>
+<h2 id="test-methods-and-procedures">Test methods and procedures</h2>
+<p>The LTPP documentation system requires that every test be performed according to a specific AASHTO method, using calibrated equipment, and that all data be entered on the prescribed standardized form with complete sample and test identification and any required comment codes. For the rheological characterization of asphalt binder under Protocol P27, the Dynamic Shear Rheometer must be operated in accordance with AASHTO T315‑02, applying a sinusoidal oscillatory load at a frequency of ten radians per second. The instrument is set to the temperature dictated by the project plan and must be allowed to stabilize within plus‑or‑minus 0.1 °C before any measurement is taken. Once stabilized, the DSR automatically computes the complex modulus and phase angle, and the laboratory records the LTPP sample number, region, state, SHRP ID, layer, field set, sample area, location, as well as the protocol designation, test number and date, material type, control mode, plate diameter, gap, conditioning cycles, strain and torque amplitudes, and the AC performance grade. Both the individual and averaged modulus and phase‑angle values are reported together with their standard deviations.</p>
+<p>When moisture content is required, as in the applied contact load test, the moisture of each specimen is measured to the nearest one‑tenth of a percent and entered on Test Sheet T49 together with any LTPP standard comment codes and supplemental notes. For the subgrade evaluation of Protocol P55 Method D, the soil sample is prepared following AASHTO T87‑86, weighed to approximately thirty pounds, and its gradation is checked against a five‑percent coarse‑material threshold to confirm the use of Method D. The test follows the steps of AASHTO T99‑86, adding water in three to five increments while noting on Form T55 whether the optimum moisture content is achieved, calculating the moisture‑density relationship as prescribed, and reporting the full set of identification fields and any special comment codes.</p>
+<p>The natural moisture‑content determination under Protocol P49 requires a sample extruder that removes the core without disturbance, a dial comparator accurate to within 0.1 % for height and diameter, and a balance with the same level of accuracy for mass. Specimens are prepared with a height‑to‑diameter ratio between two and two‑and‑a‑half, and at least three height and three diameter measurements are taken at prescribed locations. Moisture content is then determined on the whole specimen or a representative subsample, dry density is calculated with the prescribed equations, and all dimensions (to two decimal places), masses (to one decimal place) and densities (to the nearest whole number) are entered on Form T56 together with the required identification and comment information.</p>
+<p>Permeability testing under Protocol P48 employs a rigid‑wall permeameter operated with a hydraulic system using Method B (falling‑head). The permeant liquid is a 0.005 N calcium sulfate solution prepared by dissolving 6.8 g of reagent‑grade CaSO₄ in ten liters of de‑aired distilled water. Specimens must be at least as tall as they are wide, extruded without trimming except for planar ends, and any disturbed material trimmed and its water content determined according to P49. The procedure includes verifying saturation by measuring the B coefficient, consolidating the specimen to an effective vertical stress of ten psi, estimating hydraulic conductivity from published soil‑type relationships, performing the falling‑head test at the prescribed hydraulic gradient, determining the final moisture content per P49, measuring final mass, height and diameter, and reporting all results on Form T57 with complete identification and comment fields.</p>
+<p>Coefficient‑of‑thermal‑expansion testing, described in Protocol P63, uses a calibrated apparatus that incorporates an LVDT and four temperature sensors immersed in a temperature‑controlled water bath. The specimen rests on support buttons lubricated with a thin film of silicon grease, and its initial length is recorded to the nearest 0.1 mm. The bath is set to ten ± 1 °C, allowed to reach thermal equilibrium as indicated by LVDT readings stable to 0.00025 mm over a half‑hour, and then temperature and LVDT readings are recorded to the nearest 0.1 °C and 0.00025 mm. The bath temperature is then raised to fifty ± 1 °C and the equilibrium and recording steps are repeated, after which the bath is returned to ten °C for a final set of readings. CTE values are calculated for two successive test segments, and the two values must agree within 0.3 microstrain per degree Celsius; if they do not, additional segments are run until the criterion is satisfied. All correction‑factor measurements, specimen description, temperatures, LVDT readings, calibration factor, CTE values, identification fields and any standard comment codes are entered on Form T63 as the official report. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 224–225), App. D (pp. 358–419)</small></p>
+<p>Valid results for LTPP test documentation require strict temperature control and proper calibration of the measurement devices, while the protocols do not impose explicit operator‑qualification requirements. For dynamic shear rheometer (DSR) tests the instrument must be set to the test temperature defined in the laboratory testing plan and allowed to stabilize within ±0.1 °C (±0.2 °F) before any measurement is taken. For coefficient‑of‑thermal‑expansion tests that use a linear variable differential transformer (LVDT), the specimen must be immersed in a temperature‑controlled water bath whose set point is maintained at 10 ± 1 °C, or at 50 ± 1 °C for the high‑temperature step, and the bath must remain at that temperature until thermal equilibrium is demonstrated. Equilibrium is confirmed by recording LVDT readings that are repeatable to the nearest 0.00025 mm over a half‑hour period, with measurements taken at ten‑minute intervals. Four independent temperature sensors must be employed and their readings logged to the nearest 0.1 °C to document the environmental condition. The LVDT itself must be calibrated across its linear travel range, and the calibration factor expressed in volts per millimetre must be recorded on the test report together with any correction‑factor measurements obtained from a calibrated specimen. Because the LTPP procedures do not prescribe separate calibration steps for the DSR or specific operator‑qualification criteria, compliance is achieved by adhering to the temperature‑stabilization tolerances, performing the required LVDT calibration, and documenting all environmental and calibration data as specified. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 224–225), App. D (pp. 416–419)</small></p>
+<h2 id="sampling-and-testing-frequency">Sampling and testing frequency</h2>
+<p>Samples for the moisture‑content test are taken by either using the whole core or by selecting a portion that is judged to be representative of the in‑place material. The chosen representative specimen is then used in the moisture‑content determination, and the resulting data are applied to calculate the dry density for the entire specimen. All identification and test results are recorded on Form T56 as required. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. D (pp. 392–394)</small></p>
+<h2 id="acceptance-criteria-and-tolerances">Acceptance criteria and tolerances</h2>
+<p>The acceptability of LTPP test documentation is governed by a set of explicit numerical limits, statistical checks, and, where applicable, visual inspection requirements. For dynamic shear rheometer (DSR) testing the specimen temperature must be held within plus‑or‑minus 0.1 °C (±0.2 °F) of the prescribed set point before data collection begins. Each test cycle must produce complex modulus and phase‑angle values that are recorded together with their arithmetic mean and standard deviation, providing the statistical basis for acceptance. In moisture‑density testing under Protocol P55 Method D the sample mass is required to be approximately 30 lb (14 kg) and the proportion of coarse material that passes the 1½‑in sieve but is retained on the ¾‑in sieve must not exceed five percent; exceeding this limit triggers a different preparation and a special comment code. The wet unit mass must reach a stable or non‑increasing condition within three to five water‑addition increments, and failure to locate the optimum moisture content by the fifth increment also requires a comment code. Dimensional and mass measurements of extruded specimens must be resolved to within 0.1 % of the true value using a calibrated dial comparator and balance, and the specimen height‑to‑diameter ratio must lie between 2.0 and 2.5. At least three height measurements taken 120° apart and three diameter measurements at quarter‑height locations are required, with final dimensions reported to two decimal places, masses to one decimal place, and derived densities and moisture contents to the nearest integer. For coefficient‑of‑thermal‑expansion testing the values obtained from two successive test segments must agree within 0.3 microstrain per degree Celsius (0.2 microstrain per degree Fahrenheit); if this statistical limit is not met additional segments are run until the criterion is satisfied and the average is reported. Temperature control for these tests is maintained at the prescribed set points of 10 ± 1 °C (50 ± 2 °F) and 50 ± 1 °C, with thermal equilibrium confirmed by linear variable differential transformer (LVDT) readings that remain stable to 0.00025 mm over thirty‑minute intervals. All recorded quantities follow the required precision: specimen length to the nearest 0.1 mm, sensor temperatures to the nearest 0.1 °C, LVDT outputs to the nearest 0.001 volts, and the coefficient‑of‑thermal‑expansion values to the stated microstrain tolerance. No explicit visual criteria are prescribed; acceptance rests on meeting the stated numerical and statistical thresholds. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 224–225), App. D (pp. 387–419)</small></p>
+<p>Each temperature‑change segment produces an individual CTE value, and the two segment results are compared; if they differ by more than the allowable 0.3 microstrain/°C (0.2 microstrain/°F), additional segments are run until two successive values fall within that tolerance, at which point the reported result is the average of those two values, thereby controlling variability and ensuring the lot average meets the specification. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. D (pp. 416–419)</small></p>
+<h2 id="quality-control-and-process-monitoring">Quality control and process monitoring</h2>
+<p>During production and construction the LTPP documentation must capture a complete set of identification data for each specimen, recording the laboratory identification code, region, state and state code, SHRP ID, experiment number, layer number, field‑set number, sampling‑area number, sample‑location number and the unique LTPP sample number. The accompanying test identification must list the LTPP test designation, protocol number, laboratory test number and the test date. For each sample the material type and, when the specimen is field‑aged, the elapsed months since construction are also noted. All measured characteristics required to assess quality are entered on the appropriate standard forms and include the initial and final moisture contents—recorded to the nearest 0.1 percent or to the nearest whole percent as specified—along with the corresponding dry densities reported to the nearest whole percent. Specimen dimensions (height and diameter) are measured to two decimal places and must be within 0.1 % of the true value, while moist and oven‑dry masses are logged to one decimal place. Hydraulic testing records the applied hydraulic gradient, back pressure, the maximum and minimum effective consolidation stresses, the final degree of saturation and the average hydraulic conductivity, which is reported in centimeters per second with two significant figures in scientific notation. Dynamic shear rheometer testing requires the specimen temperature to be stabilized within ±0.1 °C of the target, with initial and final temperatures noted to the nearest 0.1 °C, and the complex modulus and phase angle for each cycle are reported together with their averages and standard deviations. Additional parameters such as plate diameter, gap, conditioning cycles, conditioning and test frequencies, strain and torque amplitudes, and the AC performance grade are captured for each test. When thermal expansion is evaluated, the initial temperature, initial LVDT reading (to the nearest 0.001 V), the LVDT calibration factor, the correction factor for the measurement apparatus and the calculated coefficient of thermal expansion are all documented. Granular properties such as the percent passing the No. 40 sieve, natural moisture content, liquid and plastic limits and the pavement void ratio for each 2‑ft layer and the total void ratio are also recorded. Any deviations from standard procedures, special observations or required notes are entered using the standard LTPP comment codes on the appropriate forms, ensuring full traceability and consistent quality throughout production and construction. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 224–225), App. D (pp. 356–419)</small></p>
+<p>Under the LTPP documentation protocol, any indication that a sample deviates from the prescribed gradation or moisture‑density trends must prompt corrective action. If the gradation test shows that more than five percent of the material falls between the 1½‑inch and ¾‑inch sieve sizes, the coarse fraction must be removed by sieving, the discarded material recorded, and a special comment code entered on Form T55 to flag that the standard moisture‑density procedure requires adjustment. The same treatment applies to any particles larger than 1½ inches, which are also removed and noted with a distinct comment code. When the optimum moisture content cannot be identified after the fifth water‑addition increment, this failure to follow the expected moisture‑density curve is similarly flagged with a special comment code, indicating that the test did not meet the normal trend and that the procedure may need revision. In the thermal‑expansion testing, the protocol requires that the two coefficient of thermal expansion (CTE) values obtained from successive test segments agree within 0.3 microstrain per degree Celsius (or 0.2 microstrain per degree Fahrenheit). If the difference exceeds this tolerance, additional test segments are run until two consecutive values satisfy the limit, suggesting that the specimen may be misaligned or improperly seated. Persistent discrepancies beyond the early temperature cycles trigger further corrective measures, such as repositioning the specimen or revising the measurement setup, before the final results are reported. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. D (pp. 387–419)</small></p>
+<h2 id="nonconformance-and-corrective-action">Nonconformance and corrective action</h2>
+<p>When inspection or testing uncovers material that does not meet the protocol limits, the LTPP documentation procedure requires the deviation to be recorded on Form T55 using the appropriate special comment code. For example, if coarse material exceeds the allowable percentage, code 78 is entered; if coarse material is retained but within the 5 % limit, code 77 is used; and if material larger than the 1½‑in. sieve is discarded, code 76 is entered. The standard sample and test identification fields are still completed, but the nonconformance is captured through these comment codes on the form. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. D (pp. 387–388)</small></p>
+<h2 id="documentation-and-reporting">Documentation and reporting</h2>
+<p>The LTPP test documentation must contain a complete record of the sample and the test, together with the measured results and any corrective actions. For each specimen the sample identification records the laboratory identification code, the region, the state and its code, the SHRP identification number, the experiment or field‑set number, the sampling‑area number, the layer number, the specific location number and the LTPP sample number. The test identification logs the LTPP test designation, the protocol number, the laboratory test number and the date on which the test was performed. The report presents the key test results: the initial moisture content of the specimen expressed as a percentage to the nearest whole number, the final moisture content, the initial and final dry densities, the hydraulic gradient that was applied, and the hydraulic conductivity, which must be reported in scientific notation with two significant figures. All entries are accompanied by the appropriate LTPP standard comment codes and any additional notes required. When a specimen deviates from the prescribed procedure—such as the presence of coarse material exceeding the allowable limit or the inability to locate the optimum moisture content—these conditions are entered on Form T55 using the designated special comment codes (for example, codes 77 and 78) as the documented corrective actions. No specific certification requirements are detailed in the guidance. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. D (pp. 356–388)</small></p>
+<h2 id="relationship-to-long-term-performance">Relationship to long-term performance</h2>
+<p>After the pavement is placed, the LTPP documentation requires that any field‑aged samples be tested and that the elapsed time since construction be recorded, typically in months. This follow‑up testing of field‑aged material ensures that the rheological properties of the in‑service binder are captured and reported alongside the original laboratory results. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 224–225)</small></p>
+<h2 id="related-concepts">Related Concepts</h2>
+<ul>
+<li><a href="ltpp-laboratory-data-reporting.html">LTPP Laboratory Data Reporting</a></li>
+<li><a href="sample-identification-and-test-documentation.html">Sample Identification and Test Documentation</a></li>
+<li><a href="si-unit-expression-method.html">SI Unit Expression Method</a></li>
+</ul>
+<section class="references" aria-labelledby="references-heading">
+<h2 id="references-heading">References</h2>
+<ol>
+<li id="ref-1">A. L. Simpson, P. N. Schmalzer, and G. R. Rada, &quot;Long Term Pavement Performance Project Laboratory Materials Testing And Handling Guide,&quot; MACTEC Engineering and Consulting, Inc., Rep. FHWA-HRT-07-052, 2007.</li>
+</ol>
+</section></article>
+<style>
+/* FR-MH-D.3: hierarchy concept-map diagram (md->html reverse builder; per-page inject) */
+figure.hier-diagram { overflow-x: auto; margin: 1.5rem 0; }
+svg.hd { max-width: 100%; height: auto; display: block; margin-inline: auto;
+  font: 500 13px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+svg.hd text { text-anchor: middle; dominant-baseline: middle; }
+svg.hd .hd-hub rect { fill: var(--accent); stroke: var(--accent); }
+svg.hd .hd-hub text { fill: var(--bg); }
+svg.hd .hd-child rect { fill: var(--chip); stroke: var(--border); stroke-width: 1; }
+svg.hd .hd-child text { fill: var(--fg); }
+svg.hd .hd-edge { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+svg.hd .hd-stub { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 3 3; }
+svg.hd .hd-child { cursor: pointer; }
+svg.hd .hd-child a rect { transition: fill .12s ease, stroke .12s ease; }
+svg.hd .hd-child:hover rect,
+svg.hd .hd-child a:focus rect,
+svg.hd .hd-child a:focus-visible rect { fill: var(--chip); stroke: var(--link); stroke-width: 2; }
+.hd-tooltip { position: fixed; z-index: 10000; max-width: 22rem; padding: .45rem .7rem;
+  background: var(--fg); color: var(--bg); border: 1px solid var(--border); border-radius: 6px;
+  font-size: .8rem; line-height: 1.4; pointer-events: none; opacity: 0; visibility: hidden;
+  transition: opacity .12s ease; box-shadow: 0 3px 12px rgba(0, 0, 0, .28); }
+.hd-tooltip.hd-tooltip-show { opacity: 1; visibility: visible; }
+</style>
+<script>
+(function () {
+  var tip = null;
+  function ensureTip() {
+    if (!tip) {
+      tip = document.createElement("div");
+      tip.className = "hd-tooltip";
+      tip.setAttribute("role", "tooltip");
+      document.body.appendChild(tip);
+    }
+    return tip;
+  }
+  function show(node) {
+    var desc = node.getAttribute("data-desc");
+    if (!desc) return;
+    var t = ensureTip();
+    t.textContent = desc;
+    var r = node.getBoundingClientRect();
+    t.style.left = Math.max(8, Math.round(r.left)) + "px";
+    t.style.top = Math.round(r.bottom + 8) + "px";
+    t.classList.add("hd-tooltip-show");
+  }
+  function hide() { if (tip) tip.classList.remove("hd-tooltip-show"); }
+  var nodes = document.querySelectorAll(".hd-child");
+  for (var i = 0; i < nodes.length; i++) {
+    (function (node) {
+      node.addEventListener("mouseenter", function () { show(node); });
+      node.addEventListener("mouseleave", hide);
+      var focusTarget = node.querySelector("a") || node;
+      focusTarget.addEventListener("focus", function () { show(node); });
+      focusTarget.addEventListener("blur", hide);
+    })(nodes[i]);
+  }
+})();
+</script>
+<style>
+/* FR-MH-21.2: formula-block display math (md->html reverse builder; per-page inject) */
+div.fc-math { overflow-x: auto; margin: 1rem 0; }
+
+/* FR-MH-21.12(a): formula-block calculator disclosure (md->html reverse builder; per-page inject) */
+details.fc-calc { margin: 1rem 0; }
+details.fc-calc > summary { cursor: pointer; }
+details.fc-calc iframe { display: block; box-sizing: content-box; width: calc(100% - 2px);
+  height: 28rem; margin-top: .5rem; border: 1px solid var(--border); }
+</style>
+<script>
+window.addEventListener("message", function (e) {
+  if (!e.data || e.data.type !== "fc-calc-height") return;
+  var frames = document.querySelectorAll("details.fc-calc iframe");
+  for (var i = 0; i < frames.length; i++) {
+    if (frames[i].contentWindow === e.source) frames[i].style.height = e.data.height + "px";
+  }
+});
+</script>
+<div id="uc-banner" role="status" title="This page is still being built and may change."><span aria-hidden="true">🚧</span> Under construction</div>
+</main>
+</div>
+<div id="lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="lb-cap"><button class="lb-close" aria-label="Close">×</button><img alt=""><div class="lb-cap" id="lb-cap"></div></div>
+<script>
+(function () {
+  var toggle = document.getElementById('navToggle');
+  var sidebar = document.getElementById('sidebar');
+  var mobile = window.matchMedia('(max-width: 760px)');
+  function setInert() { if (sidebar) { if (mobile.matches && !sidebar.classList.contains('open')) { sidebar.setAttribute('inert', ''); } else { sidebar.removeAttribute('inert'); } } }
+  setInert();
+  if (mobile.addEventListener) mobile.addEventListener('change', setInert);
+  if (toggle && sidebar) {
+    toggle.addEventListener('click', function () {
+      var open = sidebar.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        sidebar.removeAttribute('inert');
+        var first = sidebar.querySelector('input, a, summary');
+        if (first) first.focus();
+      } else {
+        setInert();
+        toggle.focus();
+      }
+    });
+    sidebar.addEventListener('click', function (e) {
+      if (e.target.closest('a') && mobile.matches) {
+        sidebar.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+        setInert();
+      }
+    });
+  }
+  var filter = document.getElementById('filter');
+  var tree = document.getElementById('tree');
+  if (filter && tree) {
+    var snapshot = new Set();
+    tree.querySelectorAll('details').forEach(function (d) { if (d.hasAttribute('open')) snapshot.add(d); });
+    filter.addEventListener('input', function () {
+      var q = filter.value.trim().toLowerCase();
+      var items = tree.querySelectorAll('li');
+      if (!q) {
+        items.forEach(function (li) { li.hidden = false; });
+        tree.querySelectorAll('details').forEach(function (d) { d.open = snapshot.has(d); });
+        return;
+      }
+      items.forEach(function (li) { li.hidden = true; });
+      tree.querySelectorAll('li > a').forEach(function (a) {
+        if (a.textContent.toLowerCase().indexOf(q) === -1) return;
+        var li = a.parentElement;
+        li.hidden = false;
+        var p = li.parentElement;
+        while (p && p !== tree) {
+          if (p.tagName === 'LI') p.hidden = false;
+          if (p.tagName === 'DETAILS') p.open = true;
+          p = p.parentElement;
+        }
+      });
+    });
+  }
+})();
+</script>
+<script>
+(function () {
+  var lb, img, cap, closeBtn, opener;
+  function capFor(el) { var f = el.closest('figure'), fc = f && f.querySelector('figcaption');
+    var p = el.closest('p'), em = p && p.querySelector('em');
+    return (fc ? fc.textContent.trim().replace(/\s*\[\d+\]$/, '') : '')
+      || (em ? em.textContent.trim() : '') || el.getAttribute('alt') || ''; }
+  function openLb(el, btn) { if (!lb) return; opener = btn; img.setAttribute('src', el.getAttribute('src'));
+    var c = capFor(el); img.setAttribute('alt', c); cap.textContent = c;
+    cap.style.display = c ? '' : 'none';
+    lb.classList.add('open'); lb.setAttribute('aria-hidden', 'false'); closeBtn.focus(); }
+  function closeLb() { if (!lb || !lb.classList.contains('open')) return; lb.classList.remove('open');
+    lb.setAttribute('aria-hidden', 'true'); img.removeAttribute('src');
+    if (opener) { opener.focus(); opener = null; } }
+  document.addEventListener('DOMContentLoaded', function () {
+    lb = document.getElementById('lightbox'); if (!lb) return;
+    img = lb.querySelector('img'); cap = lb.querySelector('.lb-cap'); closeBtn = lb.querySelector('.lb-close');
+    lb.addEventListener('click', closeLb);
+    document.querySelectorAll('article img').forEach(function (el) {
+      var c = capFor(el), btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'lb-open'; btn.textContent = 'Enlarge figure';
+      btn.setAttribute('aria-label', c ? 'Enlarge figure: ' + c : 'Enlarge figure');
+      el.insertAdjacentElement('afterend', btn);
+      btn.addEventListener('click', function () { openLb(el, btn); });
+      el.addEventListener('click', function () { openLb(el, btn); });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!lb.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLb();
+      else if (e.key === 'Tab') { e.preventDefault(); closeBtn.focus(); }
+    });
+  });
+})();
+</script>
+</body>
+</html>

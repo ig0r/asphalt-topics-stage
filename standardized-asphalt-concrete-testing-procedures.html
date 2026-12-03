@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Standardized Asphalt Concrete Testing Procedures</title>
+<style>
+:root {
+  --bg: #ffffff;
+  --fg: #1c1c1c;
+  --ink: #1c1c1c;
+  --muted: #5b6472;
+  --sub: #5b6472;
+  --border: #e4e0da;
+  --line: #e4e0da;
+  --table-border: #8a857d;
+  --chip: #f1ede6;
+  --code: #f4f4f0;
+  --accent: #7a4a63;
+  --link: #2456c7;
+  --sidebar-bg: #23222a;
+  --sidebar-ink: #eae7e2;
+  --sidebar-sub: #9d97a8;
+  --sidebar-line: rgba(255, 255, 255, 0.1);
+  --sidebar-active: #c98fa8;
+  --sidebar-width: 300px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; padding: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+/* a11y: focus-visible (light content + dark sidebar) + skip link (FR-OB-14.1) */
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.sidebar :focus-visible { outline: 2px solid var(--sidebar-active); outline-offset: 2px; }
+.skip-link { position: absolute; left: -9999px; top: 0; background: var(--bg);
+  color: var(--link); padding: .5rem 1rem; border: 1px solid var(--border); z-index: 100; }
+.skip-link:focus { left: 0; }
+
+/* layout shell (adapted from example/00_table_of_contents.html) */
+.shell { display: flex; min-height: 100vh; }
+.sidebar { position: sticky; top: 0; align-self: flex-start; width: var(--sidebar-width);
+  flex: 0 0 var(--sidebar-width); height: 100vh; overflow-y: auto; background: var(--sidebar-bg);
+  color: var(--sidebar-ink); padding: 28px 20px 40px;
+  font-family: "Helvetica Neue", Arial, sans-serif; }
+.sidebar-head { margin-bottom: 18px; padding-bottom: 16px;
+  border-bottom: 1px solid var(--sidebar-line); }
+.brand-kicker { margin: 0 0 6px; letter-spacing: .14em; text-transform: uppercase;
+  font-size: .72rem; color: var(--sidebar-active); font-weight: 700; }
+.brand-title { margin: 0 0 8px; font-size: 1.1rem; line-height: 1.3; font-weight: 700;
+  color: var(--sidebar-ink); }
+.brand-count { margin: 0; font-size: .8rem; color: var(--sidebar-sub); }
+.sidebar-filter { width: 100%; padding: .5rem .7rem; margin: 0 0 16px; font: inherit;
+  font-size: .85rem; color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--sidebar-line); border-radius: 6px; }
+.sidebar-filter::placeholder { color: var(--sidebar-sub); }
+.content { flex: 1 1 auto; min-width: 0; padding: 48px 56px 120px; max-width: none; }
+.nav-toggle { display: none; }
+
+/* sidebar hierarchy tree: native <details>, indent capped for 375px (FR-OB-6.4) */
+.tree, .tree ul { list-style: none; margin: 0; padding: 0; }
+.tree li { padding: 1px 0; }
+.tree ul { margin-left: .3rem; padding-left: .6rem; border-left: 1px solid var(--sidebar-line); }
+.tree a { display: inline-block; color: var(--sidebar-sub); text-decoration: none;
+  padding: 3px 6px; border-radius: 5px; overflow-wrap: break-word; word-break: break-word; }
+.tree a:hover { color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06); }
+.tree a.active { color: var(--sidebar-ink); font-weight: 700;
+  border-left: 3px solid var(--sidebar-active); padding-left: 6px;
+  background: rgba(201, 143, 168, 0.16); }
+.tree details { display: inline; }
+.tree summary { list-style: none; cursor: pointer; color: var(--sidebar-sub);
+  user-select: none; padding: 0 4px; display: inline-block; }
+.tree summary::-webkit-details-marker { display: none; }
+.tree details[open] > summary { color: var(--sidebar-ink); }
+.tree li[hidden] { display: none; }
+
+/* content typography */
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+/* WCAG 1.4.1 (FR-OB-14.2, amended 2026-09-29): a link in running text is underlined, not
+   marked by colour alone. `:where` keeps the rule at the weight of `a`, so `sup a` and `.tag`
+   keep their own style; nav (breadcrumb, page TOC, sidebar) is chrome. */
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)) {
+  text-decoration: underline; }
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)):hover {
+  text-decoration-thickness: 2px; }
+h1 { font-size: 1.75rem; line-height: 1.25; margin: .1em 0 .4em;
+  border-bottom: 3px solid var(--accent); padding-bottom: .35em; color: var(--ink); }
+h2 { font-size: 1.25rem; color: var(--accent); margin-top: 2rem; padding-bottom: .3rem;
+  border-bottom: 1px solid var(--border); }
+h3 { font-size: 1.05rem; color: var(--sub); }
+p, li { color: var(--ink); }
+blockquote { margin: 1rem 0; padding: .1rem 1rem; border-left: 3px solid var(--border);
+  color: var(--muted); }
+hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+code { background: var(--code); padding: .1em .35em; border-radius: 4px; font-size: .9em; }
+pre { background: var(--code); padding: .75rem 1rem; border-radius: 6px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+
+/* tables keep display:table; each sits in a focusable, named div.table-scroll region that
+   scrolls instead (FR-OB-5.1, amended 2026-09-28) */
+table { border-collapse: collapse; }
+div.table-scroll { overflow-x: auto; margin: 1rem 0; }
+div.table-scroll:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+th, td { border: 1px solid var(--table-border); padding: .35rem .65rem; text-align: left; }
+th { background: var(--chip); color: var(--fg); }
+caption { text-align: left; font-weight: 600; padding-bottom: .35rem; color: var(--fg); }
+
+/* images capped to the content column (FR-OB-3.4) */
+img { max-width: 100%; height: auto; display: block; margin: 1rem 0;
+  border: 1px solid var(--border); border-radius: 4px; }
+article img { max-width: 100%; height: auto; }
+figure { margin: 1.4em 0; }
+figcaption { font-size: .86rem; color: var(--sub); margin-top: .5em; font-style: italic; }
+
+/* concept-viewer content classes, retuned to the light content palette */
+nav { margin-bottom: 1.5rem; font-size: .9rem; }
+.muted { color: var(--muted); }
+.meta { margin: .25rem 0 1.75rem; padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--border); font-size: .85rem; color: var(--muted); }
+.meta div { margin-top: .2rem; }
+.tag { display: inline-block; background: var(--chip); border: 1px solid var(--border);
+  border-radius: 999px; padding: 0 .6em; font-size: .74rem; color: var(--muted);
+  margin: 0 .15rem .15rem 0; white-space: nowrap; }
+a.tag:hover { text-decoration: none; color: var(--fg); border-color: var(--muted); }
+.src { font-size: .78em; color: var(--muted); }
+a.src { color: var(--link); }
+.missing { color: var(--muted); border-bottom: 1px dotted var(--muted); cursor: help; }
+.breadcrumb { color: var(--muted); }
+.breadcrumb a { color: var(--link); }
+.breadcrumb .crumb-sep { margin: 0 .35em; color: var(--muted); }
+.breadcrumb .crumb-current { color: var(--fg); }
+.part-of { color: var(--muted); }
+.part-of::before { content: "\2193 "; }
+.subconcepts { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts::before { content: "\25b8 "; }
+
+/* citation rules */
+sup a { text-decoration: none; color: var(--link); }
+.references { margin-top: 2.5rem; font-size: .9rem; }
+.references li { margin: .35rem 0; overflow-wrap: anywhere; }
+.references li:target { background: var(--chip); outline: 2px solid var(--accent); }
+.page-toc { border: 1px solid var(--border); border-radius: 6px; padding: .55rem .9rem;
+  margin: 1.25rem 0 1.75rem; background: var(--chip); font-size: .9rem; }
+.page-toc-title { margin: 0 0 .3rem; font-size: .72rem; text-transform: uppercase;
+  letter-spacing: .05em; color: var(--muted); }
+.page-toc ul { margin: 0; padding-left: 1.15rem; }
+.page-toc ul ul { padding-left: 1rem; }
+.page-toc li { margin: .12rem 0; }
+.sources-toggle { margin: .2rem 0; }
+.sources-toggle > summary { cursor: pointer; color: var(--muted); }
+.sources-toggle > summary:hover { color: var(--fg); }
+.sources-body { margin-top: .35rem; }
+.subconcepts-toggle { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts-toggle > summary { cursor: pointer; }
+.subconcepts-body { margin-top: .4rem; }
+
+/* responsive: off-canvas sidebar */
+@media (max-width: 900px) {
+  .content { padding: 40px 24px 100px; max-width: 100%; }
+}
+@media (max-width: 760px) {
+  .nav-toggle { display: block; position: fixed; top: 14px; left: 14px; z-index: 40;
+    background: var(--sidebar-bg); color: var(--sidebar-ink); border: none;
+    border-radius: 20px; padding: 10px 16px; font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: .85rem; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+  .shell { display: block; }
+  .sidebar { position: fixed; top: 0; left: 0; height: 100vh; z-index: 30;
+    transform: translateX(-100%); transition: transform .2s ease;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.3); }
+  .sidebar.open { transform: translateX(0); }
+  .content { padding: 84px 20px 100px; }
+}
+
+/* print */
+@media print {
+  .sidebar, .nav-toggle { display: none; }
+  .shell { display: block; }
+  .content { padding: 0; max-width: 100%; }
+}
+
+/* reduced motion (FR-OB-14.3) */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; animation: none !important; }
+}
+/* figures: neat max size + centered, with its caption; click-to-zoom lightbox overlay.
+   Inert on figure-free pages (no `article img` -> no handlers). Self-contained, no loads. */
+article img { max-width: 100%; max-height: 20rem; width: auto; height: auto;
+  margin: 1.1rem auto; display: block; cursor: zoom-in; border-radius: 6px;
+  border: 1px solid rgba(128,128,128,.28); }
+article p:has(img) { text-align: center; }
+article p:has(img) em { color: var(--sub); font-size: .9rem; line-height: 1.5; }
+#lightbox { position: fixed; inset: 0; z-index: 3000; display: none;
+  flex-direction: column; align-items: center; justify-content: center; gap: 1.1rem;
+  padding: 3rem 1.5rem; background: rgba(0,0,0,.9); cursor: zoom-out; }
+#lightbox.open { display: flex; }
+#lightbox img { max-width: 94vw; max-height: 80vh; width: auto; height: auto;
+  object-fit: contain; border-radius: 4px; box-shadow: 0 8px 44px rgba(0,0,0,.6); }
+#lightbox .lb-cap { color: #f1f1f1; max-width: 58rem; text-align: center;
+  font-size: .95rem; line-height: 1.5; }
+#lightbox .lb-close { position: fixed; top: .6rem; right: 1rem; color: #fff;
+  font: 400 2.2rem/1 system-ui, sans-serif; background: none; border: 0;
+  cursor: pointer; opacity: .85; }
+#lightbox .lb-close:focus-visible { outline: 2px solid #ffffff; }
+/* concept-compliance figures (FR-OB-14.8): the image centred and capped by `article img`; the
+   figcaption styled as the `<p><img><em>` caption line; the long description a native
+   disclosure (ring: :focus-visible). */
+figure.cmp-figure { text-align: center; }
+figure.cmp-figure figcaption { color: var(--sub); font-size: .9rem; line-height: 1.5;
+  font-style: italic; }
+details.cmp-longdesc > summary { cursor: pointer; color: var(--muted); }
+/* the lightbox opener LIGHTBOX_JS puts after each image: a native button, shown while it has
+   keyboard focus (mouse users click the image, as before) */
+.lb-open { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.lb-open:focus-visible { position: static; display: block; width: auto; height: auto;
+  margin: 0 auto 1rem; padding: .2rem .7rem; overflow: visible; clip-path: none;
+  font: inherit; font-size: .85rem; color: var(--link); background: var(--bg);
+  border: 1px solid var(--border); border-radius: 4px; cursor: zoom-in; }
+
+/* FR-MH-5.1: parent_relation typed-edge chip + reading sub-line (md->html reverse builder) */
+.edge { display: inline-block; margin-left: .5em; padding: 0 .55em; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--chip); color: var(--muted);
+  font-size: .72rem; white-space: nowrap; vertical-align: baseline; }
+.edge-taxonomic { border-color: #6b7fd7; color: #4a5fc0; }
+.edge-evaluative { border-color: #d78f6b; color: #b5673f; }
+.edge-attributive { border-color: #6bb2d7; color: #3f86b5; }
+.edge-compositional { border-color: #7ac07a; color: #4a9a4a; }
+.edge-causal { border-color: #c07a9a; color: #a04a72; }
+.edge-reading { font-size: .8rem; color: var(--muted); font-style: italic; margin-top: .15rem; }
+
+/* FR-MH-17: per-page under-construction badge (md->html reverse builder) */
+#uc-banner{position:fixed;top:14px;right:14px;z-index:100000;display:inline-flex;align-items:center;
+  gap:.45em;padding:.5em .9em;background:#ffcf33;color:#1a1a1a;border:2px solid #1a1a1a;border-radius:10px;
+  font:700 .82rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:.03em;
+  text-transform:uppercase;box-shadow:0 3px 12px rgba(0,0,0,.28);pointer-events:none;user-select:none}
+@media (prefers-reduced-motion:no-preference){#uc-banner{animation:uc-bob 1.8s ease-in-out infinite}
+  @keyframes uc-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}}
+@media (max-width:760px){#uc-banner{top:10px;right:10px;font-size:.72rem;padding:.4em .7em}}
+</style>
+</head>
+<body>
+<!-- Generated by output-builder 1.0 from corpus: /private/var/folders/xw/2czr5dw570s6ch6fmb3rxllh0000gn/T/tmp.4Ih7Ms1p2U -->
+<a class="skip-link" href="#content">Skip to content</a>
+<button id="navToggle" class="nav-toggle" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">&#9776; Concepts</button>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Concept hierarchy">
+<div class="sidebar-head">
+<p class="brand-kicker">Wiki</p>
+<p class="brand-title">Concepts</p>
+<p class="brand-count">91 concepts</p>
+</div>
+<input id="filter" class="sidebar-filter" type="search" aria-label="Filter concepts by title, tag, or alias" placeholder="Filter concepts…">
+<ul class="tree" id="tree"><li><a href="fhwa-asphalt-pavement-guides.html">FHWA Asphalt Pavement Guides (Sustainability, Recycled Tire Rubber, LTPP Laboratory Testing)</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="sustainable-pavement-materials-and-mixtures.html">Sustainable Pavement Materials and Mixtures</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binders-and-mixtures.html">Asphalt Binders and Mixtures</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-production-and-utilization.html">Asphalt Production and Utilization</a></li><li><a href="binder-content-optimization-in-asphalt-mix-design.html">Binder Content Optimization in Asphalt Mix Design</a></li><li><a href="gtr-modified-asphalt-binder-design.html">GTR Modified Asphalt Binder Design</a></li><li><a href="reclaimed-asphalt-material-utilization-in-mixture-design.html">Reclaimed Asphalt Material Utilization in Mixture Design</a></li><li><a href="warm-mix-asphalt-production-management.html">Warm-Mix Asphalt Production Management</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="warm-mix-asphalt-production-technologies.html">Warm-Mix Asphalt Production Technologies</a></li></ul></details></li></ul></details></li><li><a href="sustainable-aggregate-selection-and-material-processing.html">Sustainable Aggregate Selection and Material Processing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-concrete-aggregate-properties-and-applications.html">Recycled Concrete Aggregate Properties and Applications</a></li></ul></details></li><li><a href="sustainable-concrete-mix-design.html">Sustainable Concrete Mix Design</a></li></ul></details></li><li><a href="sustainable-pavement-construction.html">Sustainable Pavement Construction</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="construction-emissions.html">Construction Emissions</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="construction-traffic-delays-and-emissions.html">Construction Traffic Delays and Emissions</a></li><li><a href="energy-efficiency-in-pavement-construction.html">Energy Efficiency in Pavement Construction</a></li></ul></details></li><li><a href="nondestructive-testing-in-asphalt-pavement-quality-assurance.html">Nondestructive Testing in Asphalt Pavement Quality Assurance</a></li><li><a href="pavement-construction-noise-and-emissions.html">Pavement Construction Noise and Emissions</a></li><li><a href="timely-joint-sawing.html">Timely Joint Sawing</a></li><li><a href="two-lift-paving-environmental-sustainability.html">Two-Lift Paving Environmental Sustainability</a></li></ul></details></li><li><a href="pavement-maintenance-rehabilitation-and-end-of-life.html">Pavement Maintenance, Rehabilitation and End of Life</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-end-of-life-options.html">Concrete Pavement End-of-Life Options</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-reuse.html">Concrete Pavement Reuse</a></li></ul></details></li><li><a href="foamed-asphalt-recycling-technique.html">Foamed Asphalt Recycling Technique</a></li><li><a href="sustainable-pavement-maintenance-practices.html">Sustainable Pavement Maintenance Practices</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-preservation-and-rehabilitation.html">Concrete Pavement Preservation and Rehabilitation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="bonding-quality-in-concrete-overlays.html">Bonding Quality in Concrete Overlays</a></li><li><a href="diamond-grinding-surface-texture-enhancement.html">Diamond Grinding Surface Texture Enhancement</a></li><li><a href="dowel-bar-load-transfer-enhancement.html">Dowel Bar Load Transfer Enhancement</a></li><li><a href="drainable-material-use-in-pavement-maintenance.html">Drainable Material Use in Pavement Maintenance</a></li><li><a href="slab-stabilization-and-repair-techniques.html">Slab Stabilization and Repair Techniques</a></li></ul></details></li><li><a href="asphalt-overlay-environmental-burden.html">Asphalt Overlay Environmental Burden</a></li><li><a href="crack-sealing-and-chip-sealing.html">Crack Sealing and Chip Sealing</a></li><li><a href="environmental-impact-of-preservation-treatments.html">Environmental Impact of Preservation Treatments</a></li><li><a href="hot-in-place-recycling-process.html">Hot In-Place Recycling Process</a></li><li><a href="ultra-thin-bonded-wearing-course-application.html">Ultra-Thin Bonded Wearing Course Application</a></li></ul></details></li></ul></details></li><li><a href="material-testing-methods.html">LTPP Laboratory Test Methods for Pavement Materials</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binder-characterization.html">Laboratory Characterization of Asphalt Binders</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binder-rheological-testing.html">Asphalt Binder Rheological Testing</a></li><li><a href="asphalt-cement-recovery-and-testing.html">Asphalt Cement Recovery and Testing</a></li><li><a href="asphalt-viscosity-measurement.html">Asphalt Viscosity Measurement</a></li></ul></details></li><li><a href="seal-and-sealant-material-testing.html">Seal and Sealant Material Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="emulsified-asphalt-testing-procedures.html">Emulsified Asphalt Testing Procedures</a></li><li><a href="joint-sealant-evaluation-protocol.html">Joint Sealant Evaluation Protocol</a></li><li><a href="slurry-seal-testing-procedures.html">Slurry Seal Testing Procedures</a></li></ul></details></li><li><a href="aggregate-sieve-analysis-and-specific-gravity-testing.html">Aggregate Sieve Analysis and Specific Gravity Testing</a></li><li><a href="environmental-control-in-specimen-testing.html">Environmental Control in Specimen Testing</a></li><li><a href="pavement-material-sampling-and-testing.html">Pavement Material Sampling and Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="aggregate-sample-separation-protocol.html">Aggregate Sample Separation Protocol</a></li><li><a href="ltpp-subgrade-and-base-material-testing.html">LTPP Subgrade and Base Material Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-specimen-dimensional-reporting.html">LTPP Specimen Dimensional Reporting</a></li></ul></details></li><li><a href="mold-usage-in-testing-procedures.html">Mold Usage in Testing Procedures</a></li><li><a href="permeability-testing-of-unbound-granular-layers.html">Permeability Testing of Unbound Granular Layers</a></li></ul></details></li><li><a href="standardized-asphalt-concrete-testing-procedures.html" class="active" aria-current="page">Standardized Asphalt Concrete Testing Procedures</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="resilient-modulus-testing.html">Resilient Modulus, Creep Compliance and Indirect Tensile Strength Testing of Asphalt Concrete (LTPP P07)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="mechanical-testing-data-organization-and-analysis.html">Mechanical Test Data Files and Deformation Analysis (LTPP P07)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-testing-data-file-standards.html">Asphalt Testing Data File Standards</a></li><li><a href="body-deformation-regression-analysis.html">Body Deformation Regression Analysis</a></li><li><a href="cycle-deformation-normalization.html">Cycle Deformation Normalization</a></li><li><a href="data-averaging-for-deformation-analysis.html">Data Averaging for Deformation Analysis</a></li><li><a href="subscript-convention-for-specimen-and-cycle-numbers.html">Subscript Convention for Specimen and Cycle Numbers</a></li></ul></details></li><li><a href="axial-load-measurement.html">Axial Load Measurement</a></li><li><a href="creep-testing-load-application.html">Creep Testing Load Application</a></li><li><a href="indirect-tensile-strength-calculation.html">Indirect Tensile Strength Calculation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="failure-load-determination.html">Failure Load Determination</a></li></ul></details></li></ul></details></li><li><a href="asphalt-concrete-testing-protocols.html">Asphalt Concrete Testing Protocols</a></li><li><a href="test-specimen-preparation.html">Test Specimen Preparation</a></li><li><a href="water-absorption-testing.html">Water Absorption Testing</a></li></ul></details></li><li><a href="standardized-concrete-testing-methods.html">Standardized Concrete Testing Methods</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="portland-cement-testing-protocols.html">Portland Cement Testing Protocols</a></li></ul></details></li></ul></details></li><li><a href="pavement-material-analysis-quality-control.html">Pavement Material Analysis Quality Control</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-test-assignment-and-protocol-usage.html">LTPP Test Assignment and Protocol Usage</a></li><li><a href="ltpp-test-documentation-and-reporting.html">LTPP Test Documentation and Reporting</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-laboratory-data-reporting.html">LTPP Laboratory Data Reporting</a></li><li><a href="sample-identification-and-test-documentation.html">Sample Identification and Test Documentation</a></li><li><a href="si-unit-expression-method.html">SI Unit Expression Method</a></li></ul></details></li><li><a href="pavement-layer-structure-analysis.html">Pavement Layer Structure Analysis</a></li><li><a href="sample-receipt-and-inspection-details.html">Sample Receipt and Inspection Details</a></li></ul></details></li><li><a href="sustainability-in-pavement-design.html">Sustainability in Pavement Design</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-reflectivity-impact-on-thermal-performance.html">Pavement Reflectivity Impact on Thermal Performance</a></li><li><a href="pavement-structural-responsiveness-and-fuel-efficiency.html">Pavement Structural Responsiveness and Fuel Efficiency</a></li><li><a href="permeable-pavement-stormwater-management.html">Permeable Pavement Stormwater Management</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="porous-pavement-structural-advantages.html">Porous Pavement Structural Advantages</a></li></ul></details></li></ul></details></li><li><a href="sustainability-in-pavement-life-cycle.html">Sustainability in Pavement Life Cycle</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-sustainability-practices.html">Pavement Sustainability Practices</a></li><li><a href="sustainability-measurement-and-risk-assessment.html">Sustainability Measurement and Risk Assessment</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-cost-analysis.html">Life-Cycle Cost Analysis</a></li><li><a href="pavement-life-cycle-assessment-frameworks.html">Pavement Life Cycle Assessment Frameworks</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="environmental-impact-allocation-in-pavement-systems.html">Environmental Impact Allocation in Pavement Systems</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-material-benefit-allocation.html">Recycled Material Benefit Allocation</a></li></ul></details></li></ul></details></li><li><a href="sustainable-pavement-life-cycle-analysis.html">Sustainable Pavement Life Cycle Analysis</a></li></ul></details></li></ul></details></li></ul></details></li></ul>
+</nav>
+<main class="content" id="content" tabindex="-1">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">All concepts</a><span class="crumb-sep">›</span><a href="fhwa-asphalt-pavement-guides.html">FHWA Asphalt Pavement Guides (Sustainability, Recycled Tire Rubber, LTPP Laboratory Testing)</a><span class="crumb-sep">›</span><a href="material-testing-methods.html">LTPP Laboratory Test Methods for Pavement Materials</a><span class="crumb-sep">›</span><span class="crumb-current">Standardized Asphalt Concrete Testing Procedures</span></nav>
+<article><h1>Standardized Asphalt Concrete Testing Procedures</h1>
+<div class="meta"><div class="part-of">Part of: <a href="material-testing-methods.html">LTPP Laboratory Test Methods for Pavement Materials</a> <span class="edge edge-taxonomic" title="Standardized Asphalt Concrete Testing Procedures is a topic under LTPP Laboratory Test Methods for Pavement Materials.">is-subtopic-of</span></div><div class="edge-reading">Standardized Asphalt Concrete Testing Procedures is a topic under LTPP Laboratory Test Methods for Pavement Materials.</div><div><a class="tag" href="index.html?q=ltpp-protocol">ltpp-protocol</a><a class="tag" href="index.html?q=asphalt-concrete-testing">asphalt-concrete-testing</a><a class="tag" href="index.html?q=compressive-strength">compressive-strength</a><a class="tag" href="index.html?q=splitting-tensile-strength">splitting-tensile-strength</a><a class="tag" href="index.html?q=standard-testing-procedures">standard-testing-procedures</a></div><div>Created 2026-11-23 · Updated 2026-12-01</div></div>
+<p>Standardized Asphalt Concrete Testing Procedures are a set of laboratory protocols mandated by the LTPP program to evaluate and control the essential material and performance attributes of hot‑mix asphalt and associated pavement layers. The protocol begins with a visual examination and thickness measurement of each core, proceeds to density determination (bulk and maximum specific gravity), and then applies a comprehensive suite of mechanical tests—including compressive strength, indirect tensile strength, creep compliance, resilient modulus, flow resistance and moisture‑susceptibility assessments—on specimens that meet defined thickness, air‑void and water‑absorption criteria. By enforcing strict specimen preparation, temperature conditioning, and statistical reporting requirements, the procedures ensure that laboratory results accurately represent in‑place pavement condition and satisfy quality limits for field performance. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<!-- HIER-DIAGRAM:START -->
+<p><a href="https://highways.dot.gov">FHWA</a> asphalt pavement guides covering <strong>“Standardized Asphalt Concrete Testing Procedures”</strong> also include the following subtopics: <a href="resilient-modulus-testing.html">Resilient Modulus, Creep Compliance and Indirect Tensile Strength Testing of Asphalt Concrete (LTPP P07)</a>, <a href="asphalt-concrete-testing-protocols.html">Asphalt Concrete Testing Protocols</a>, <a href="test-specimen-preparation.html">Test Specimen Preparation</a>, and <a href="water-absorption-testing.html">Water Absorption Testing</a>.</p>
+<figure class="hier-diagram">
+  <svg class="hd" viewBox="0 0 710 210" width="710" height="210" role="group" aria-label="Concept map: Standardized Asphalt Concrete Testing Procedures and its subtopics" xmlns="http://www.w3.org/2000/svg">
+    <g class="hd-hub"><rect x="250" y="16" width="210" height="48" rx="6"/><text class="hd-hub-label" text-anchor="middle" dominant-baseline="central" font-size="14"><tspan x="355" y="32">Standardized Asphalt</tspan> <tspan x="355" y="48">Concrete Testing Procedures</tspan></text></g>
+    <path class="hd-edge" d="M355 64 V 96 H 91 V 128"/>
+    <path class="hd-edge" d="M355 64 V 96 H 267 V 128"/>
+    <path class="hd-edge" d="M355 64 V 96 H 443 V 128"/>
+    <path class="hd-edge" d="M355 64 V 96 H 619 V 128"/>
+    <g class="hd-child" data-slug="resilient-modulus-testing" data-desc="The combined LTPP P07 mechanical test of asphalt concrete cores: resilient modulus under repeated load, creep compliance under a held static load, and indirect tensile strength at failure."><title>The combined LTPP P07 mechanical test of asphalt concrete cores: resilient modulus under repeated load, creep compliance under a held static load, and indirect tensile strength at failure.</title><a href="resilient-modulus-testing.html"><rect x="16" y="128" width="150" height="48" rx="6"/><text class="hd-child-label" text-anchor="middle" dominant-baseline="central" font-size="13"><tspan x="91" y="144">Resilient Modulus,</tspan> <tspan x="91" y="160">Creep Compliance…</tspan></text></a></g>
+    <g class="hd-child" data-slug="asphalt-concrete-testing-protocols" data-desc="The Asphalt Concrete Testing Protocols, as employed by the LTPP program, constitute a systematic set of laboratory procedures that verify the dimensional accuracy, material composition, mechanical…"><title>The Asphalt Concrete Testing Protocols, as employed by the LTPP program, constitute a systematic set of laboratory procedures that verify the dimensional accuracy, material composition, mechanical…</title><a href="asphalt-concrete-testing-protocols.html"><rect x="192" y="128" width="150" height="48" rx="6"/><text class="hd-child-label" text-anchor="middle" dominant-baseline="central" font-size="13"><tspan x="267" y="144">Asphalt Concrete</tspan> <tspan x="267" y="160">Testing Protocols</tspan></text></a></g>
+    <g class="hd-child" data-slug="test-specimen-preparation" data-desc="Test specimen preparation is the systematic conditioning of asphaltic‑concrete cores so that their geometry, density and surface condition faithfully represent a single pavement layer and the…"><title>Test specimen preparation is the systematic conditioning of asphaltic‑concrete cores so that their geometry, density and surface condition faithfully represent a single pavement layer and the…</title><a href="test-specimen-preparation.html"><rect x="368" y="128" width="150" height="48" rx="6"/><text class="hd-child-label" text-anchor="middle" dominant-baseline="central" font-size="13"><tspan x="443" y="144">Test Specimen</tspan> <tspan x="443" y="160">Preparation</tspan></text></a></g>
+    <g class="hd-child" data-slug="water-absorption-testing" data-desc="Water absorption testing evaluates the moisture‑uptake characteristic of asphaltic concrete by measuring the percent of water absorbed relative to a core specimen’s volume, and is applied only to…"><title>Water absorption testing evaluates the moisture‑uptake characteristic of asphaltic concrete by measuring the percent of water absorbed relative to a core specimen’s volume, and is applied only to…</title><a href="water-absorption-testing.html"><rect x="544" y="128" width="150" height="48" rx="6"/><text class="hd-child-label" text-anchor="middle" dominant-baseline="central" font-size="13"><tspan x="619" y="144">Water Absorption</tspan> <tspan x="619" y="160">Testing</tspan></text></a></g>
+    <path class="hd-stub" d="M91 176 V 194"/>
+  </svg>
+</figure>
+<!-- HIER-DIAGRAM:END -->
+
+<p>Standardized Asphalt Concrete Testing Procedures rely on <a href="test-specimen-preparation.html">Test Specimen Preparation</a> to condition cores to dimensional and density tolerances before subjecting them to <a href="asphalt-concrete-testing-protocols.html">Asphalt Concrete Testing Protocols</a> that verify material composition and mechanical performance. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>] The protocols utilize the combined LTPP test to determine resilient modulus, creep compliance, and indirect tensile strength, while <a href="water-absorption-testing.html">Water Absorption Testing</a> ensures the mixture’s moisture uptake remains within the two-percent limit required for reliable performance data. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>] These validated specimens then undergo the combined LTPP test, which applies <a href="resilient-modulus-testing.html">Resilient Modulus, Creep Compliance and Indirect Tensile Strength Testing of Asphalt Concrete</a> to quantify stiffness, deformation, and failure characteristics under controlled loading conditions. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+
+<nav class="page-toc" aria-label="On this page"><p class="page-toc-title">Contents</p><ul><li><a href="#purpose-and-quality-objectives">Purpose and quality objectives</a></li><li><a href="#scope-and-applicability">Scope and applicability</a></li><li><a href="#test-methods-and-procedures">Test methods and procedures</a></li><li><a href="#sampling-and-testing-frequency">Sampling and testing frequency</a></li><li><a href="#acceptance-criteria-and-tolerances">Acceptance criteria and tolerances</a></li><li><a href="#quality-control-and-process-monitoring">Quality control and process monitoring</a></li><li><a href="#nonconformance-and-corrective-action">Nonconformance and corrective action</a></li><li><a href="#documentation-and-reporting">Documentation and reporting</a></li><li><a href="#relationship-to-long-term-performance">Relationship to long-term performance</a></li><li><a href="#related-concepts">Related Concepts</a></li></ul></nav>
+<details class="sources-toggle"><summary>Sources (1)</summary><div class="sources-body"><a href="#ref-1">Long Term Pavement Performance Project Laboratory Materials Testing And Handling Guide (2007)</a></div></details>
+<details class="subconcepts-toggle"><summary>Sub-concepts (4)</summary><div class="subconcepts-body"><a href="resilient-modulus-testing.html">Resilient Modulus, Creep Compliance and Indirect Tensile Strength Testing of Asphalt Concrete (LTPP P07)</a> · <a href="asphalt-concrete-testing-protocols.html">Asphalt Concrete Testing Protocols</a> · <a href="test-specimen-preparation.html">Test Specimen Preparation</a> · <a href="water-absorption-testing.html">Water Absorption Testing</a></div></details>
+<h2 id="purpose-and-quality-objectives">Purpose and quality objectives</h2>
+<p>The Standardized Asphalt Concrete Testing Procedures are designed to evaluate and control the essential material and performance attributes of hot‑mix asphalt and associated pavement layers. The protocol begins with a visual examination and thickness measurement of each core, using ASTM D2488 and LTPP visual‑examination steps to identify base, sub‑base or subgrade strata and to record layer geometry. When a treated layer is three inches (76 mm) or thicker it is sawed and subjected to the full suite of tests; thinner layers are evaluated only with the thin‑layer protocol. Density is assessed by determining bulk specific gravity of compacted cores in accordance with AASHTO T166 (including paraffin‑coated specimens that may absorb more than 2 % water) and by calculating air‑void content, which must be 7 ± 1 % as prescribed by the LTPP air‑void procedure. The maximum specific gravity of the mixture is obtained by the modified AASHTO T209 method, which involves heating the core to remove sliced aggregate before weighing. Mechanical strength is quantified through several tests: compressive strength is measured with AASHTO T167 for bituminous mixtures and with LTPP Protocol P32 (ASTM C39‑04a for strong, durable treated layers or ASTM D2166 for weak, crumbly specimens) for cement‑treated layers; indirect tensile strength is obtained on eight 102‑mm cores, half tested dry and half subjected to vacuum saturation, freeze‑thaw and warm‑water soaking, providing mean values, standard deviations and coefficients of variation. The loss of tensile strength between saturated and dry specimens yields a tensile‑strength ratio that approaches unity for mixtures with low stripping susceptibility, and the relative variation in strength (ratio of coefficients of variation) expresses strength consistency. Moisture‑induced damage is further evaluated by the T283 stripping test, which defines stripping as loss of bond between asphalt cement and aggregate. Flow resistance is measured with the Marshall‑based T245 test, while shear and compaction behavior are characterized by the ASTM D3387 gyratory test, indicating how well the mixture has been compacted and its resistance to shear deformation. Temperature‑conditioned tests determine creep compliance, resilient modulus and fracture energy, providing indicators of stiffness, elastic response and ultimate strength for structural design. Together, these standardized procedures control mixture density, air‑void level, compressive and tensile strength, flow resistance, moisture susceptibility, shear performance and overall mechanical behavior of the asphalt concrete system. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 86–258)</small></p>
+<!-- formulas-check:begin fhwa-hrt-07-052::f:ae35ccf1eac7 x standardized-asphalt-concrete-testing-procedures -->
+
+<p>The relative variation in strength is calculated as the ratio of the coefficient of variation for the conditioned subset to that for the dry subset:</p>
+<!-- formula-anchor: eq-fhwa-hrt-07-052-ae35ccf1eac7 -->
+
+<div class="fc-math" id="eq-fhwa-hrt-07-052-ae35ccf1eac7" role="region" aria-label="Formula 1" tabindex="0"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block" alttext="R V S = { \frac { C V _ { c } } { C V _ { d } } }"><mrow><mi>R</mi><mi>V</mi><mi>S</mi><mo>&#x0003D;</mo><mrow><mfrac><mrow><mi>C</mi><msub><mi>V</mi><mrow><mi>c</mi></mrow></msub></mrow><mrow><mi>C</mi><msub><mi>V</mi><mrow><mi>d</mi></mrow></msub></mrow></mfrac></mrow></mrow></math></div>
+<p>The formula computes the Relative Variation in Strength from the coefficient of variation for the conditioned subset and the coefficient of variation for the dry subset. As the coefficient of variation for the conditioned subset increases, the Relative Variation in Strength rises. Conversely, as the coefficient of variation for the dry subset increases, the Relative Variation in Strength falls.</p>
+<div class="table-scroll" role="region" aria-labelledby="tbl-cap-1" tabindex="0"><table class="fc-symbols">
+<caption id="tbl-cap-1">Symbols: Relative Variation in strength from coefficients of variation ([1] p. 103)</caption>
+<tr><th scope="col">Symbol</th><th scope="col">Meaning</th><th scope="col">Unit</th><th scope="col">Role</th><th scope="col">Value or range</th></tr>
+<tr><td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" alttext="RVS"><mrow><mi>R</mi><mi>V</mi><mi>S</mi></mrow></math></td><td>Relative Variation in Strength</td><td>not stated near this formula</td><td>output</td><td></td></tr>
+<tr><td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" alttext="CV_c"><mrow><mi>C</mi><msub><mi>V</mi><mi>c</mi></msub></mrow></math></td><td>where: <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" alttext="\mathrm { C V _ { c } = }"><mrow><mrow><mi mathvariant="normal">C</mi><msub><mi mathvariant="normal">V</mi><mrow><mi mathvariant="normal">c</mi></mrow></msub><mo>&#x0003D;</mo></mrow></mrow></math> coefficient of variation for conditioned subset <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" alttext="\mathrm { ( S _ { c } / Y _ { c } ) }"><mrow><mrow><mo stretchy="false">&#x00028;</mo><msub><mi mathvariant="normal">S</mi><mrow><mi mathvariant="normal">c</mi></mrow></msub><mo>&#x0002F;</mo><msub><mi mathvariant="normal">Y</mi><mrow><mi mathvariant="normal">c</mi></mrow></msub><mo stretchy="false">&#x00029;</mo></mrow></mrow></math></td><td>not stated near this formula</td><td>input</td><td></td><!-- gaps: 36066580deb363bd --></tr>
+<tr><td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" alttext="CV_d"><mrow><mi>C</mi><msub><mi>V</mi><mi>d</mi></msub></mrow></math></td><td>CVd = coefficient of variation for dry subset <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" alttext="\mathrm { ( S _ { d } / Y _ { d } ) }"><mrow><mrow><mo stretchy="false">&#x00028;</mo><msub><mi mathvariant="normal">S</mi><mrow><mi mathvariant="normal">d</mi></mrow></msub><mo>&#x0002F;</mo><msub><mi mathvariant="normal">Y</mi><mrow><mi mathvariant="normal">d</mi></mrow></msub><mo stretchy="false">&#x00029;</mo></mrow></mrow></math></td><td>not stated near this formula</td><td>input</td><td></td><!-- gaps: d4ac9e1325acca73 --></tr>
+</table></div>
+
+<p><small>[1] — p. 103; PDF p. 111</small></p>
+<p>See also:</p>
+<ul>
+<li><a href="ltpp-specimen-dimensional-reporting.html#eq-fhwa-hrt-07-052-ae35ccf1eac7">LTPP Specimen Dimensional Reporting</a></li>
+</ul>
+<details class="fc-calc"><summary>Calculator: Relative Variation in strength from coefficients of variation ([1] p. 103)</summary><iframe src="_apps/fhwa-hrt-07-052-ae35ccf1eac7.html" title="Calculator: Relative Variation in strength from coefficients of variation ([1] p. 103)" loading="lazy"></iframe><p><a href="_apps/fhwa-hrt-07-052-ae35ccf1eac7.html">Open the calculator on its own page</a></p></details>
+<!-- formulas-check:end -->
+
+<p>The standardized asphalt‑concrete testing procedures are designed to ensure that the mechanical properties obtained from laboratory cores accurately represent the condition of the pavement material and therefore satisfy the quality requirements for field performance. To meet this requirement each core must first be identified, visually inspected and measured so that only intact specimens of sufficient thickness are selected. A minimum thickness of three inches (76 mm) is required for compressive‑strength testing and a minimum of one inch (25 mm) for resilient‑modulus testing; cores thinner than these limits are excluded from the respective tests and reported only with a comment code. The cores are compacted to an air‑void content of approximately seven percent with a tolerance of plus or minus one percent, and the two test subsets must have essentially equal air‑void values so that the density of the laboratory specimens reflects the intended field density. When a specimen absorbs more than two percent water, a bulk‑specific‑gravity test is performed to account for open or interconnected voids and to provide reliable unit‑weight calculations.</p>
+<p>Mechanical testing then verifies that the mixture possesses the required density, strength, stiffness and resistance to moisture‑induced damage. Compressive strength is measured on 4‑inch (102 mm) diameter cores at an axial strain rate of one‑half to two percent per minute, loading until the load begins to drop with increasing strain or until fifteen percent strain is reached, with the test duration limited to roughly fifteen minutes. Resilient‑modulus and creep‑compliance tests are conducted on cores that meet the thickness and air‑void criteria, providing indicators of elastic response and relative quality. Indirect tensile strength is evaluated on 102‑mm cores that have been saturated and subjected to accelerated water conditioning; the tensile‑strength ratio is required to be near one and the relative variation in strength and percentage of aggregate stripped are recorded to detect stripping. Temperature control is mandated throughout the process: cores are stored between five and twenty‑one degrees Celsius, held at forty degrees Celsius for three to six hours before testing, and kept in a temperature‑controlled cabinet for at least twenty‑four hours to prevent temperature‑related errors.</p>
+<p>By enforcing identification, thickness, air‑void, moisture‑absorption, temperature and test‑method requirements, the protocol flags specimens that are weak, soft, cracked, overly porous or otherwise nondurable, thereby preventing unreliable data from entering the pavement performance database and highlighting material deficiencies—such as insufficient density, inadequate strength, excessive moisture susceptibility, or potential rutting and cracking—that must be corrected before construction. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 88–258)</small></p>
+<h2 id="scope-and-applicability">Scope and applicability</h2>
+<p>The standardized asphalt‑concrete testing procedures are intended for cores taken from any bituminous pavement layer that is part of an LTPP test section, whether the layer is a surface or wearing course, a binder or leveling course, or a bituminous base, provided the core represents a single, compacted layer that contains open or interconnecting voids and absorbs more than two percent water by volume. The protocol also embraces hot‑mix asphalt (HMA) cores extracted from in‑place pavement, as well as cores from asphalt‑treated bases and subbases and from other‑than‑asphalt‑treated (OTB) layers such as lean concrete, econocrete, cement‑aggregate mixes, lime‑treated soils, lime‑flyash‑treated soils, and chemically‑stabilized soils. For treated layers the full suite of tests—compressive strength, resilient modulus, creep compliance, and indirect tensile strength—is applied when the core thickness is at least three inches (76 mm); resilient‑modulus testing requires a minimum thickness of one inch (25 mm), while layers thinner than three inches are limited to the basic identification test and layers thinner than one inch are excluded from resilient‑modulus testing. Specimens are prepared as 102‑mm (4‑in) diameter, 63.5‑mm (2.5‑in) high cylinders and are compacted to achieve approximately seven percent air voids, with an allowable variation of plus or minus one percent. The procedures cover the entire construction sequence, including laboratory mixing, field compaction, curing periods (for example, a 16‑hour cure at 60 °C followed by a two‑hour heat at 135 °C before compaction), vacuum saturation, freeze‑and‑warm‑water conditioning, water‑bath conditioning at 77 ± 2 °F (25 ± 1 °C), and temperature conditioning in a controlled cabinet at 40 °C for three to six hours prior to testing. After preparation, specimens may be stored at room temperature for 72 to 96 hours before testing, and they are evaluated in both dry and saturated states to determine properties such as bulk and maximum specific gravity, compressive strength, indirect tensile strength, tensile‑strength ratio, creep compliance, and resilient modulus at a series of test temperatures (5 °C, 10 °C, 25 °C, and 40 °C). The protocol is therefore applicable to the material (asphaltic concrete, HMA, and various treated or untreated base, subbase, and subgrade layers), the construction processes (mixing, compaction, curing, moisture conditioning, and temperature conditioning), the pavement components (individual pavement layers represented by cores of the specified size and thickness), and the project conditions (LTPP performance‑evaluation experiments, exposure to moisture, freeze‑thaw cycles, and the need to assess stripping potential and moisture‑induced damage). [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 86–258)</small></p>
+<p>The standardized asphalt‑concrete testing procedures outlined in the LTPP protocol are invoked only when a core originates from a test section that is part of an LTPP experiment and the material falls within the scope of the specific test. The bulk‑specific‑gravity determination, for example, is mandatory for any asphaltic concrete core taken from an LTPP section; it must be performed according to the unaltered portions of AASHTO T166‑88I and only the sections of that standard that the protocol explicitly modifies may be changed. Consequently, the bulk‑specific‑gravity test is inappropriate for cores that are not from LTPP sections or for any material that is not asphaltic concrete. In addition, the same bulk‑specific‑gravity method becomes required when the core absorbs more than two percent water as measured by Protocol P02; in those cases the specimen must be paraffin‑coated and the test carried out in accordance with AASHTO T275‑83 Method A, and it is not suitable for cores that absorb two percent or less or that lack open, interconnected voids.</p>
+<p>For compressive‑strength testing, LTPP Protocol P32 is required for other‑than‑asphalt‑treated (OTB) materials such as lean concrete, econocrete, soil‑cement, or lime‑treated soils when the intact core is at least three inches (76 mm) thick. Strong, durable OTB specimens are evaluated with Method A, while weak, crumbly, cracked or soft OTB specimens are evaluated with Method B. The Method B procedure is limited to 4‑inch (102 mm) diameter cores, must be loaded to produce an axial strain rate between one‑half and two percent per minute, and the strain rate must be chosen so that failure occurs in roughly fifteen minutes or less. If the treated layer is thinner than three inches, compressive‑strength testing is prohibited and only the basic Protocol P31 test may be reported, with comment code 92 used when thickness is derived from field‑log averages because no intact core exists. Multiple treated layers may not be combined for a single test, and any core damage must be recorded with the appropriate comment codes before testing proceeds.</p>
+<p>Resilient‑modulus testing, governed by Protocol P07, is required for cores taken from asphalt‑ or bituminous‑treated pavement layers that are at least three inches thick; it is not appropriate for OTB materials, nor for layers thinner than one inch. The protocol may be applied optionally for a preliminary visual and manual examination following ASTM D2488‑00, but this step does not replace the required mechanical testing. All cores selected for P07 must be sawed to produce smooth, parallel faces, and the test replaces only the portions of the referenced ASTM standards that are explicitly modified; every unmodified portion of the ASTM method must be followed as written. In summary, the standardized procedures are required only for LTPP‑derived cores that meet the material type, thickness, water‑absorption, and integrity criteria described above, are optional only for ancillary visual description, and are inappropriate whenever the core falls outside the defined material categories, is too thin, lacks the necessary void connectivity, or does not conform to the prescribed specimen preparation and testing limits. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 86–258)</small></p>
+<h2 id="test-methods-and-procedures">Test methods and procedures</h2>
+<p>The LTPP laboratory protocol for hot‑mix asphalt concrete defines three core test methods—P01, P02 and P03—that together provide the visual, density and strength data required for pavement performance evaluation. All cores are cut to a nominal 102 mm (4 in) diameter and 63.5 mm (2.5 in) height. Preparation begins with scalping the coarse aggregate, mixing the asphalt concrete, and placing the mixture in an aluminum pan. The pan is allowed to cool at ambient temperature for roughly two hours (±0.5 h), then the specimen is cured for sixteen hours at 60 °C, reheated for two hours at 135 °C, and finally compacted with either the AASHTO T245/T247 rollers or an ASTM D3387 gyratory compactor until the air‑void content is about seven percent. After compaction the specimens are scribed for indirect‑tensile testing, fully labeled, and stored at room temperature for seventy‑two to ninety‑six hours before being divided into dry and moisture‑conditioned subsets.</p>
+<p>P01 addresses visual examination and thickness measurement, following the visual‑inspection steps of ASTM D2488‑00. P02 determines bulk specific gravity in accordance with AASHTO T166‑88I Method A. A balance that meets AASHTO M231 requirements is used, and the specimen is weighed in air and then immersed in a water bath that maintains a constant level at 77 ± 2 °F (25 ± 1 °C). When a core’s water absorption exceeds two percent, the paraffin‑coated variant of AASHTO T275‑83 Method A is applied: the core is dried to a constant mass (mass change &lt; 0.05 % at 125 ± 5 °F) and recorded as mass A, coated with melted paraffin, cooled for thirty minutes, weighed in air as mass D, immersed and weighed in water as mass E, and the specific gravity of the paraffin (mass F) is measured. The bulk specific gravity is then calculated with the prescribed equation.</p>
+<p>P03 establishes the maximum specific gravity using a modified AASHTO T209‑82 (86) procedure. A high‑capacity balance capable of recording to at least four significant figures (three decimal places) is required. After any nondestructive tests, the core is heated in a forced‑air oven until the cut aggregate softens, allowing the sliced aggregate to be removed without disturbing the remaining material. The resulting specimen is weighed and the maximum specific gravity is computed; the test report must include full sample identification, laboratory test number, date, LTPP designation and protocol number.</p>
+<p>The indirect‑tensile program (P07) provides tensile strength, creep compliance and resilient modulus. For each bulk sample eight cores are required: two are used to establish the vacuum‑saturation technique, and the remaining six are split into a dry group and a moisture‑conditioned group (three specimens each). Dry specimens are wrapped and equilibrated in a 25 °C water bath for two hours before testing. Conditioned specimens are vacuum‑saturated, subjected to freeze‑and‑warm‑water soaking cycles, and then tested. The indirect‑tensile apparatus—either a loading jack or a hydraulic testing machine equipped with steel loading strips—applies load until the peak load is recorded; this peak load is converted to tensile strength for each specimen. Average tensile strengths for the dry (Yd) and conditioned (Yc) groups are used to compute the tensile‑strength ratio (TSR = Yc/Yd) and the relative variation in strength (RVS = CVc/CVd). All results, including specific gravities, air‑void content, maximum load, individual and average tensile strengths, TSR, RVS and associated statistics, are entered on Form T05.</p>
+<p>Creep compliance and resilient modulus are measured according to AASHTO TP9‑94 (Edition 1B) and ASTM D4123. Each specimen is first conditioned in a temperature cabinet or chamber, stored initially between 5 °C and 21 °C, then held at 40 °C for three to six hours prior to testing. The test sequence proceeds as follows: creep compliance at 10 °C, resilient modulus at 5 °C, creep compliance at 5 °C, resilient modulus at 25 °C, creep compliance at 25 °C, resilient modulus at 40 °C, and finally tensile strength at 25 °C. For each step the deformation devices are mounted and centered on the sample, the electronic measurement system is zeroed or rebalanced, and the load‑deformation‑time data are recorded on an X‑Y plotter. The resulting mechanical properties are reported with complete sample and test identification. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p>The following figure illustrates the specimen mounted in the loading device used for these tests.</p>
+<!-- concept-compliance:begin fig=b223e9de n=1 -->
+<figure class="cmp-figure" id="cmp-standardized-asphalt-concrete-testing-procedures-1">
+<img src="assets/standardized-asphalt-concrete-testing-procedures/b223e9de97d1e0dd88038eaf4f0befc443318d7f21145f54fd88c9065e71eb58.jpg" alt="A concrete test specimen positioned vertically between loading strips inside an insulated chamber with attached wiring.">
+<figcaption>Specimen mounted in loading device [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</figcaption>
+</figure>
+<!-- concept-compliance:end -->
+
+<p>The image displays a cylindrical asphalt concrete specimen mounted vertically within a mechanical loading device. The specimen is positioned between loading strips, with various wires and sensors attached to measure deformation.</p>
+<p><small>[1] — App. B (pp. 86–258), App. D (pp. 455–457)</small></p>
+<p>To obtain valid mechanical property results under the LTPP standardized asphalt concrete testing procedures, the laboratory must observe precise calibration, operator competence, and environmental control requirements. The weighing balance employed for bulk specific‑gravity determinations must conform to the class specified in AASHTO M231 and be calibrated for suspended weighing; the balance is considered stable when successive drying of the specimen at 125 ± 5 °F (52 ± 3 °C) no longer changes the mass by more than 0.05 %. Prior to weighing, the paraffin‑coated core is immersed in a water bath whose temperature is held at 77 ± 2 °F (25 ± 1 °C). All deformation devices used in compressive or tensile testing must be mounted, centered on the specimen, and the electronic measurement system zeroed or rebalanced before each test. The protocol sections cited do not prescribe explicit operator qualification criteria, indicating that the standard relies on the use of qualified personnel without detailing specific certification or training requirements.</p>
+<p>Environmental controls are defined for each stage of specimen handling. Cores are stored in a safe, cool place and, before conditioning, are kept in an environment where ambient temperature is maintained between 5 °C and 21 °C (40 °F–70 °F). When the exact core temperature is not monitored, specimens must remain in a temperature‑controlled cabinet for at least 24 hours prior to testing at 5 °C (41 °F) or 25 °C (77 °F). Conditioning requires holding specimens at 40 °C (104 °F) for a minimum of three hours and no more than six hours. For bulk specific‑gravity testing, the water bath temperature is 77 ± 2 °F, while other test subsets use a 60 ± 1 °C (140 ± 1.8 °F) water bath for two‑hour conditioning, and a 25 °C (77 °F) water bath for the dry subset. Curing of the mixture is performed in a forced‑air draft oven at 60 ± 1 °C for 16 hours, followed by a second oven at 135 °C for two hours prior to compaction. Specimens designated for the dry subset are stored at room temperature until testing, and any specimens requiring low‑temperature storage are kept in a freezer at –18 ± 3 °C (0 ± 5 °F). By adhering to these calibration checks, instrument zeroing, and tightly controlled temperature regimes, the LTPP protocol ensures that the resulting mechanical property data are reliable and comparable across laboratories. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 88–128)</small></p>
+<h2 id="sampling-and-testing-frequency">Sampling and testing frequency</h2>
+<p>The LTPP protocol determines sampling locations by assigning each field‑collected bulk sample a unique location identifier and a corresponding field sample number. After the bulk material is compacted in the laboratory, each specimen receives a new “D‑type” identifier that is used throughout all testing phases. For every bulk sample the procedure requires the preparation of eight cylindrical specimens, each 102 mm in diameter and 63.5 mm high. These eight specimens are divided into two equal groups of three that are tested in the dry state and in a conditioned state, while the remaining two specimens are retained for establishing the appropriate saturation method. All specimens must meet an air‑void target of seven percent plus or minus one percent and must conform to specified temperature, curing, and dimensional tolerances. In addition, the protocol calls for three core specimens, each nominally 100 mm in diameter, to be taken from the same general area of the pavement test section. Each of these three cores undergoes the full suite of mechanical tests, providing three replicate results for each test condition. The documents do not prescribe a periodic sampling frequency; instead they fix the number of specimens and the systematic identification scheme for each sampling location. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 102–114)</small></p>
+<p>In the LTPP standardized asphalt concrete testing protocol, a representative set of measurements is obtained by first selecting bulk asphalt concrete material from the defined sampling locations. When an intact core can be recovered it is the preferred specimen; if a core is unavailable, a chunk or piece from the same location is used, and remnants of cores previously tested under related LTPP protocols may also be employed, with preliminary‑identification samples serving as a last resort. For each bulk sample, eight laboratory specimens are prepared, each specimen corresponding to a single pavement layer. Two of these specimens are dedicated to establishing the vacuum‑saturation procedure required for conditioned testing. The remaining six are divided into two subsets of three specimens each, with the subsets matched so that their average air‑void content is essentially the same, thereby ensuring that the test results reflect both the material properties and the construction process of that layer. One subset is tested in the dry condition, while the other undergoes the vacuum‑saturation and freeze‑warm water cycling before indirect‑tension testing. In some cases, three cores of approximately 100 mm diameter are taken from the same general area of the pavement test section and used for the full suite of indirect‑tensile tests, including creep compliance, resilient modulus, and tensile strength, to capture the properties of that particular layer. All specimens are numbered to trace them back to the original bulk sample, and layers thinner than three inches are excluded from most tests. The data from the dry and conditioned subsets are combined to calculate mean values, standard deviations, and coefficients of variation, providing a statistical basis that represents the material, the lot, and the completed work. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 100–239)</small></p>
+<h2 id="acceptance-criteria-and-tolerances">Acceptance criteria and tolerances</h2>
+<p>To be deemed acceptable, each core must satisfy a series of quantitative and visual limits established by the LTPP protocol. The specimen must be a full‑depth core at least 150 mm in diameter, and the air‑void content after compaction must fall within 7 ± 1 percent. The eight cores taken from a pavement are split into two groups; the average air‑void values of the two groups must be essentially the same, providing a statistical check on uniformity. After compaction the specimens are conditioned in a water bath held at 60 ± 1 °C (140 ± 1.8 °F) and then stored at ambient temperature for a period of 72 to 96 hours before testing. Any cores that require freezing are kept at –18 ± 3 °C (0 ± 5 °F). For compressive‑strength testing (P32) the core must be at least three inches (76 mm) thick; resilient‑modulus testing (P07) is permitted only when the treated layer is three inches (76 mm) or thicker for base, subbase or subgrade, and at least one inch (25 mm) for other layers. When a core is thinner than the applicable limit the protocol requires the simpler P31 procedure and the result is recorded with comment code 92. Cores that meet the thickness requirement are sawed to expose a face that must be smooth, planar, parallel and free of steps, ridges or grooves. Any core that is damaged such that its thickness cannot be measured is flagged with comment code 57 and is excluded from testing. All photographic documentation of the cores must be captured with a digital camera delivering a minimum resolution of 1280 × 960 pixels and must follow the prescribed electronic naming convention. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 102–239), App. D (pp. 455–457)</small></p>
+<h2 id="quality-control-and-process-monitoring">Quality control and process monitoring</h2>
+<p>During production and construction the LTPP protocol requires that a defined set of visual, geometric and mechanical characteristics be continuously monitored to assure consistent quality of hot‑mix asphalt concrete and associated layers. Each core is first examined for visual condition and measured for thickness; cores are prepared to a nominal 102 mm diameter and 63.5 mm height and the measured thickness is recorded, with intact cores preferred for treated base, subbase and subgrade and fragmented material represented by an average field‑log thickness. After a cooling period of 2 ± 0.5 h at ambient temperature the specimens are cured at 60 °C for 16 h, pre‑heated at 135 °C for 2 h, and then stored for 72–96 h before testing. Prior to testing the cores are kept at 5 °C to 21 °C and then conditioned at 40 °C for three to six hours, after which they are brought to the specific test temperatures required for each property. For each bulk sample eight cores are taken; two are used to establish the vacuum‑saturation procedure and the remaining six are divided into two equal subsets of three that represent a dry (control) condition and a moisture‑conditioned condition. The bulk specific gravity and the theoretical maximum specific gravity are determined for each compacted specimen and the percent air voids are calculated, with a target of 7 ± 1 percent; the two subsets are required to have approximately equal average voids. Mechanical performance is evaluated through a series of standardized tests. For non‑asphalt‑treated layers compressive strength is measured using Protocol P32 only when the core thickness is at least three inches, applying Method A for strong durable material such as lean concrete and Method B for weaker or cracked material. For asphalt‑treated layers the protocol calls for determination of creep compliance, resilient modulus and indirect tensile strength on cores of three inches or more, noting that resilient‑modulus testing is not permitted for layers thinner than one inch. Compressive strength, Marshall stability (AASHTO T245) and Hveem cohesion (AASHTO T246) are also recorded for hot‑mix specimens. Moisture susceptibility is assessed by indirect tensile strength testing of both the dry and the saturated, accelerated‑water‑conditioned specimens in accordance with AASHTO T22‑88I and ASTM C856‑04; from these results the mean, standard deviation, coefficient of variation, tensile‑strength ratio and the estimated percentages of coarse and fine aggregate stripped are computed, providing an indicator of long‑term stripping. Creep compliance is measured at low, moderate and high temperatures to serve as an indicator of relative material quality, while resilient modulus is obtained under simulated wheel‑load conditions at three temperature levels and represents the elastic modulus of the hot‑mix. By tracking visual condition, dimensions, bulk and maximum specific gravities, air‑void content, compressive strength, Marshall stability, Hveem cohesion, moisture‑conditioned tensile strength, tensile‑strength ratio, stripping estimates, creep compliance and resilient modulus throughout production and construction, any deviation from the prescribed limits can be identified and corrected before pavement placement. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 100–239)</small></p>
+<p>When a core absorbs more than two percent water, the laboratory must add a bulk‑specific‑gravity test to the program, because such absorption indicates open or interconnected voids. Likewise, the drying stage must reach a constant mass within a tolerance of 0.05 percent; any continued mass change beyond that limit requires further drying or re‑examination before density calculations can proceed. The air‑void content of compacted specimens is another critical trigger: if the measured air voids fall outside the target of seven plus or minus one percent, or if the two subsets of three specimens do not yield approximately equal average air voids, the compaction parameters—such as number of blows, foot pressure, tamping load, or revolutions—must be reassessed and additional specimens prepared. In addition, when the two extra samples used to establish the saturation method fail to achieve an acceptable saturation level, a conditioned specimen may be employed for a third trial of time and vacuum pressure. Core dimensions also dictate the testing scope: layers thinner than three inches (76 mm) preclude compressive‑strength testing under Protocol P32, and layers thinner than one inch (25 mm) preclude resilient‑modulus testing under Protocol P07, leaving only the Protocol P31 suite to be reported, with the appropriate comment code recorded. If a core is damaged to the extent that its thickness cannot be measured, a specific comment code must be entered, signalling that the specimen is unsuitable for standard testing and that an alternate core or adjusted plan is required. Very thin surface courses that are not to be tested must be removed before any testing begins. Visual indications of weakness—such as crumbly, cracked, soft, or otherwise nondurable material—prompt a switch from the standard compressive‑strength procedure (Method A) to the alternative Method B, which follows ASTM D2166‑00 as modified by LTPP Protocol P32, and the result is flagged with the corresponding comment code. When only fragmented material is recovered and no intact core is available, the layer thickness must be derived from field‑log averages and reported with the designated comment code. Finally, any core taken from an asphalt or bituminous‑treated pavement layer automatically triggers the use of LTPP Protocol P07 rather than concrete or soil methods, ensuring that the testing approach matches the material type. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 88–248)</small></p>
+<h2 id="nonconformance-and-corrective-action">Nonconformance and corrective action</h2>
+<p>When a core is found to be damaged or otherwise unsuitable for thickness measurement, the LTPP protocol requires the inspector to document the condition with the designated comment code (e.g., code 57 for ATB material or code 07 for OTB material). Similarly, when layer thickness falls outside the standard limits, the appropriate comment codes (93 for layers ≥ 3 inches, 91 or 92 for thinner layers) must be entered on the Protocol P31 test form. Recording these codes flags the non‑conforming material for further review. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 236–239)</small></p>
+<h2 id="documentation-and-reporting">Documentation and reporting</h2>
+<p>The protocol requires that each asphalt concrete core or chunk be entered into the inspection log with a complete set of identifiers. The record must capture the laboratory identification code, the LTPP region, the state and its code, the SHRP ID, the layer number, the field‑set number, the sample‑area and sample‑location numbers, and the LTPP sample number. In addition, the test entry must list the laboratory test number, the date the test was performed, the LTPP test designation and the LTPP protocol number. The sampling information also notes whether the specimen is an intact core, a chunk, or a piece, and records the specific LTPP test method applied—P32 for compressive strength or P07 for creep compliance, resilient modulus, and indirect tensile strength. For specimens that are three inches (76 mm) or thicker, the layer is sawed and the resulting piece is assigned a layer number before testing; if the layer is thinner than three inches, the condition is recorded with the appropriate comment code. The test results that must be documented include the maximum specific gravity of the uncompacted mix, the average height and diameter of each specimen, the compaction method used, the bulk specific gravity measured before and after conditioning, and the calculated air‑void content. For each specimen the peak load and the corresponding tensile strength are recorded, and the average and standard deviation of tensile strengths are reported for both the dry and conditioned groups. From these values the tensile‑strength ratio, the relative variation in strength, and an estimate of stripped coarse and fine aggregate are derived. All results are accompanied by any required LTPP standard comment codes and any additional notes. When a specimen is found to be unsuitable—such as being damaged, having an insufficient thickness, or deviating from preparation rules—the protocol mandates that the condition be logged using the prescribed comment codes (for example, 57 for damage, 07 for a layer thinner than three inches, and codes 91‑93 for other deficiencies). Any deviation from the standard preparation or testing procedure is recorded as a corrective action using the appropriate comment code. The guidance does not prescribe a separate certification record; therefore certification documentation is not a required element of the standard reporting package. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 92–239)</small></p>
+<h2 id="relationship-to-long-term-performance">Relationship to long-term performance</h2>
+<p>The standardized testing protocol evaluates the durability of compacted bituminous mixtures by quantifying how their tensile strength changes after saturation and accelerated water conditioning. Using a 102‑mm core split in indirect tension, the loss of tensile strength is measured and expressed as a tensile strength ratio (TSR) that compares moisture‑conditioned specimens to dry ones. A TSR close to one, together with low percentages of stripped aggregate, signals very low stripping susceptibility and therefore a strong ability to resist moisture‑induced cracking, which translates into a longer expected service life. In addition to TSR, the test records air‑void content, bulk specific gravity, and the estimated proportion of aggregate stripped, providing quantitative checks on mix durability. Complementary measurements of creep compliance and resilient modulus from the same cores supply stiffness and elastic response values that feed directly into pavement‑design and structural‑response models, allowing engineers to predict how the mixture will perform under varying temperatures, loads, and creep times over its service life. The indirect tensile strength test at 25 °C also yields tensile strength, failure strain, and fracture‑energy data that further characterize resistance to cracking. By integrating these mechanical properties—retained tensile strength, TSR, stiffness, and elastic modulus—the protocol links laboratory results to anticipated distress resistance and overall pavement longevity. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p>The following figure illustrates the typical indirect tensile test setup used to obtain these mechanical properties.</p>
+<!-- concept-compliance:begin fig=2c546327 n=2 -->
+<figure class="cmp-figure" id="cmp-standardized-asphalt-concrete-testing-procedures-2">
+<img src="assets/standardized-asphalt-concrete-testing-procedures/2c54632741d7278ad2302d1aa3dfa0c11b6c467aaff91dafa9c72b7e2cb3bd85.jpg" alt="Load versus deformation plot for indirect tensile strength testing showing specimen failure." aria-describedby="cmp-standardized-asphalt-concrete-testing-procedures-2-ld">
+<figcaption>Typical load versus deformation plot for indirect tensile strength testing [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</figcaption>
+</figure>
+<div id="cmp-standardized-asphalt-concrete-testing-procedures-2-ld" hidden>
+<p>A line chart plotting Load and Deformation against Time in seconds. The horizontal axis represents Time (sec) ranging from 50 to 54. The vertical axis represents Load and Deformation without specific units shown.</p>
+<p>The Deformation curve rises steadily throughout the time period.</p>
+</div>
+<details class="cmp-longdesc">
+<summary>Text description of this figure</summary>
+<p>A line chart plotting Load and Deformation against Time in seconds. The horizontal axis represents Time (sec) ranging from 50 to 54. The vertical axis represents Load and Deformation without specific units shown.</p>
+<p>The Deformation curve rises steadily throughout the time period.</p>
+</details>
+<!-- concept-compliance:end -->
+
+<p>The figure displays a graph with Time (sec) on the horizontal axis and an unlabeled vertical axis representing magnitude. Two curves are plotted: one labeled &ldquo;Load&rdquo; which rises to a peak and then gradually declines, and one labeled &ldquo;Deformation&rdquo; which increases monotonically throughout the duration. This plot illustrates the &ldquo;typical load versus deformation plot for indirect tensile strength testing&rdquo;.</p>
+<p><small>[1] — App. B (pp. 100–116)</small></p>
+<p>After the pavement has been placed, the LTPP protocol requires a series of post‑construction monitoring activities that are carried out on cores extracted from each test section. The first step is to determine the bulk specific gravity of the in‑place asphalt concrete using Protocol P02. Cores are taken from the constructed section and, when the specimen has absorbed more than two percent water by volume, the dried core is coated with paraffin, weighed in air, and then weighed in a water bath maintained at 77 ± 2 °F (25 ± 1 °C). The paraffin’s known specific gravity is used to calculate the bulk specific gravity, and the result is recorded in item 12.3(c) of the protocol. This test, performed in accordance with AASHTO T166‑88I (Method A) as modified by the LTPP specifications, provides a check on compaction and material density.</p>
+<p>In addition to density verification, the durability of the asphalt mixture is assessed through indirect tensile (splitting) testing. A 102‑mm (4‑in) core is extracted, saturated, and subjected to accelerated water conditioning before the indirect tensile test. The change in tensile strength indicates the mixture’s susceptibility to stripping, which is the loss of bond between the asphalt cement and the aggregate surfaces. A more extensive follow‑up program calls for eight cores from each bulk sample: two cores are used to establish the vacuum‑saturation conditioning method, and the remaining six are divided into two groups of three. One group is tested in the dry state, while the other undergoes vacuum saturation, freeze‑thaw, and warm‑water soaking before the same indirect tensile test. The resulting tensile‑strength data are used to compute mean values, standard deviations, and coefficients of variation, providing a quantitative assessment of in‑place performance.</p>
+<p>For layers that are not asphalt‑treated, such as lean concrete, econocrete, cement‑aggregate, lime‑treated, lime‑fly‑ash‑treated, or chemically stabilized materials, compressive‑strength testing is performed under Protocol P32 when the core thickness is at least three inches (76 mm). When the core thickness meets the same three‑inch minimum, treated base, subbase, or subgrade layers are evaluated for resilient modulus using Protocol P07; for resilient‑modulus testing, a minimum thickness of one inch (25 mm) is acceptable. If cores are broken, fragmented, or otherwise unsuitable for P32 or P07, only the basic Protocol P31 test is reported, and a comment code is applied to note the limitation. The selection of Method A for strong, durable material and Method B for weak or crumbly specimens is specified, and the exact thickness of each treated layer is documented either from intact cores (using comment codes 91 or 93) or, when only fragments are available, by averaging field‑log data (comment code 92). These checks ensure that the material properties and layer dimensions conform to design specifications.</p>
+<p>Finally, a petrographic examination of the in‑service pavement is required. At least one 150‑mm (6‑inch) diameter core that spans the full pavement depth is extracted, and detailed information—including the core’s location, original orientation, age of the structure, and any visible distresses—is recorded. The specimen is prepared and analyzed according to ASTM C856‑04, and the analysis is documented with high‑resolution digital photographs (minimum 1280 × 960 pixels). This microscopic review provides insight into the mineralogical composition and any internal defects that may affect long‑term performance. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 86–239), App. D (pp. 455–457)</small></p>
+<h2 id="related-concepts">Related Concepts</h2>
+<ul>
+<li><a href="resilient-modulus-testing.html">Resilient Modulus, Creep Compliance and Indirect Tensile Strength Testing of Asphalt Concrete (LTPP P07)</a></li>
+<li><a href="asphalt-concrete-testing-protocols.html">Asphalt Concrete Testing Protocols</a></li>
+<li><a href="test-specimen-preparation.html">Test Specimen Preparation</a></li>
+<li><a href="water-absorption-testing.html">Water Absorption Testing</a></li>
+</ul>
+<section class="references" aria-labelledby="references-heading">
+<h2 id="references-heading">References</h2>
+<ol>
+<li id="ref-1">A. L. Simpson, P. N. Schmalzer, and G. R. Rada, &quot;Long Term Pavement Performance Project Laboratory Materials Testing And Handling Guide,&quot; MACTEC Engineering and Consulting, Inc., Rep. FHWA-HRT-07-052, 2007.</li>
+</ol>
+</section></article>
+<style>
+/* FR-MH-D.3: hierarchy concept-map diagram (md->html reverse builder; per-page inject) */
+figure.hier-diagram { overflow-x: auto; margin: 1.5rem 0; }
+svg.hd { max-width: 100%; height: auto; display: block; margin-inline: auto;
+  font: 500 13px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+svg.hd text { text-anchor: middle; dominant-baseline: middle; }
+svg.hd .hd-hub rect { fill: var(--accent); stroke: var(--accent); }
+svg.hd .hd-hub text { fill: var(--bg); }
+svg.hd .hd-child rect { fill: var(--chip); stroke: var(--border); stroke-width: 1; }
+svg.hd .hd-child text { fill: var(--fg); }
+svg.hd .hd-edge { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+svg.hd .hd-stub { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 3 3; }
+svg.hd .hd-child { cursor: pointer; }
+svg.hd .hd-child a rect { transition: fill .12s ease, stroke .12s ease; }
+svg.hd .hd-child:hover rect,
+svg.hd .hd-child a:focus rect,
+svg.hd .hd-child a:focus-visible rect { fill: var(--chip); stroke: var(--link); stroke-width: 2; }
+.hd-tooltip { position: fixed; z-index: 10000; max-width: 22rem; padding: .45rem .7rem;
+  background: var(--fg); color: var(--bg); border: 1px solid var(--border); border-radius: 6px;
+  font-size: .8rem; line-height: 1.4; pointer-events: none; opacity: 0; visibility: hidden;
+  transition: opacity .12s ease; box-shadow: 0 3px 12px rgba(0, 0, 0, .28); }
+.hd-tooltip.hd-tooltip-show { opacity: 1; visibility: visible; }
+</style>
+<script>
+(function () {
+  var tip = null;
+  function ensureTip() {
+    if (!tip) {
+      tip = document.createElement("div");
+      tip.className = "hd-tooltip";
+      tip.setAttribute("role", "tooltip");
+      document.body.appendChild(tip);
+    }
+    return tip;
+  }
+  function show(node) {
+    var desc = node.getAttribute("data-desc");
+    if (!desc) return;
+    var t = ensureTip();
+    t.textContent = desc;
+    var r = node.getBoundingClientRect();
+    t.style.left = Math.max(8, Math.round(r.left)) + "px";
+    t.style.top = Math.round(r.bottom + 8) + "px";
+    t.classList.add("hd-tooltip-show");
+  }
+  function hide() { if (tip) tip.classList.remove("hd-tooltip-show"); }
+  var nodes = document.querySelectorAll(".hd-child");
+  for (var i = 0; i < nodes.length; i++) {
+    (function (node) {
+      node.addEventListener("mouseenter", function () { show(node); });
+      node.addEventListener("mouseleave", hide);
+      var focusTarget = node.querySelector("a") || node;
+      focusTarget.addEventListener("focus", function () { show(node); });
+      focusTarget.addEventListener("blur", hide);
+    })(nodes[i]);
+  }
+})();
+</script>
+<style>
+/* FR-MH-21.2: formula-block display math (md->html reverse builder; per-page inject) */
+div.fc-math { overflow-x: auto; margin: 1rem 0; }
+
+/* FR-MH-21.12(a): formula-block calculator disclosure (md->html reverse builder; per-page inject) */
+details.fc-calc { margin: 1rem 0; }
+details.fc-calc > summary { cursor: pointer; }
+details.fc-calc iframe { display: block; box-sizing: content-box; width: calc(100% - 2px);
+  height: 28rem; margin-top: .5rem; border: 1px solid var(--border); }
+</style>
+<script>
+window.addEventListener("message", function (e) {
+  if (!e.data || e.data.type !== "fc-calc-height") return;
+  var frames = document.querySelectorAll("details.fc-calc iframe");
+  for (var i = 0; i < frames.length; i++) {
+    if (frames[i].contentWindow === e.source) frames[i].style.height = e.data.height + "px";
+  }
+});
+</script>
+<div id="uc-banner" role="status" title="This page is still being built and may change."><span aria-hidden="true">🚧</span> Under construction</div>
+</main>
+</div>
+<div id="lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="lb-cap"><button class="lb-close" aria-label="Close">×</button><img alt=""><div class="lb-cap" id="lb-cap"></div></div>
+<script>
+(function () {
+  var toggle = document.getElementById('navToggle');
+  var sidebar = document.getElementById('sidebar');
+  var mobile = window.matchMedia('(max-width: 760px)');
+  function setInert() { if (sidebar) { if (mobile.matches && !sidebar.classList.contains('open')) { sidebar.setAttribute('inert', ''); } else { sidebar.removeAttribute('inert'); } } }
+  setInert();
+  if (mobile.addEventListener) mobile.addEventListener('change', setInert);
+  if (toggle && sidebar) {
+    toggle.addEventListener('click', function () {
+      var open = sidebar.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        sidebar.removeAttribute('inert');
+        var first = sidebar.querySelector('input, a, summary');
+        if (first) first.focus();
+      } else {
+        setInert();
+        toggle.focus();
+      }
+    });
+    sidebar.addEventListener('click', function (e) {
+      if (e.target.closest('a') && mobile.matches) {
+        sidebar.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+        setInert();
+      }
+    });
+  }
+  var filter = document.getElementById('filter');
+  var tree = document.getElementById('tree');
+  if (filter && tree) {
+    var snapshot = new Set();
+    tree.querySelectorAll('details').forEach(function (d) { if (d.hasAttribute('open')) snapshot.add(d); });
+    filter.addEventListener('input', function () {
+      var q = filter.value.trim().toLowerCase();
+      var items = tree.querySelectorAll('li');
+      if (!q) {
+        items.forEach(function (li) { li.hidden = false; });
+        tree.querySelectorAll('details').forEach(function (d) { d.open = snapshot.has(d); });
+        return;
+      }
+      items.forEach(function (li) { li.hidden = true; });
+      tree.querySelectorAll('li > a').forEach(function (a) {
+        if (a.textContent.toLowerCase().indexOf(q) === -1) return;
+        var li = a.parentElement;
+        li.hidden = false;
+        var p = li.parentElement;
+        while (p && p !== tree) {
+          if (p.tagName === 'LI') p.hidden = false;
+          if (p.tagName === 'DETAILS') p.open = true;
+          p = p.parentElement;
+        }
+      });
+    });
+  }
+})();
+</script>
+<script>
+(function () {
+  var lb, img, cap, closeBtn, opener;
+  function capFor(el) { var f = el.closest('figure'), fc = f && f.querySelector('figcaption');
+    var p = el.closest('p'), em = p && p.querySelector('em');
+    return (fc ? fc.textContent.trim().replace(/\s*\[\d+\]$/, '') : '')
+      || (em ? em.textContent.trim() : '') || el.getAttribute('alt') || ''; }
+  function openLb(el, btn) { if (!lb) return; opener = btn; img.setAttribute('src', el.getAttribute('src'));
+    var c = capFor(el); img.setAttribute('alt', c); cap.textContent = c;
+    cap.style.display = c ? '' : 'none';
+    lb.classList.add('open'); lb.setAttribute('aria-hidden', 'false'); closeBtn.focus(); }
+  function closeLb() { if (!lb || !lb.classList.contains('open')) return; lb.classList.remove('open');
+    lb.setAttribute('aria-hidden', 'true'); img.removeAttribute('src');
+    if (opener) { opener.focus(); opener = null; } }
+  document.addEventListener('DOMContentLoaded', function () {
+    lb = document.getElementById('lightbox'); if (!lb) return;
+    img = lb.querySelector('img'); cap = lb.querySelector('.lb-cap'); closeBtn = lb.querySelector('.lb-close');
+    lb.addEventListener('click', closeLb);
+    document.querySelectorAll('article img').forEach(function (el) {
+      var c = capFor(el), btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'lb-open'; btn.textContent = 'Enlarge figure';
+      btn.setAttribute('aria-label', c ? 'Enlarge figure: ' + c : 'Enlarge figure');
+      el.insertAdjacentElement('afterend', btn);
+      btn.addEventListener('click', function () { openLb(el, btn); });
+      el.addEventListener('click', function () { openLb(el, btn); });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!lb.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLb();
+      else if (e.key === 'Tab') { e.preventDefault(); closeBtn.focus(); }
+    });
+  });
+})();
+</script>
+</body>
+</html>

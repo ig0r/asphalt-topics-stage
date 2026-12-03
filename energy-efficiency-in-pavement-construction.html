@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Energy Efficiency in Pavement Construction</title>
+<style>
+:root {
+  --bg: #ffffff;
+  --fg: #1c1c1c;
+  --ink: #1c1c1c;
+  --muted: #5b6472;
+  --sub: #5b6472;
+  --border: #e4e0da;
+  --line: #e4e0da;
+  --table-border: #8a857d;
+  --chip: #f1ede6;
+  --code: #f4f4f0;
+  --accent: #7a4a63;
+  --link: #2456c7;
+  --sidebar-bg: #23222a;
+  --sidebar-ink: #eae7e2;
+  --sidebar-sub: #9d97a8;
+  --sidebar-line: rgba(255, 255, 255, 0.1);
+  --sidebar-active: #c98fa8;
+  --sidebar-width: 300px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; padding: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+/* a11y: focus-visible (light content + dark sidebar) + skip link (FR-OB-14.1) */
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.sidebar :focus-visible { outline: 2px solid var(--sidebar-active); outline-offset: 2px; }
+.skip-link { position: absolute; left: -9999px; top: 0; background: var(--bg);
+  color: var(--link); padding: .5rem 1rem; border: 1px solid var(--border); z-index: 100; }
+.skip-link:focus { left: 0; }
+
+/* layout shell (adapted from example/00_table_of_contents.html) */
+.shell { display: flex; min-height: 100vh; }
+.sidebar { position: sticky; top: 0; align-self: flex-start; width: var(--sidebar-width);
+  flex: 0 0 var(--sidebar-width); height: 100vh; overflow-y: auto; background: var(--sidebar-bg);
+  color: var(--sidebar-ink); padding: 28px 20px 40px;
+  font-family: "Helvetica Neue", Arial, sans-serif; }
+.sidebar-head { margin-bottom: 18px; padding-bottom: 16px;
+  border-bottom: 1px solid var(--sidebar-line); }
+.brand-kicker { margin: 0 0 6px; letter-spacing: .14em; text-transform: uppercase;
+  font-size: .72rem; color: var(--sidebar-active); font-weight: 700; }
+.brand-title { margin: 0 0 8px; font-size: 1.1rem; line-height: 1.3; font-weight: 700;
+  color: var(--sidebar-ink); }
+.brand-count { margin: 0; font-size: .8rem; color: var(--sidebar-sub); }
+.sidebar-filter { width: 100%; padding: .5rem .7rem; margin: 0 0 16px; font: inherit;
+  font-size: .85rem; color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--sidebar-line); border-radius: 6px; }
+.sidebar-filter::placeholder { color: var(--sidebar-sub); }
+.content { flex: 1 1 auto; min-width: 0; padding: 48px 56px 120px; max-width: none; }
+.nav-toggle { display: none; }
+
+/* sidebar hierarchy tree: native <details>, indent capped for 375px (FR-OB-6.4) */
+.tree, .tree ul { list-style: none; margin: 0; padding: 0; }
+.tree li { padding: 1px 0; }
+.tree ul { margin-left: .3rem; padding-left: .6rem; border-left: 1px solid var(--sidebar-line); }
+.tree a { display: inline-block; color: var(--sidebar-sub); text-decoration: none;
+  padding: 3px 6px; border-radius: 5px; overflow-wrap: break-word; word-break: break-word; }
+.tree a:hover { color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06); }
+.tree a.active { color: var(--sidebar-ink); font-weight: 700;
+  border-left: 3px solid var(--sidebar-active); padding-left: 6px;
+  background: rgba(201, 143, 168, 0.16); }
+.tree details { display: inline; }
+.tree summary { list-style: none; cursor: pointer; color: var(--sidebar-sub);
+  user-select: none; padding: 0 4px; display: inline-block; }
+.tree summary::-webkit-details-marker { display: none; }
+.tree details[open] > summary { color: var(--sidebar-ink); }
+.tree li[hidden] { display: none; }
+
+/* content typography */
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+/* WCAG 1.4.1 (FR-OB-14.2, amended 2026-09-29): a link in running text is underlined, not
+   marked by colour alone. `:where` keeps the rule at the weight of `a`, so `sup a` and `.tag`
+   keep their own style; nav (breadcrumb, page TOC, sidebar) is chrome. */
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)) {
+  text-decoration: underline; }
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)):hover {
+  text-decoration-thickness: 2px; }
+h1 { font-size: 1.75rem; line-height: 1.25; margin: .1em 0 .4em;
+  border-bottom: 3px solid var(--accent); padding-bottom: .35em; color: var(--ink); }
+h2 { font-size: 1.25rem; color: var(--accent); margin-top: 2rem; padding-bottom: .3rem;
+  border-bottom: 1px solid var(--border); }
+h3 { font-size: 1.05rem; color: var(--sub); }
+p, li { color: var(--ink); }
+blockquote { margin: 1rem 0; padding: .1rem 1rem; border-left: 3px solid var(--border);
+  color: var(--muted); }
+hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+code { background: var(--code); padding: .1em .35em; border-radius: 4px; font-size: .9em; }
+pre { background: var(--code); padding: .75rem 1rem; border-radius: 6px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+
+/* tables keep display:table; each sits in a focusable, named div.table-scroll region that
+   scrolls instead (FR-OB-5.1, amended 2026-09-28) */
+table { border-collapse: collapse; }
+div.table-scroll { overflow-x: auto; margin: 1rem 0; }
+div.table-scroll:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+th, td { border: 1px solid var(--table-border); padding: .35rem .65rem; text-align: left; }
+th { background: var(--chip); color: var(--fg); }
+caption { text-align: left; font-weight: 600; padding-bottom: .35rem; color: var(--fg); }
+
+/* images capped to the content column (FR-OB-3.4) */
+img { max-width: 100%; height: auto; display: block; margin: 1rem 0;
+  border: 1px solid var(--border); border-radius: 4px; }
+article img { max-width: 100%; height: auto; }
+figure { margin: 1.4em 0; }
+figcaption { font-size: .86rem; color: var(--sub); margin-top: .5em; font-style: italic; }
+
+/* concept-viewer content classes, retuned to the light content palette */
+nav { margin-bottom: 1.5rem; font-size: .9rem; }
+.muted { color: var(--muted); }
+.meta { margin: .25rem 0 1.75rem; padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--border); font-size: .85rem; color: var(--muted); }
+.meta div { margin-top: .2rem; }
+.tag { display: inline-block; background: var(--chip); border: 1px solid var(--border);
+  border-radius: 999px; padding: 0 .6em; font-size: .74rem; color: var(--muted);
+  margin: 0 .15rem .15rem 0; white-space: nowrap; }
+a.tag:hover { text-decoration: none; color: var(--fg); border-color: var(--muted); }
+.src { font-size: .78em; color: var(--muted); }
+a.src { color: var(--link); }
+.missing { color: var(--muted); border-bottom: 1px dotted var(--muted); cursor: help; }
+.breadcrumb { color: var(--muted); }
+.breadcrumb a { color: var(--link); }
+.breadcrumb .crumb-sep { margin: 0 .35em; color: var(--muted); }
+.breadcrumb .crumb-current { color: var(--fg); }
+.part-of { color: var(--muted); }
+.part-of::before { content: "\2193 "; }
+.subconcepts { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts::before { content: "\25b8 "; }
+
+/* citation rules */
+sup a { text-decoration: none; color: var(--link); }
+.references { margin-top: 2.5rem; font-size: .9rem; }
+.references li { margin: .35rem 0; overflow-wrap: anywhere; }
+.references li:target { background: var(--chip); outline: 2px solid var(--accent); }
+.page-toc { border: 1px solid var(--border); border-radius: 6px; padding: .55rem .9rem;
+  margin: 1.25rem 0 1.75rem; background: var(--chip); font-size: .9rem; }
+.page-toc-title { margin: 0 0 .3rem; font-size: .72rem; text-transform: uppercase;
+  letter-spacing: .05em; color: var(--muted); }
+.page-toc ul { margin: 0; padding-left: 1.15rem; }
+.page-toc ul ul { padding-left: 1rem; }
+.page-toc li { margin: .12rem 0; }
+.sources-toggle { margin: .2rem 0; }
+.sources-toggle > summary { cursor: pointer; color: var(--muted); }
+.sources-toggle > summary:hover { color: var(--fg); }
+.sources-body { margin-top: .35rem; }
+.subconcepts-toggle { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts-toggle > summary { cursor: pointer; }
+.subconcepts-body { margin-top: .4rem; }
+
+/* responsive: off-canvas sidebar */
+@media (max-width: 900px) {
+  .content { padding: 40px 24px 100px; max-width: 100%; }
+}
+@media (max-width: 760px) {
+  .nav-toggle { display: block; position: fixed; top: 14px; left: 14px; z-index: 40;
+    background: var(--sidebar-bg); color: var(--sidebar-ink); border: none;
+    border-radius: 20px; padding: 10px 16px; font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: .85rem; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+  .shell { display: block; }
+  .sidebar { position: fixed; top: 0; left: 0; height: 100vh; z-index: 30;
+    transform: translateX(-100%); transition: transform .2s ease;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.3); }
+  .sidebar.open { transform: translateX(0); }
+  .content { padding: 84px 20px 100px; }
+}
+
+/* print */
+@media print {
+  .sidebar, .nav-toggle { display: none; }
+  .shell { display: block; }
+  .content { padding: 0; max-width: 100%; }
+}
+
+/* reduced motion (FR-OB-14.3) */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; animation: none !important; }
+}
+/* figures: neat max size + centered, with its caption; click-to-zoom lightbox overlay.
+   Inert on figure-free pages (no `article img` -> no handlers). Self-contained, no loads. */
+article img { max-width: 100%; max-height: 20rem; width: auto; height: auto;
+  margin: 1.1rem auto; display: block; cursor: zoom-in; border-radius: 6px;
+  border: 1px solid rgba(128,128,128,.28); }
+article p:has(img) { text-align: center; }
+article p:has(img) em { color: var(--sub); font-size: .9rem; line-height: 1.5; }
+#lightbox { position: fixed; inset: 0; z-index: 3000; display: none;
+  flex-direction: column; align-items: center; justify-content: center; gap: 1.1rem;
+  padding: 3rem 1.5rem; background: rgba(0,0,0,.9); cursor: zoom-out; }
+#lightbox.open { display: flex; }
+#lightbox img { max-width: 94vw; max-height: 80vh; width: auto; height: auto;
+  object-fit: contain; border-radius: 4px; box-shadow: 0 8px 44px rgba(0,0,0,.6); }
+#lightbox .lb-cap { color: #f1f1f1; max-width: 58rem; text-align: center;
+  font-size: .95rem; line-height: 1.5; }
+#lightbox .lb-close { position: fixed; top: .6rem; right: 1rem; color: #fff;
+  font: 400 2.2rem/1 system-ui, sans-serif; background: none; border: 0;
+  cursor: pointer; opacity: .85; }
+#lightbox .lb-close:focus-visible { outline: 2px solid #ffffff; }
+/* concept-compliance figures (FR-OB-14.8): the image centred and capped by `article img`; the
+   figcaption styled as the `<p><img><em>` caption line; the long description a native
+   disclosure (ring: :focus-visible). */
+figure.cmp-figure { text-align: center; }
+figure.cmp-figure figcaption { color: var(--sub); font-size: .9rem; line-height: 1.5;
+  font-style: italic; }
+details.cmp-longdesc > summary { cursor: pointer; color: var(--muted); }
+/* the lightbox opener LIGHTBOX_JS puts after each image: a native button, shown while it has
+   keyboard focus (mouse users click the image, as before) */
+.lb-open { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.lb-open:focus-visible { position: static; display: block; width: auto; height: auto;
+  margin: 0 auto 1rem; padding: .2rem .7rem; overflow: visible; clip-path: none;
+  font: inherit; font-size: .85rem; color: var(--link); background: var(--bg);
+  border: 1px solid var(--border); border-radius: 4px; cursor: zoom-in; }
+
+/* FR-MH-5.1: parent_relation typed-edge chip + reading sub-line (md->html reverse builder) */
+.edge { display: inline-block; margin-left: .5em; padding: 0 .55em; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--chip); color: var(--muted);
+  font-size: .72rem; white-space: nowrap; vertical-align: baseline; }
+.edge-taxonomic { border-color: #6b7fd7; color: #4a5fc0; }
+.edge-evaluative { border-color: #d78f6b; color: #b5673f; }
+.edge-attributive { border-color: #6bb2d7; color: #3f86b5; }
+.edge-compositional { border-color: #7ac07a; color: #4a9a4a; }
+.edge-causal { border-color: #c07a9a; color: #a04a72; }
+.edge-reading { font-size: .8rem; color: var(--muted); font-style: italic; margin-top: .15rem; }
+
+/* FR-MH-17: per-page under-construction badge (md->html reverse builder) */
+#uc-banner{position:fixed;top:14px;right:14px;z-index:100000;display:inline-flex;align-items:center;
+  gap:.45em;padding:.5em .9em;background:#ffcf33;color:#1a1a1a;border:2px solid #1a1a1a;border-radius:10px;
+  font:700 .82rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:.03em;
+  text-transform:uppercase;box-shadow:0 3px 12px rgba(0,0,0,.28);pointer-events:none;user-select:none}
+@media (prefers-reduced-motion:no-preference){#uc-banner{animation:uc-bob 1.8s ease-in-out infinite}
+  @keyframes uc-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}}
+@media (max-width:760px){#uc-banner{top:10px;right:10px;font-size:.72rem;padding:.4em .7em}}
+</style>
+</head>
+<body>
+<!-- Generated by output-builder 1.0 from corpus: /private/var/folders/xw/2czr5dw570s6ch6fmb3rxllh0000gn/T/tmp.4Ih7Ms1p2U -->
+<a class="skip-link" href="#content">Skip to content</a>
+<button id="navToggle" class="nav-toggle" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">&#9776; Concepts</button>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Concept hierarchy">
+<div class="sidebar-head">
+<p class="brand-kicker">Wiki</p>
+<p class="brand-title">Concepts</p>
+<p class="brand-count">91 concepts</p>
+</div>
+<input id="filter" class="sidebar-filter" type="search" aria-label="Filter concepts by title, tag, or alias" placeholder="Filter concepts…">
+<ul class="tree" id="tree"><li><a href="fhwa-asphalt-pavement-guides.html">FHWA Asphalt Pavement Guides (Sustainability, Recycled Tire Rubber, LTPP Laboratory Testing)</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="sustainable-pavement-materials-and-mixtures.html">Sustainable Pavement Materials and Mixtures</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binders-and-mixtures.html">Asphalt Binders and Mixtures</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-production-and-utilization.html">Asphalt Production and Utilization</a></li><li><a href="binder-content-optimization-in-asphalt-mix-design.html">Binder Content Optimization in Asphalt Mix Design</a></li><li><a href="gtr-modified-asphalt-binder-design.html">GTR Modified Asphalt Binder Design</a></li><li><a href="reclaimed-asphalt-material-utilization-in-mixture-design.html">Reclaimed Asphalt Material Utilization in Mixture Design</a></li><li><a href="warm-mix-asphalt-production-management.html">Warm-Mix Asphalt Production Management</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="warm-mix-asphalt-production-technologies.html">Warm-Mix Asphalt Production Technologies</a></li></ul></details></li></ul></details></li><li><a href="sustainable-aggregate-selection-and-material-processing.html">Sustainable Aggregate Selection and Material Processing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-concrete-aggregate-properties-and-applications.html">Recycled Concrete Aggregate Properties and Applications</a></li></ul></details></li><li><a href="sustainable-concrete-mix-design.html">Sustainable Concrete Mix Design</a></li></ul></details></li><li><a href="sustainable-pavement-construction.html">Sustainable Pavement Construction</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="construction-emissions.html">Construction Emissions</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="construction-traffic-delays-and-emissions.html">Construction Traffic Delays and Emissions</a></li><li><a href="energy-efficiency-in-pavement-construction.html" class="active" aria-current="page">Energy Efficiency in Pavement Construction</a></li></ul></details></li><li><a href="nondestructive-testing-in-asphalt-pavement-quality-assurance.html">Nondestructive Testing in Asphalt Pavement Quality Assurance</a></li><li><a href="pavement-construction-noise-and-emissions.html">Pavement Construction Noise and Emissions</a></li><li><a href="timely-joint-sawing.html">Timely Joint Sawing</a></li><li><a href="two-lift-paving-environmental-sustainability.html">Two-Lift Paving Environmental Sustainability</a></li></ul></details></li><li><a href="pavement-maintenance-rehabilitation-and-end-of-life.html">Pavement Maintenance, Rehabilitation and End of Life</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-end-of-life-options.html">Concrete Pavement End-of-Life Options</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-reuse.html">Concrete Pavement Reuse</a></li></ul></details></li><li><a href="foamed-asphalt-recycling-technique.html">Foamed Asphalt Recycling Technique</a></li><li><a href="sustainable-pavement-maintenance-practices.html">Sustainable Pavement Maintenance Practices</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-preservation-and-rehabilitation.html">Concrete Pavement Preservation and Rehabilitation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="bonding-quality-in-concrete-overlays.html">Bonding Quality in Concrete Overlays</a></li><li><a href="diamond-grinding-surface-texture-enhancement.html">Diamond Grinding Surface Texture Enhancement</a></li><li><a href="dowel-bar-load-transfer-enhancement.html">Dowel Bar Load Transfer Enhancement</a></li><li><a href="drainable-material-use-in-pavement-maintenance.html">Drainable Material Use in Pavement Maintenance</a></li><li><a href="slab-stabilization-and-repair-techniques.html">Slab Stabilization and Repair Techniques</a></li></ul></details></li><li><a href="asphalt-overlay-environmental-burden.html">Asphalt Overlay Environmental Burden</a></li><li><a href="crack-sealing-and-chip-sealing.html">Crack Sealing and Chip Sealing</a></li><li><a href="environmental-impact-of-preservation-treatments.html">Environmental Impact of Preservation Treatments</a></li><li><a href="hot-in-place-recycling-process.html">Hot In-Place Recycling Process</a></li><li><a href="ultra-thin-bonded-wearing-course-application.html">Ultra-Thin Bonded Wearing Course Application</a></li></ul></details></li></ul></details></li><li><a href="material-testing-methods.html">LTPP Laboratory Test Methods for Pavement Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binder-characterization.html">Laboratory Characterization of Asphalt Binders</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binder-rheological-testing.html">Asphalt Binder Rheological Testing</a></li><li><a href="asphalt-cement-recovery-and-testing.html">Asphalt Cement Recovery and Testing</a></li><li><a href="asphalt-viscosity-measurement.html">Asphalt Viscosity Measurement</a></li></ul></details></li><li><a href="seal-and-sealant-material-testing.html">Seal and Sealant Material Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="emulsified-asphalt-testing-procedures.html">Emulsified Asphalt Testing Procedures</a></li><li><a href="joint-sealant-evaluation-protocol.html">Joint Sealant Evaluation Protocol</a></li><li><a href="slurry-seal-testing-procedures.html">Slurry Seal Testing Procedures</a></li></ul></details></li><li><a href="aggregate-sieve-analysis-and-specific-gravity-testing.html">Aggregate Sieve Analysis and Specific Gravity Testing</a></li><li><a href="environmental-control-in-specimen-testing.html">Environmental Control in Specimen Testing</a></li><li><a href="pavement-material-sampling-and-testing.html">Pavement Material Sampling and Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="aggregate-sample-separation-protocol.html">Aggregate Sample Separation Protocol</a></li><li><a href="ltpp-subgrade-and-base-material-testing.html">LTPP Subgrade and Base Material Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-specimen-dimensional-reporting.html">LTPP Specimen Dimensional Reporting</a></li></ul></details></li><li><a href="mold-usage-in-testing-procedures.html">Mold Usage in Testing Procedures</a></li><li><a href="permeability-testing-of-unbound-granular-layers.html">Permeability Testing of Unbound Granular Layers</a></li></ul></details></li><li><a href="standardized-asphalt-concrete-testing-procedures.html">Standardized Asphalt Concrete Testing Procedures</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="resilient-modulus-testing.html">Resilient Modulus, Creep Compliance and Indirect Tensile Strength Testing of Asphalt Concrete (LTPP P07)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="mechanical-testing-data-organization-and-analysis.html">Mechanical Test Data Files and Deformation Analysis (LTPP P07)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-testing-data-file-standards.html">Asphalt Testing Data File Standards</a></li><li><a href="body-deformation-regression-analysis.html">Body Deformation Regression Analysis</a></li><li><a href="cycle-deformation-normalization.html">Cycle Deformation Normalization</a></li><li><a href="data-averaging-for-deformation-analysis.html">Data Averaging for Deformation Analysis</a></li><li><a href="subscript-convention-for-specimen-and-cycle-numbers.html">Subscript Convention for Specimen and Cycle Numbers</a></li></ul></details></li><li><a href="axial-load-measurement.html">Axial Load Measurement</a></li><li><a href="creep-testing-load-application.html">Creep Testing Load Application</a></li><li><a href="indirect-tensile-strength-calculation.html">Indirect Tensile Strength Calculation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="failure-load-determination.html">Failure Load Determination</a></li></ul></details></li></ul></details></li><li><a href="asphalt-concrete-testing-protocols.html">Asphalt Concrete Testing Protocols</a></li><li><a href="test-specimen-preparation.html">Test Specimen Preparation</a></li><li><a href="water-absorption-testing.html">Water Absorption Testing</a></li></ul></details></li><li><a href="standardized-concrete-testing-methods.html">Standardized Concrete Testing Methods</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="portland-cement-testing-protocols.html">Portland Cement Testing Protocols</a></li></ul></details></li></ul></details></li><li><a href="pavement-material-analysis-quality-control.html">Pavement Material Analysis Quality Control</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-test-assignment-and-protocol-usage.html">LTPP Test Assignment and Protocol Usage</a></li><li><a href="ltpp-test-documentation-and-reporting.html">LTPP Test Documentation and Reporting</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-laboratory-data-reporting.html">LTPP Laboratory Data Reporting</a></li><li><a href="sample-identification-and-test-documentation.html">Sample Identification and Test Documentation</a></li><li><a href="si-unit-expression-method.html">SI Unit Expression Method</a></li></ul></details></li><li><a href="pavement-layer-structure-analysis.html">Pavement Layer Structure Analysis</a></li><li><a href="sample-receipt-and-inspection-details.html">Sample Receipt and Inspection Details</a></li></ul></details></li><li><a href="sustainability-in-pavement-design.html">Sustainability in Pavement Design</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-reflectivity-impact-on-thermal-performance.html">Pavement Reflectivity Impact on Thermal Performance</a></li><li><a href="pavement-structural-responsiveness-and-fuel-efficiency.html">Pavement Structural Responsiveness and Fuel Efficiency</a></li><li><a href="permeable-pavement-stormwater-management.html">Permeable Pavement Stormwater Management</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="porous-pavement-structural-advantages.html">Porous Pavement Structural Advantages</a></li></ul></details></li></ul></details></li><li><a href="sustainability-in-pavement-life-cycle.html">Sustainability in Pavement Life Cycle</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-sustainability-practices.html">Pavement Sustainability Practices</a></li><li><a href="sustainability-measurement-and-risk-assessment.html">Sustainability Measurement and Risk Assessment</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-cost-analysis.html">Life-Cycle Cost Analysis</a></li><li><a href="pavement-life-cycle-assessment-frameworks.html">Pavement Life Cycle Assessment Frameworks</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="environmental-impact-allocation-in-pavement-systems.html">Environmental Impact Allocation in Pavement Systems</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-material-benefit-allocation.html">Recycled Material Benefit Allocation</a></li></ul></details></li></ul></details></li><li><a href="sustainable-pavement-life-cycle-analysis.html">Sustainable Pavement Life Cycle Analysis</a></li></ul></details></li></ul></details></li></ul></details></li></ul>
+</nav>
+<main class="content" id="content" tabindex="-1">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">All concepts</a><span class="crumb-sep">›</span><a href="fhwa-asphalt-pavement-guides.html">FHWA Asphalt Pavement Guides (Sustainability, Recycled Tire Rubber, LTPP Laboratory Testing)</a><span class="crumb-sep">›</span><a href="sustainable-pavement-construction.html">Sustainable Pavement Construction</a><span class="crumb-sep">›</span><a href="construction-emissions.html">Construction Emissions</a><span class="crumb-sep">›</span><span class="crumb-current">Energy Efficiency in Pavement Construction</span></nav>
+<article><h1>Energy Efficiency in Pavement Construction</h1>
+<div class="meta"><div class="part-of">Part of: <a href="construction-emissions.html">Construction Emissions</a> <span class="edge edge-taxonomic" title="Energy Efficiency in Pavement Construction is a topic under Construction Emissions.">is-subtopic-of</span></div><div class="edge-reading">Energy Efficiency in Pavement Construction is a topic under Construction Emissions.</div><div><a class="tag" href="index.html?q=pavement-construction">pavement-construction</a><a class="tag" href="index.html?q=energy-efficiency">energy-efficiency</a><a class="tag" href="index.html?q=ghg-emissions">ghg-emissions</a><a class="tag" href="index.html?q=fuel-use">fuel-use</a><a class="tag" href="index.html?q=alternative-fuels">alternative-fuels</a></div><div>Created 2026-11-23 · Updated 2026-11-23</div></div>
+<p>Energy Efficiency in Pavement Construction is a decision‑support concept that guides contractors to adopt the most sustainable construction approach by minimizing fuel consumption, electricity use, and associated greenhouse‑gas emissions during the pavement‑building phase [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. It focuses on three controllable domains—fuel use, electricity consumption, and material selection—weighting each by its potential emission reduction, the degree of contractor control, and any ancillary benefits, with fuel and electricity measures delivering moderate to major impacts while material choices typically have little effect [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. By evaluating site‑specific data such as haul distances, equipment operating bands, and fuel type, the framework selects practices that achieve the greatest energy‑efficiency gains within the contractor’s sphere of influence, making it applicable to any new, reconstruction, or rehabilitation project [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>].</p>
+
+<nav class="page-toc" aria-label="On this page"><p class="page-toc-title">Contents</p><ul><li><a href="#purpose-and-decision-context">Purpose and decision context</a></li><li><a href="#scope-and-applicability">Scope and applicability</a></li><li><a href="#information-needs">Information needs</a></li><li><a href="#alternatives">Alternatives</a></li><li><a href="#decision-criteria">Decision criteria</a></li><li><a href="#analysis-methods-and-tools">Analysis methods and tools</a></li><li><a href="#stakeholders-and-constraints">Stakeholders and constraints</a></li><li><a href="#timing-and-implementation">Timing and implementation</a></li><li><a href="#outcomes-and-follow-up">Outcomes and follow-up</a></li></ul></nav>
+<details class="sources-toggle"><summary>Sources (1)</summary><div class="sources-body"><a href="#ref-1">Towards Sustainable Pavement Systems: A Reference Document (2015)</a></div></details>
+
+<h2 id="purpose-and-decision-context">Purpose and decision context</h2>
+<p>The Energy Efficiency in Pavement Construction concept is intended to support the decision to adopt the most appropriate sustainable construction approach that minimizes fuel consumption, greenhouse‑gas emissions, and overall energy use during the pavement‑building phase. It directs contractors to evaluate three controllable focus areas—fuel use, electricity consumption, and construction‑material selection—by weighing the magnitude of emission reduction, the degree of contractor control, and any ancillary benefits such as extended equipment life. Fuel use and electricity conservation are characterized as having moderate to major effects on emissions, whereas material selection is viewed as having no to minor effect. By applying these criteria, the decision process selects the practices that will deliver the greatest energy‑efficiency gains within the contractor’s sphere of influence. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 172–182)</small></p>
+<p>Pavement construction consumes large amounts of fuel and electricity, making it one of the most energy‑intensive activities in the transportation sector and generating a disproportionate share of greenhouse‑gas emissions. The combustion of fossil fuels in construction equipment, especially when engines idle at high rates, drives the sector’s emission intensity, which currently stands at roughly 0.54 tons of CO₂e per thousand dollars of GDP and contributes about 117 million tons of CO₂e—approximately seven percent of total U.S. transportation emissions. This creates a clear need to curb both fuel use and the associated emissions. The required actions focus on three controllable domains: reducing fuel consumption, lowering electricity demand, and, to a lesser extent, selecting lower‑impact materials. Strategies include operating equipment within optimal power bands, implementing idle‑control and preventive‑maintenance programs, providing targeted operator training, and optimizing haul routes and material‑site placement to shorten travel distances. Shifting to cleaner fuels such as ultra‑low‑sulfur diesel (≤15 ppm sulfur), biodiesel blends, or compressed natural gas further addresses the high carbon intensity of conventional diesel. The performance goal is to achieve measurable emission cuts—ranging from a modest three‑percent to a more ambitious ten‑percent reduction in fuel use, a fifty‑percent reduction in idle fuel consumption (from about 1.2 gal/h to 0.6 gal/h), and an approximate fifteen‑percent decrease in emissions when grid electricity replaces diesel generators—while preserving equipment productivity and without requiring major equipment upgrades. Meeting these targets lowers the sector’s overall emission intensity, extends equipment life, improves working conditions, and contributes to the broader sustainability objectives of highway construction. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 172–185)</small></p>
+<h2 id="scope-and-applicability">Scope and applicability</h2>
+<p>Energy‑efficiency measures are suitable for any pavement construction undertaking—whether it is a new installation, a reconstruction, a rehabilitation, or a broader highway construction project—because the construction phase accounts for a measurable portion of a pavement’s life‑cycle energy use and greenhouse‑gas emissions. The measures are especially relevant when the project can make use of recycled asphalt pavement or reclaimed concrete aggregate that can be processed on‑site, when local sources of virgin aggregate are limited or require long haul distances, and when equipment can be operated within optimal power bands to minimise idle fuel consumption. Decision‑makers should assess the availability and quality of recycled material, the cost and distance of hauling virgin aggregate, crushing expenses, and the feasibility of employing the recycled base in a higher‑type application, selecting recycling, fuel‑type, and equipment‑operation alternatives that satisfy structural and cost constraints. Because fuel consumption by construction equipment represents a major source of GHG emissions, applying low‑cost operating, fuel, and equipment strategies during the construction activity itself can further reduce fuel use and emissions. Thus, the construction stage of any pavement project—regardless of asset condition—is the appropriate point at which to implement energy‑efficiency practices. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 172–182)</small></p>
+<p>Energy‑efficiency tactics such as on‑site recycling of reclaimed asphalt pavement (RAP) or recycled concrete aggregate (RCA) and equipment‑optimisation should be set aside when site‑specific conditions make the anticipated fuel and emission reductions unlikely to materialise. This occurs when locally available recycled material is limited, haul distances become excessive, crushing costs rise to a level that erodes savings, or the recycled aggregate cannot meet the performance requirements of a higher‑type pavement application. In addition, external influences that are independent of equipment efficiency—poor haul‑road surface condition, the need for multi‑pass operations, or construction staging that forces long idling periods—can raise fuel consumption enough that a conventional approach using virgin aggregates or a different staging plan is more appropriate. Likewise, equipment‑based measures such as retrofitting machinery, converting to hybrid power, or supplying grid electricity are unsuitable when the initial capital outlay is disproportionate to the projected emissions benefit, or when the project site does not have reliable grid service or suitable dual‑fuel generator options to realise even modest gains. Under those circumstances a more cost‑effective path is to optimise haul‑equipment selection by matching equipment type, size and quantity to the required production rates and haul‑route conditions, to align plant output with paving demand, and to minimise idle time of heavy equipment. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 172–185)</small></p>
+<h2 id="information-needs">Information needs</h2>
+<p>Evaluating and implementing energy‑efficient pavement construction begins with a comprehensive set of site‑specific and operational data. Planners must quantify haul distances for each material movement, describe the construction staging plan, and determine whether multi‑pass operations will be required. The condition and maintenance level of haul‑road surfaces are recorded because a stable road reduces fuel consumption. Information on material sources includes the availability and quality of recycled asphalt or concrete, the proximity and unit cost of virgin aggregate, and any crushing costs that would be incurred, all of which influence the comparative fuel and emissions savings of recycling versus new material. The location of plants and material stockpiles is mapped to enable the selection of the shortest, most efficient routes. Fuel‑related data are gathered for both mobile and stationary equipment. The type of fuel used—diesel, biodiesel, compressed natural gas, or dual‑fuel blends—is noted together with the power source for generators (grid electricity versus on‑site generators). For each fuel the consumption rate is measured, and the corresponding emission factor in kilograms (or pounds) of CO₂ per gallon is applied. Expected improvements in fuel efficiency are incorporated, typically as scenarios of a 3 % or a 10 % reduction in consumption, to estimate the resulting GHG savings. Equipment characteristics are captured, including the age and engine type of haul trucks and paving machines, to assess whether retrofitting, repowering, or replacement is feasible. The size and quantity of equipment are matched to projected production rates, haul‑route conditions, maneuverability constraints, plant output, and paving schedule so that idle time is minimized. Idle‑fuel use is distinguished between high idle (approximately 1.2 gal h⁻¹, emitting about 26 lb CO₂ h⁻¹) and low idle (about 0.6 gal h⁻¹), providing a basis for idle‑control and preventive‑maintenance strategies. Cost data are required for all of the above elements. Initial capital outlays for equipment upgrades or dual‑fuel generators are compared with anticipated fuel‑cost reductions, recycling versus virgin‑material expenses, and the monetary value of emission reductions. Traffic‑delay information is collected to account for indirect emissions generated by vehicles that continue to use the roadway during construction. Finally, environmental information—fuel‑consumption rates, CO₂ and NOₓ emission factors, and the emissions profile of electricity versus on‑site fuel—completes the dataset needed to quantify the greenhouse‑gas benefits of any energy‑efficiency measure. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 172–185)</small></p>
+<h2 id="alternatives">Alternatives</h2>
+<p>When assessing energy‑efficient pavement construction, the analysis should compare a suite of alternatives that span equipment operation, fuel choice, power supply, emissions‑control technology, haul‑equipment selection, and material sourcing. One set of options focuses on how equipment is used: operating machines within their optimal power band and curbing idle time can halve fuel consumption from roughly 1.2 gal per hour to about 0.6 gal per hour, while engine preventive maintenance and targeted operator training further reduce fuel use. Another set examines fuel types, contrasting conventional non‑road diesel with ultra‑low‑sulfur diesel, biodiesel blends such as B5 and B20, and compressed natural gas, each evaluated for greenhouse‑gas and pollutant emissions, sulfur and renewable content, availability, and equipment compatibility. A third alternative looks at power sources for stationary plants, comparing on‑site diesel generators with grid electricity or hybrid units, which can deliver an average 15 percent reduction in emissions when electricity replaces diesel generation. Related to power supply, retrofitting or repowering older diesel engines and installing after‑treatment devices—oxidation catalysts, particulate filters, selective catalytic reduction, or exhaust‑gas recirculation—provide additional pathways to lower emissions. Haul‑equipment decisions also constitute a comparison point; selecting the type, size, and quantity of trucks based on production rates, route conditions, and maneuverability, and matching plant output to paving needs while avoiding prolonged idling, influences overall fuel demand. Material choices complete the comparison framework: constructing the base or sub‑base with on‑site recycled asphalt pavement or recycled concrete aggregate, rather than virgin aggregates, can reduce material‑processing energy, and locating material sources and plants close to the job site while maintaining stable haul roads shortens haul distances. Finally, the broader opportunity groups identified by FHWA—fuel use reduction, electricity conservation, and construction‑material selection—should be evaluated for their potential to achieve moderate to major energy and GHG savings, with material selection typically offering no to minor effects. By benchmarking these alternatives side‑by‑side using criteria such as fuel consumption, GHG emissions, haul distance, processing energy, cost, and project‑specific constraints, planners can identify the most effective combination of strategies to meet energy‑saving thresholds. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 172–185)</small></p>
+<h2 id="decision-criteria">Decision criteria</h2>
+<p>Based on the source, decisions about energy‑efficient pavement construction should be guided primarily by sustainability considerations—minimizing fuel use, emissions, and land‑use impacts—and by cost implications, since recycling and alternative fuels can lower both expenditures and energy consumption. While other project factors matter, the text highlights that the strongest drivers for energy‑efficient choices are the potential to achieve sustainable outcomes and to realize cost savings. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 172–174)</small></p>
+<p>When prioritizing criteria for energy‑efficient pavement construction, the greatest weight should be given to actions that affect fuel use and electricity consumption, both of which are described as having a moderate to major impact on energy use and greenhouse‑gas emissions. Selection of construction materials, by contrast, is characterized as having little to no effect and should be treated as a lower‑priority criterion. Consequently, decision‑making should first address fuel‑related practices and electrical‑use reductions, then consider material choices only after the higher‑impact opportunities have been exhausted. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (p. 182)</small></p>
+<h2 id="analysis-methods-and-tools">Analysis methods and tools</h2>
+<p>The energy‑efficiency analysis rests on a series of explicit assumptions about how construction activities are carried out and about the characteristics of the fuels and equipment used. It presumes that all construction equipment and vehicles operate within their ideal power bands and that idle time and unnecessary engine speed are kept to a minimum, because these operating conditions directly determine fuel use. The model also assumes that site‑specific factors such as haul distances, construction staging, the need for multi‑pass operations, and the quality and maintenance of haul‑road surfaces are known and remain constant throughout the project. A fixed choice of fuel type or power source for stationary equipment is taken as given, whether that be diesel generators or grid‑powered units, and the analysis incorporates a set of EPA‑derived emission factors that express pounds of CO₂ per gallon of fuel. In evaluating potential fuel‑efficiency gains, the study adopts two discrete improvement levels—a modest 3 percent reduction and a more aggressive 10 percent reduction in fuel consumption—and translates these into greenhouse‑gas savings using the stated emission factors. When considering alternative power options, the analysis assumes that switching from diesel generators to grid electricity yields an average emissions cut of about 15 percent, while acknowledging that the actual reduction could be substantially higher depending on the electricity generation mix. It further assumes that the upfront capital required for such retrofits is relatively high, which may limit adoption compared with lower‑cost measures.</p>
+<p>Uncertainty enters the results from several sources. The actual fuel and emission savings from recycling materials can vary widely because they depend on local conditions such as the availability and quality of virgin aggregates, haul distances to source material, crushing costs, and whether the recycled base can be employed in higher‑type applications. The performance of alternative fuels—including biodiesel and compressed natural gas—and the emissions associated with the electricity grid are also uncertain, as they are influenced by regional fuel supplies and the carbon intensity of the grid. Variability in the EPA emission factors themselves, or in how closely real‑world fuel use matches the assumed 3 percent or 10 percent efficiency improvements, introduces further ambiguity into the projected GHG reductions. Finally, the realized energy savings from equipment‑optimization strategies are sensitive to the selection of haul equipment, the match between plant production rates and paving operations, and site‑specific variables such as route conditions and equipment maneuverability, all of which can cause the actual outcomes to diverge from the modeled expectations. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 172–185)</small></p>
+<h2 id="stakeholders-and-constraints">Stakeholders and constraints</h2>
+<p>The choice of energy‑efficient practices in pavement construction is bounded by emerging federal guidance and standards rather than explicit permits or funding rules. A national effort under NCHRP Project 10‑91 is producing a guidebook that defines acceptable sustainable construction methods, and existing guidance from the ARRA (2001) and ACPA (2009) documents provides criteria for using recycled materials and assessing energy savings. In addition, EPA’s emission‑intensity framework sets a performance benchmark that projects must consider when evaluating construction‑related GHG emissions. These policies and standards shape the allowable equipment, fuel types, and recycling options for contractors. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 172–174)</small></p>
+<h2 id="timing-and-implementation">Timing and implementation</h2>
+<p>Action should be triggered when fuel consumption in highway construction is reduced by the levels identified as significant in the source – specifically a 3 percent or a 10 percent drop in fuel use, which correspond to measurable GHG emission reductions. Reaching either of these efficiency thresholds would prompt implementation of the EPA‑recommended low‑cost strategies for equipment operation, fuel choice, and maintenance. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (p. 182)</small></p>
+<h2 id="outcomes-and-follow-up">Outcomes and follow-up</h2>
+<p>Success is realized when a pavement‑construction project can demonstrate a quantifiable decline in the amount of fuel burned and the resulting carbon‑dioxide emissions. The baseline is established by recording the total gallons of diesel used and the corresponding emissions using EPA emission factors. Meeting the target is evidenced by achieving at least a three‑percent to ten‑percent reduction in fuel consumption relative to that baseline, which directly translates into a proportional drop in pounds of CO₂ per gallon. Additional measurable milestones include cutting idle fuel use by half—dropping from roughly 1.2 gal per hour to about 0.6 gal per hour—and attaining the roughly fifteen‑percent emissions advantage observed when grid electricity replaces diesel generators. Progress is tracked continuously through site‑level fuel logs, hourly fuel‑use rates, and calculated CO₂ outputs, as well as periodic monitoring of other regulated pollutants when diesel retrofits are employed. The convergence of these metrics—lower fuel totals, reduced hourly consumption, and decreased emissions—constitutes the definition of success for energy‑efficient pavement construction. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 182–185)</small></p>
+<section class="references" aria-labelledby="references-heading">
+<h2 id="references-heading">References</h2>
+<ol>
+<li id="ref-1">T. J. Van Dam, J. T. Harvey, S. T. Muench, K. D. Smith, M. B. Snyder, I. L. Al-Qadi, H. Ozer, J. Meijer, P. V. Ram, J. R. Roesler, and A. Kendall, &quot;Towards Sustainable Pavement Systems: A Reference Document,&quot; Applied Pavement Technology, Inc., Rep. FHWA-HIF-15-002, 2015.</li>
+</ol>
+</section></article>
+<div id="uc-banner" role="status" title="This page is still being built and may change."><span aria-hidden="true">🚧</span> Under construction</div>
+</main>
+</div>
+<div id="lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="lb-cap"><button class="lb-close" aria-label="Close">×</button><img alt=""><div class="lb-cap" id="lb-cap"></div></div>
+<script>
+(function () {
+  var toggle = document.getElementById('navToggle');
+  var sidebar = document.getElementById('sidebar');
+  var mobile = window.matchMedia('(max-width: 760px)');
+  function setInert() { if (sidebar) { if (mobile.matches && !sidebar.classList.contains('open')) { sidebar.setAttribute('inert', ''); } else { sidebar.removeAttribute('inert'); } } }
+  setInert();
+  if (mobile.addEventListener) mobile.addEventListener('change', setInert);
+  if (toggle && sidebar) {
+    toggle.addEventListener('click', function () {
+      var open = sidebar.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        sidebar.removeAttribute('inert');
+        var first = sidebar.querySelector('input, a, summary');
+        if (first) first.focus();
+      } else {
+        setInert();
+        toggle.focus();
+      }
+    });
+    sidebar.addEventListener('click', function (e) {
+      if (e.target.closest('a') && mobile.matches) {
+        sidebar.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+        setInert();
+      }
+    });
+  }
+  var filter = document.getElementById('filter');
+  var tree = document.getElementById('tree');
+  if (filter && tree) {
+    var snapshot = new Set();
+    tree.querySelectorAll('details').forEach(function (d) { if (d.hasAttribute('open')) snapshot.add(d); });
+    filter.addEventListener('input', function () {
+      var q = filter.value.trim().toLowerCase();
+      var items = tree.querySelectorAll('li');
+      if (!q) {
+        items.forEach(function (li) { li.hidden = false; });
+        tree.querySelectorAll('details').forEach(function (d) { d.open = snapshot.has(d); });
+        return;
+      }
+      items.forEach(function (li) { li.hidden = true; });
+      tree.querySelectorAll('li > a').forEach(function (a) {
+        if (a.textContent.toLowerCase().indexOf(q) === -1) return;
+        var li = a.parentElement;
+        li.hidden = false;
+        var p = li.parentElement;
+        while (p && p !== tree) {
+          if (p.tagName === 'LI') p.hidden = false;
+          if (p.tagName === 'DETAILS') p.open = true;
+          p = p.parentElement;
+        }
+      });
+    });
+  }
+})();
+</script>
+<script>
+(function () {
+  var lb, img, cap, closeBtn, opener;
+  function capFor(el) { var f = el.closest('figure'), fc = f && f.querySelector('figcaption');
+    var p = el.closest('p'), em = p && p.querySelector('em');
+    return (fc ? fc.textContent.trim().replace(/\s*\[\d+\]$/, '') : '')
+      || (em ? em.textContent.trim() : '') || el.getAttribute('alt') || ''; }
+  function openLb(el, btn) { if (!lb) return; opener = btn; img.setAttribute('src', el.getAttribute('src'));
+    var c = capFor(el); img.setAttribute('alt', c); cap.textContent = c;
+    cap.style.display = c ? '' : 'none';
+    lb.classList.add('open'); lb.setAttribute('aria-hidden', 'false'); closeBtn.focus(); }
+  function closeLb() { if (!lb || !lb.classList.contains('open')) return; lb.classList.remove('open');
+    lb.setAttribute('aria-hidden', 'true'); img.removeAttribute('src');
+    if (opener) { opener.focus(); opener = null; } }
+  document.addEventListener('DOMContentLoaded', function () {
+    lb = document.getElementById('lightbox'); if (!lb) return;
+    img = lb.querySelector('img'); cap = lb.querySelector('.lb-cap'); closeBtn = lb.querySelector('.lb-close');
+    lb.addEventListener('click', closeLb);
+    document.querySelectorAll('article img').forEach(function (el) {
+      var c = capFor(el), btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'lb-open'; btn.textContent = 'Enlarge figure';
+      btn.setAttribute('aria-label', c ? 'Enlarge figure: ' + c : 'Enlarge figure');
+      el.insertAdjacentElement('afterend', btn);
+      btn.addEventListener('click', function () { openLb(el, btn); });
+      el.addEventListener('click', function () { openLb(el, btn); });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!lb.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLb();
+      else if (e.key === 'Tab') { e.preventDefault(); closeBtn.focus(); }
+    });
+  });
+})();
+</script>
+</body>
+</html>

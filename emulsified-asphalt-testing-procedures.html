@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emulsified Asphalt Testing Procedures</title>
+<style>
+:root {
+  --bg: #ffffff;
+  --fg: #1c1c1c;
+  --ink: #1c1c1c;
+  --muted: #5b6472;
+  --sub: #5b6472;
+  --border: #e4e0da;
+  --line: #e4e0da;
+  --table-border: #8a857d;
+  --chip: #f1ede6;
+  --code: #f4f4f0;
+  --accent: #7a4a63;
+  --link: #2456c7;
+  --sidebar-bg: #23222a;
+  --sidebar-ink: #eae7e2;
+  --sidebar-sub: #9d97a8;
+  --sidebar-line: rgba(255, 255, 255, 0.1);
+  --sidebar-active: #c98fa8;
+  --sidebar-width: 300px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; padding: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+/* a11y: focus-visible (light content + dark sidebar) + skip link (FR-OB-14.1) */
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.sidebar :focus-visible { outline: 2px solid var(--sidebar-active); outline-offset: 2px; }
+.skip-link { position: absolute; left: -9999px; top: 0; background: var(--bg);
+  color: var(--link); padding: .5rem 1rem; border: 1px solid var(--border); z-index: 100; }
+.skip-link:focus { left: 0; }
+
+/* layout shell (adapted from example/00_table_of_contents.html) */
+.shell { display: flex; min-height: 100vh; }
+.sidebar { position: sticky; top: 0; align-self: flex-start; width: var(--sidebar-width);
+  flex: 0 0 var(--sidebar-width); height: 100vh; overflow-y: auto; background: var(--sidebar-bg);
+  color: var(--sidebar-ink); padding: 28px 20px 40px;
+  font-family: "Helvetica Neue", Arial, sans-serif; }
+.sidebar-head { margin-bottom: 18px; padding-bottom: 16px;
+  border-bottom: 1px solid var(--sidebar-line); }
+.brand-kicker { margin: 0 0 6px; letter-spacing: .14em; text-transform: uppercase;
+  font-size: .72rem; color: var(--sidebar-active); font-weight: 700; }
+.brand-title { margin: 0 0 8px; font-size: 1.1rem; line-height: 1.3; font-weight: 700;
+  color: var(--sidebar-ink); }
+.brand-count { margin: 0; font-size: .8rem; color: var(--sidebar-sub); }
+.sidebar-filter { width: 100%; padding: .5rem .7rem; margin: 0 0 16px; font: inherit;
+  font-size: .85rem; color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--sidebar-line); border-radius: 6px; }
+.sidebar-filter::placeholder { color: var(--sidebar-sub); }
+.content { flex: 1 1 auto; min-width: 0; padding: 48px 56px 120px; max-width: none; }
+.nav-toggle { display: none; }
+
+/* sidebar hierarchy tree: native <details>, indent capped for 375px (FR-OB-6.4) */
+.tree, .tree ul { list-style: none; margin: 0; padding: 0; }
+.tree li { padding: 1px 0; }
+.tree ul { margin-left: .3rem; padding-left: .6rem; border-left: 1px solid var(--sidebar-line); }
+.tree a { display: inline-block; color: var(--sidebar-sub); text-decoration: none;
+  padding: 3px 6px; border-radius: 5px; overflow-wrap: break-word; word-break: break-word; }
+.tree a:hover { color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06); }
+.tree a.active { color: var(--sidebar-ink); font-weight: 700;
+  border-left: 3px solid var(--sidebar-active); padding-left: 6px;
+  background: rgba(201, 143, 168, 0.16); }
+.tree details { display: inline; }
+.tree summary { list-style: none; cursor: pointer; color: var(--sidebar-sub);
+  user-select: none; padding: 0 4px; display: inline-block; }
+.tree summary::-webkit-details-marker { display: none; }
+.tree details[open] > summary { color: var(--sidebar-ink); }
+.tree li[hidden] { display: none; }
+
+/* content typography */
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+/* WCAG 1.4.1 (FR-OB-14.2, amended 2026-09-29): a link in running text is underlined, not
+   marked by colour alone. `:where` keeps the rule at the weight of `a`, so `sup a` and `.tag`
+   keep their own style; nav (breadcrumb, page TOC, sidebar) is chrome. */
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)) {
+  text-decoration: underline; }
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)):hover {
+  text-decoration-thickness: 2px; }
+h1 { font-size: 1.75rem; line-height: 1.25; margin: .1em 0 .4em;
+  border-bottom: 3px solid var(--accent); padding-bottom: .35em; color: var(--ink); }
+h2 { font-size: 1.25rem; color: var(--accent); margin-top: 2rem; padding-bottom: .3rem;
+  border-bottom: 1px solid var(--border); }
+h3 { font-size: 1.05rem; color: var(--sub); }
+p, li { color: var(--ink); }
+blockquote { margin: 1rem 0; padding: .1rem 1rem; border-left: 3px solid var(--border);
+  color: var(--muted); }
+hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+code { background: var(--code); padding: .1em .35em; border-radius: 4px; font-size: .9em; }
+pre { background: var(--code); padding: .75rem 1rem; border-radius: 6px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+
+/* tables keep display:table; each sits in a focusable, named div.table-scroll region that
+   scrolls instead (FR-OB-5.1, amended 2026-09-28) */
+table { border-collapse: collapse; }
+div.table-scroll { overflow-x: auto; margin: 1rem 0; }
+div.table-scroll:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+th, td { border: 1px solid var(--table-border); padding: .35rem .65rem; text-align: left; }
+th { background: var(--chip); color: var(--fg); }
+caption { text-align: left; font-weight: 600; padding-bottom: .35rem; color: var(--fg); }
+
+/* images capped to the content column (FR-OB-3.4) */
+img { max-width: 100%; height: auto; display: block; margin: 1rem 0;
+  border: 1px solid var(--border); border-radius: 4px; }
+article img { max-width: 100%; height: auto; }
+figure { margin: 1.4em 0; }
+figcaption { font-size: .86rem; color: var(--sub); margin-top: .5em; font-style: italic; }
+
+/* concept-viewer content classes, retuned to the light content palette */
+nav { margin-bottom: 1.5rem; font-size: .9rem; }
+.muted { color: var(--muted); }
+.meta { margin: .25rem 0 1.75rem; padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--border); font-size: .85rem; color: var(--muted); }
+.meta div { margin-top: .2rem; }
+.tag { display: inline-block; background: var(--chip); border: 1px solid var(--border);
+  border-radius: 999px; padding: 0 .6em; font-size: .74rem; color: var(--muted);
+  margin: 0 .15rem .15rem 0; white-space: nowrap; }
+a.tag:hover { text-decoration: none; color: var(--fg); border-color: var(--muted); }
+.src { font-size: .78em; color: var(--muted); }
+a.src { color: var(--link); }
+.missing { color: var(--muted); border-bottom: 1px dotted var(--muted); cursor: help; }
+.breadcrumb { color: var(--muted); }
+.breadcrumb a { color: var(--link); }
+.breadcrumb .crumb-sep { margin: 0 .35em; color: var(--muted); }
+.breadcrumb .crumb-current { color: var(--fg); }
+.part-of { color: var(--muted); }
+.part-of::before { content: "\2193 "; }
+.subconcepts { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts::before { content: "\25b8 "; }
+
+/* citation rules */
+sup a { text-decoration: none; color: var(--link); }
+.references { margin-top: 2.5rem; font-size: .9rem; }
+.references li { margin: .35rem 0; overflow-wrap: anywhere; }
+.references li:target { background: var(--chip); outline: 2px solid var(--accent); }
+.page-toc { border: 1px solid var(--border); border-radius: 6px; padding: .55rem .9rem;
+  margin: 1.25rem 0 1.75rem; background: var(--chip); font-size: .9rem; }
+.page-toc-title { margin: 0 0 .3rem; font-size: .72rem; text-transform: uppercase;
+  letter-spacing: .05em; color: var(--muted); }
+.page-toc ul { margin: 0; padding-left: 1.15rem; }
+.page-toc ul ul { padding-left: 1rem; }
+.page-toc li { margin: .12rem 0; }
+.sources-toggle { margin: .2rem 0; }
+.sources-toggle > summary { cursor: pointer; color: var(--muted); }
+.sources-toggle > summary:hover { color: var(--fg); }
+.sources-body { margin-top: .35rem; }
+.subconcepts-toggle { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts-toggle > summary { cursor: pointer; }
+.subconcepts-body { margin-top: .4rem; }
+
+/* responsive: off-canvas sidebar */
+@media (max-width: 900px) {
+  .content { padding: 40px 24px 100px; max-width: 100%; }
+}
+@media (max-width: 760px) {
+  .nav-toggle { display: block; position: fixed; top: 14px; left: 14px; z-index: 40;
+    background: var(--sidebar-bg); color: var(--sidebar-ink); border: none;
+    border-radius: 20px; padding: 10px 16px; font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: .85rem; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+  .shell { display: block; }
+  .sidebar { position: fixed; top: 0; left: 0; height: 100vh; z-index: 30;
+    transform: translateX(-100%); transition: transform .2s ease;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.3); }
+  .sidebar.open { transform: translateX(0); }
+  .content { padding: 84px 20px 100px; }
+}
+
+/* print */
+@media print {
+  .sidebar, .nav-toggle { display: none; }
+  .shell { display: block; }
+  .content { padding: 0; max-width: 100%; }
+}
+
+/* reduced motion (FR-OB-14.3) */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; animation: none !important; }
+}
+/* figures: neat max size + centered, with its caption; click-to-zoom lightbox overlay.
+   Inert on figure-free pages (no `article img` -> no handlers). Self-contained, no loads. */
+article img { max-width: 100%; max-height: 20rem; width: auto; height: auto;
+  margin: 1.1rem auto; display: block; cursor: zoom-in; border-radius: 6px;
+  border: 1px solid rgba(128,128,128,.28); }
+article p:has(img) { text-align: center; }
+article p:has(img) em { color: var(--sub); font-size: .9rem; line-height: 1.5; }
+#lightbox { position: fixed; inset: 0; z-index: 3000; display: none;
+  flex-direction: column; align-items: center; justify-content: center; gap: 1.1rem;
+  padding: 3rem 1.5rem; background: rgba(0,0,0,.9); cursor: zoom-out; }
+#lightbox.open { display: flex; }
+#lightbox img { max-width: 94vw; max-height: 80vh; width: auto; height: auto;
+  object-fit: contain; border-radius: 4px; box-shadow: 0 8px 44px rgba(0,0,0,.6); }
+#lightbox .lb-cap { color: #f1f1f1; max-width: 58rem; text-align: center;
+  font-size: .95rem; line-height: 1.5; }
+#lightbox .lb-close { position: fixed; top: .6rem; right: 1rem; color: #fff;
+  font: 400 2.2rem/1 system-ui, sans-serif; background: none; border: 0;
+  cursor: pointer; opacity: .85; }
+#lightbox .lb-close:focus-visible { outline: 2px solid #ffffff; }
+/* concept-compliance figures (FR-OB-14.8): the image centred and capped by `article img`; the
+   figcaption styled as the `<p><img><em>` caption line; the long description a native
+   disclosure (ring: :focus-visible). */
+figure.cmp-figure { text-align: center; }
+figure.cmp-figure figcaption { color: var(--sub); font-size: .9rem; line-height: 1.5;
+  font-style: italic; }
+details.cmp-longdesc > summary { cursor: pointer; color: var(--muted); }
+/* the lightbox opener LIGHTBOX_JS puts after each image: a native button, shown while it has
+   keyboard focus (mouse users click the image, as before) */
+.lb-open { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.lb-open:focus-visible { position: static; display: block; width: auto; height: auto;
+  margin: 0 auto 1rem; padding: .2rem .7rem; overflow: visible; clip-path: none;
+  font: inherit; font-size: .85rem; color: var(--link); background: var(--bg);
+  border: 1px solid var(--border); border-radius: 4px; cursor: zoom-in; }
+
+/* FR-MH-5.1: parent_relation typed-edge chip + reading sub-line (md->html reverse builder) */
+.edge { display: inline-block; margin-left: .5em; padding: 0 .55em; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--chip); color: var(--muted);
+  font-size: .72rem; white-space: nowrap; vertical-align: baseline; }
+.edge-taxonomic { border-color: #6b7fd7; color: #4a5fc0; }
+.edge-evaluative { border-color: #d78f6b; color: #b5673f; }
+.edge-attributive { border-color: #6bb2d7; color: #3f86b5; }
+.edge-compositional { border-color: #7ac07a; color: #4a9a4a; }
+.edge-causal { border-color: #c07a9a; color: #a04a72; }
+.edge-reading { font-size: .8rem; color: var(--muted); font-style: italic; margin-top: .15rem; }
+
+/* FR-MH-17: per-page under-construction badge (md->html reverse builder) */
+#uc-banner{position:fixed;top:14px;right:14px;z-index:100000;display:inline-flex;align-items:center;
+  gap:.45em;padding:.5em .9em;background:#ffcf33;color:#1a1a1a;border:2px solid #1a1a1a;border-radius:10px;
+  font:700 .82rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:.03em;
+  text-transform:uppercase;box-shadow:0 3px 12px rgba(0,0,0,.28);pointer-events:none;user-select:none}
+@media (prefers-reduced-motion:no-preference){#uc-banner{animation:uc-bob 1.8s ease-in-out infinite}
+  @keyframes uc-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}}
+@media (max-width:760px){#uc-banner{top:10px;right:10px;font-size:.72rem;padding:.4em .7em}}
+</style>
+</head>
+<body>
+<!-- Generated by output-builder 1.0 from corpus: /private/var/folders/xw/2czr5dw570s6ch6fmb3rxllh0000gn/T/tmp.4Ih7Ms1p2U -->
+<a class="skip-link" href="#content">Skip to content</a>
+<button id="navToggle" class="nav-toggle" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">&#9776; Concepts</button>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Concept hierarchy">
+<div class="sidebar-head">
+<p class="brand-kicker">Wiki</p>
+<p class="brand-title">Concepts</p>
+<p class="brand-count">91 concepts</p>
+</div>
+<input id="filter" class="sidebar-filter" type="search" aria-label="Filter concepts by title, tag, or alias" placeholder="Filter concepts…">
+<ul class="tree" id="tree"><li><a href="fhwa-asphalt-pavement-guides.html">FHWA Asphalt Pavement Guides (Sustainability, Recycled Tire Rubber, LTPP Laboratory Testing)</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="sustainable-pavement-materials-and-mixtures.html">Sustainable Pavement Materials and Mixtures</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binders-and-mixtures.html">Asphalt Binders and Mixtures</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-production-and-utilization.html">Asphalt Production and Utilization</a></li><li><a href="binder-content-optimization-in-asphalt-mix-design.html">Binder Content Optimization in Asphalt Mix Design</a></li><li><a href="gtr-modified-asphalt-binder-design.html">GTR Modified Asphalt Binder Design</a></li><li><a href="reclaimed-asphalt-material-utilization-in-mixture-design.html">Reclaimed Asphalt Material Utilization in Mixture Design</a></li><li><a href="warm-mix-asphalt-production-management.html">Warm-Mix Asphalt Production Management</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="warm-mix-asphalt-production-technologies.html">Warm-Mix Asphalt Production Technologies</a></li></ul></details></li></ul></details></li><li><a href="sustainable-aggregate-selection-and-material-processing.html">Sustainable Aggregate Selection and Material Processing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-concrete-aggregate-properties-and-applications.html">Recycled Concrete Aggregate Properties and Applications</a></li></ul></details></li><li><a href="sustainable-concrete-mix-design.html">Sustainable Concrete Mix Design</a></li></ul></details></li><li><a href="sustainable-pavement-construction.html">Sustainable Pavement Construction</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="construction-emissions.html">Construction Emissions</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="construction-traffic-delays-and-emissions.html">Construction Traffic Delays and Emissions</a></li><li><a href="energy-efficiency-in-pavement-construction.html">Energy Efficiency in Pavement Construction</a></li></ul></details></li><li><a href="nondestructive-testing-in-asphalt-pavement-quality-assurance.html">Nondestructive Testing in Asphalt Pavement Quality Assurance</a></li><li><a href="pavement-construction-noise-and-emissions.html">Pavement Construction Noise and Emissions</a></li><li><a href="timely-joint-sawing.html">Timely Joint Sawing</a></li><li><a href="two-lift-paving-environmental-sustainability.html">Two-Lift Paving Environmental Sustainability</a></li></ul></details></li><li><a href="pavement-maintenance-rehabilitation-and-end-of-life.html">Pavement Maintenance, Rehabilitation and End of Life</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-end-of-life-options.html">Concrete Pavement End-of-Life Options</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-reuse.html">Concrete Pavement Reuse</a></li></ul></details></li><li><a href="foamed-asphalt-recycling-technique.html">Foamed Asphalt Recycling Technique</a></li><li><a href="sustainable-pavement-maintenance-practices.html">Sustainable Pavement Maintenance Practices</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-preservation-and-rehabilitation.html">Concrete Pavement Preservation and Rehabilitation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="bonding-quality-in-concrete-overlays.html">Bonding Quality in Concrete Overlays</a></li><li><a href="diamond-grinding-surface-texture-enhancement.html">Diamond Grinding Surface Texture Enhancement</a></li><li><a href="dowel-bar-load-transfer-enhancement.html">Dowel Bar Load Transfer Enhancement</a></li><li><a href="drainable-material-use-in-pavement-maintenance.html">Drainable Material Use in Pavement Maintenance</a></li><li><a href="slab-stabilization-and-repair-techniques.html">Slab Stabilization and Repair Techniques</a></li></ul></details></li><li><a href="asphalt-overlay-environmental-burden.html">Asphalt Overlay Environmental Burden</a></li><li><a href="crack-sealing-and-chip-sealing.html">Crack Sealing and Chip Sealing</a></li><li><a href="environmental-impact-of-preservation-treatments.html">Environmental Impact of Preservation Treatments</a></li><li><a href="hot-in-place-recycling-process.html">Hot In-Place Recycling Process</a></li><li><a href="ultra-thin-bonded-wearing-course-application.html">Ultra-Thin Bonded Wearing Course Application</a></li></ul></details></li></ul></details></li><li><a href="material-testing-methods.html">LTPP Laboratory Test Methods for Pavement Materials</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binder-characterization.html">Laboratory Characterization of Asphalt Binders</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binder-rheological-testing.html">Asphalt Binder Rheological Testing</a></li><li><a href="asphalt-cement-recovery-and-testing.html">Asphalt Cement Recovery and Testing</a></li><li><a href="asphalt-viscosity-measurement.html">Asphalt Viscosity Measurement</a></li></ul></details></li><li><a href="seal-and-sealant-material-testing.html">Seal and Sealant Material Testing</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="emulsified-asphalt-testing-procedures.html" class="active" aria-current="page">Emulsified Asphalt Testing Procedures</a></li><li><a href="joint-sealant-evaluation-protocol.html">Joint Sealant Evaluation Protocol</a></li><li><a href="slurry-seal-testing-procedures.html">Slurry Seal Testing Procedures</a></li></ul></details></li><li><a href="aggregate-sieve-analysis-and-specific-gravity-testing.html">Aggregate Sieve Analysis and Specific Gravity Testing</a></li><li><a href="environmental-control-in-specimen-testing.html">Environmental Control in Specimen Testing</a></li><li><a href="pavement-material-sampling-and-testing.html">Pavement Material Sampling and Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="aggregate-sample-separation-protocol.html">Aggregate Sample Separation Protocol</a></li><li><a href="ltpp-subgrade-and-base-material-testing.html">LTPP Subgrade and Base Material Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-specimen-dimensional-reporting.html">LTPP Specimen Dimensional Reporting</a></li></ul></details></li><li><a href="mold-usage-in-testing-procedures.html">Mold Usage in Testing Procedures</a></li><li><a href="permeability-testing-of-unbound-granular-layers.html">Permeability Testing of Unbound Granular Layers</a></li></ul></details></li><li><a href="standardized-asphalt-concrete-testing-procedures.html">Standardized Asphalt Concrete Testing Procedures</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="resilient-modulus-testing.html">Resilient Modulus, Creep Compliance and Indirect Tensile Strength Testing of Asphalt Concrete (LTPP P07)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="mechanical-testing-data-organization-and-analysis.html">Mechanical Test Data Files and Deformation Analysis (LTPP P07)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-testing-data-file-standards.html">Asphalt Testing Data File Standards</a></li><li><a href="body-deformation-regression-analysis.html">Body Deformation Regression Analysis</a></li><li><a href="cycle-deformation-normalization.html">Cycle Deformation Normalization</a></li><li><a href="data-averaging-for-deformation-analysis.html">Data Averaging for Deformation Analysis</a></li><li><a href="subscript-convention-for-specimen-and-cycle-numbers.html">Subscript Convention for Specimen and Cycle Numbers</a></li></ul></details></li><li><a href="axial-load-measurement.html">Axial Load Measurement</a></li><li><a href="creep-testing-load-application.html">Creep Testing Load Application</a></li><li><a href="indirect-tensile-strength-calculation.html">Indirect Tensile Strength Calculation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="failure-load-determination.html">Failure Load Determination</a></li></ul></details></li></ul></details></li><li><a href="asphalt-concrete-testing-protocols.html">Asphalt Concrete Testing Protocols</a></li><li><a href="test-specimen-preparation.html">Test Specimen Preparation</a></li><li><a href="water-absorption-testing.html">Water Absorption Testing</a></li></ul></details></li><li><a href="standardized-concrete-testing-methods.html">Standardized Concrete Testing Methods</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="portland-cement-testing-protocols.html">Portland Cement Testing Protocols</a></li></ul></details></li></ul></details></li><li><a href="pavement-material-analysis-quality-control.html">Pavement Material Analysis Quality Control</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-test-assignment-and-protocol-usage.html">LTPP Test Assignment and Protocol Usage</a></li><li><a href="ltpp-test-documentation-and-reporting.html">LTPP Test Documentation and Reporting</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-laboratory-data-reporting.html">LTPP Laboratory Data Reporting</a></li><li><a href="sample-identification-and-test-documentation.html">Sample Identification and Test Documentation</a></li><li><a href="si-unit-expression-method.html">SI Unit Expression Method</a></li></ul></details></li><li><a href="pavement-layer-structure-analysis.html">Pavement Layer Structure Analysis</a></li><li><a href="sample-receipt-and-inspection-details.html">Sample Receipt and Inspection Details</a></li></ul></details></li><li><a href="sustainability-in-pavement-design.html">Sustainability in Pavement Design</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-reflectivity-impact-on-thermal-performance.html">Pavement Reflectivity Impact on Thermal Performance</a></li><li><a href="pavement-structural-responsiveness-and-fuel-efficiency.html">Pavement Structural Responsiveness and Fuel Efficiency</a></li><li><a href="permeable-pavement-stormwater-management.html">Permeable Pavement Stormwater Management</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="porous-pavement-structural-advantages.html">Porous Pavement Structural Advantages</a></li></ul></details></li></ul></details></li><li><a href="sustainability-in-pavement-life-cycle.html">Sustainability in Pavement Life Cycle</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-sustainability-practices.html">Pavement Sustainability Practices</a></li><li><a href="sustainability-measurement-and-risk-assessment.html">Sustainability Measurement and Risk Assessment</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-cost-analysis.html">Life-Cycle Cost Analysis</a></li><li><a href="pavement-life-cycle-assessment-frameworks.html">Pavement Life Cycle Assessment Frameworks</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="environmental-impact-allocation-in-pavement-systems.html">Environmental Impact Allocation in Pavement Systems</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-material-benefit-allocation.html">Recycled Material Benefit Allocation</a></li></ul></details></li></ul></details></li><li><a href="sustainable-pavement-life-cycle-analysis.html">Sustainable Pavement Life Cycle Analysis</a></li></ul></details></li></ul></details></li></ul></details></li></ul>
+</nav>
+<main class="content" id="content" tabindex="-1">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">All concepts</a><span class="crumb-sep">›</span><a href="fhwa-asphalt-pavement-guides.html">FHWA Asphalt Pavement Guides (Sustainability, Recycled Tire Rubber, LTPP Laboratory Testing)</a><span class="crumb-sep">›</span><a href="material-testing-methods.html">LTPP Laboratory Test Methods for Pavement Materials</a><span class="crumb-sep">›</span><a href="seal-and-sealant-material-testing.html">Seal and Sealant Material Testing</a><span class="crumb-sep">›</span><span class="crumb-current">Emulsified Asphalt Testing Procedures</span></nav>
+<article><h1>Emulsified Asphalt Testing Procedures</h1>
+<div class="meta"><div class="part-of">Part of: <a href="seal-and-sealant-material-testing.html">Seal and Sealant Material Testing</a> <span class="edge edge-taxonomic" title="Emulsified Asphalt Testing Procedures is a topic under Seal and Sealant Material Testing.">is-subtopic-of</span></div><div class="edge-reading">Emulsified Asphalt Testing Procedures is a topic under Seal and Sealant Material Testing.</div><div><a class="tag" href="index.html?q=emulsified-asphalt">emulsified-asphalt</a><a class="tag" href="index.html?q=ltpp-protocol">ltpp-protocol</a><a class="tag" href="index.html?q=sps-3-studies">sps-3-studies</a><a class="tag" href="index.html?q=test-parameters">test-parameters</a><a class="tag" href="index.html?q=asphalt-testing-procedures">asphalt-testing-procedures</a></div><div>Created 2026-11-23 · Updated 2026-12-02</div></div>
+<p>Emulsified Asphalt Testing Procedures, as defined in the LTPP protocols, constitute a comprehensive laboratory‑and‑field regimen used to verify that emulsions intended for chip‑seal and slurry‑seal applications meet the material‑quality requirements that prevent seal failure and ensure proper performance [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. The procedures operate by quantifying the residual asphalt after evaporation, assessing rheological consistency through Saybolt viscosity at multiple temperatures, determining particle‑charge polarity and size distribution, evaluating storage stability and rapid‑setting classification, and then conducting field‑coating tests that rate coating quality, free‑water presence, demulsibility and miscibility, thereby linking laboratory measurements to on‑site performance [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. By recording all of these characteristics on standardized LTPP test sheets and applying the defined acceptance criteria, the testing framework provides the control needed over material quality, processing characteristics, workmanship, and ultimately the performance outcomes of emulsified‑asphalt pavement treatments [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>].</p>
+
+<nav class="page-toc" aria-label="On this page"><p class="page-toc-title">Contents</p><ul><li><a href="#purpose-and-quality-objectives">Purpose and quality objectives</a></li><li><a href="#scope-and-applicability">Scope and applicability</a></li><li><a href="#test-methods-and-procedures">Test methods and procedures</a></li><li><a href="#sampling-and-testing-frequency">Sampling and testing frequency</a></li><li><a href="#acceptance-criteria-and-tolerances">Acceptance criteria and tolerances</a></li><li><a href="#quality-control-and-process-monitoring">Quality control and process monitoring</a></li><li><a href="#documentation-and-reporting">Documentation and reporting</a></li></ul></nav>
+<details class="sources-toggle"><summary>Sources (1)</summary><div class="sources-body"><a href="#ref-1">Long Term Pavement Performance Project Laboratory Materials Testing And Handling Guide (2007)</a></div></details>
+
+<h2 id="purpose-and-quality-objectives">Purpose and quality objectives</h2>
+<p>The emulsified‑asphalt testing procedures defined in the LTPP protocols are used to evaluate and control a suite of material and performance characteristics that determine whether an emulsion is suitable for chip‑seal or slurry‑seal applications in SPS‑3 studies.  First, the quantity of residual asphalt that remains after evaporation is measured using Procedure B of Residue by Evaporation, providing a basis for recovering the base asphalt for further analysis.  The composition of that residue is then quantified, including the percentage of residue and oil distillate obtained by distillation, its ductility (expressed in centimetres per minute), penetration (in 0.1 mm units), solubility (percent), and the proportion of cement mixed with the residue.  Physical consistency is assessed by measuring the Saybolt viscosity of the emulsion at 25 °C and at 5 °C (seconds), while the electrical polarity of the particle charge (positive or negative) and the particle‑size distribution from sieve analysis (% mass) are recorded.  Storage stability is expressed as a percentage, and a classification test determines whether the emulsion meets the rapid‑setting cationic criteria required for effective aggregate coating.  In the field‑coating evaluation, the quality of the asphalt coating on stone is rated as good, fair, or poor; the presence of free water is noted; demulsibility is expressed as a percent mass; miscibility with water coagulation is recorded as yes or no; and the specific gravity of the residue and the weight of the emulsion per gallon are measured.  A separate quick‑set assessment (protocol H13L) follows the ISSA TB‑102 mixing, setting, and water‑resistance test to verify that the emulsion sets rapidly and retains integrity when exposed to water.  Finally, the chip‑seal mix‑design procedure (protocol H15L) uses the bulk asphalt spread rate, together with aggregate specific gravity, traffic factor, and surface‑adjustment variables, to calculate the appropriate emulsified‑asphalt spread rate, which is documented on LTPP Test Sheet H14.  Together, these tests control the material quality, processing characteristics, workmanship of field application, and performance outcomes of emulsified asphalt for the intended pavement treatments. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<!-- concept-tabular:begin key=fece5300 src=fhwa-hrt-07-052::tab:p475#1 -->
+<p>The table below lists the specific tests required for chip seal and slurry seal emulsions.</p>
+<div class="table-scroll" role="region" aria-labelledby="ct-emulsified-asphalt-testing-procedures-1-cap" tabindex="0"><table class="ct-table" id="ct-emulsified-asphalt-testing-procedures-1" aria-describedby="ct-emulsified-asphalt-testing-procedures-1-sum">
+<caption id="ct-emulsified-asphalt-testing-procedures-1-cap">Table of Tests for Chip Seal and Slurry Seal Emulsions</caption>
+<thead>
+<tr><td></td><th id="ct-emulsified-asphalt-testing-procedures-1-h0-1" scope="col" colspan="2">Chip Seal Emulsion</th><th id="ct-emulsified-asphalt-testing-procedures-1-h0-3" scope="col" colspan="2">Slurry Seal Emulsion</th></tr>
+<tr><th id="ct-emulsified-asphalt-testing-procedures-1-h1-0" scope="col">Sample Material Code</th><th id="ct-emulsified-asphalt-testing-procedures-1-h1-1" scope="col" colspan="2">AECS</th><th id="ct-emulsified-asphalt-testing-procedures-1-h1-3" scope="col" colspan="2">AESL</th></tr>
+</thead>
+<tbody>
+<tr><th id="ct-emulsified-asphalt-testing-procedures-1-h2-0" scope="row">Sample Location Code</th><td headers="ct-emulsified-asphalt-testing-procedures-1-h0-1 ct-emulsified-asphalt-testing-procedures-1-h1-1 ct-emulsified-asphalt-testing-procedures-1-h2-0">SO01</td><td headers="ct-emulsified-asphalt-testing-procedures-1-h0-1 ct-emulsified-asphalt-testing-procedures-1-h1-1 ct-emulsified-asphalt-testing-procedures-1-h2-0">Other</td><td headers="ct-emulsified-asphalt-testing-procedures-1-h0-3 ct-emulsified-asphalt-testing-procedures-1-h1-3 ct-emulsified-asphalt-testing-procedures-1-h2-0">SO01</td><td headers="ct-emulsified-asphalt-testing-procedures-1-h0-3 ct-emulsified-asphalt-testing-procedures-1-h1-3 ct-emulsified-asphalt-testing-procedures-1-h2-0">Other</td></tr>
+<tr><th id="ct-emulsified-asphalt-testing-procedures-1-h3-0" scope="row">Residue by Distillation</th><td headers="ct-emulsified-asphalt-testing-procedures-1-h0-1 ct-emulsified-asphalt-testing-procedures-1-h1-1 ct-emulsified-asphalt-testing-procedures-1-h3-0">X</td><td headers="ct-emulsified-asphalt-testing-procedures-1-h0-1 ct-emulsified-asphalt-testing-procedures-1-h1-1 ct-emulsified-asphalt-testing-procedures-1-h3-0">X</td><td headers="ct-emulsified-asphalt-testing-procedures-1-h0-3 ct-emulsified-asphalt-testing-procedures-1-h1-3 ct-emulsified-asphalt-testing-procedures-1-h3-0">X</td><td headers="ct-emulsified-asphalt-testing-procedures-1-h0-3 ct-emulsified-asphalt-testing-procedures-1-h1-3 ct-emulsified-asphalt-testing-procedures-1-h3-0">X</td></tr>
+<tr><th id="ct-emulsified-asphalt-testing-procedures-1-h4-0" scope="row">Particle Charge</th><td headers="ct-emulsified-asphalt-testing-procedures-1-h0-1 ct-emulsified-asphalt-testing-procedures-1-h1-1 ct-emulsified-asphalt-testing-procedures-1-h4-0">X</td><td headers="ct-emulsified-asphalt-testing-procedures-1-h0-1 ct-emulsified-asphalt-testing-procedures-1-h1-1 ct-emulsified-asphalt-testing-procedures-1-h4-0">X</td><td headers="ct-emulsified-asphalt-testing-procedures-1-h0-3 ct-emulsified-asphalt-testing-procedures-1-h1-3 ct-emulsified-asphalt-testing-procedures-1-h4-0">X</td><td headers="ct-emulsified-asphalt-testing-procedures-1-h0-3 ct-emulsified-asphalt-testing-procedures-1-h1-3 ct-emulsified-asphalt-testing-procedures-1-h4-0">X</td></tr>
+<tr><th id="ct-emulsified-asphalt-testing-procedures-1-h5-0" scope="row">Viscosity (Saybolt Furol)</th><td headers="ct-emulsified-asphalt-testing-procedures-1-h0-1 ct-emulsified-asphalt-testing-procedures-1-h1-1 ct-emulsified-asphalt-testing-procedures-1-h5-0">X</td><td headers="ct-emulsified-asphalt-testing-procedures-1-h0-1 ct-emulsified-asphalt-testing-procedures-1-h1-1 ct-emulsified-asphalt-testing-procedures-1-h5-0">X</td><td headers="ct-emulsified-asphalt-testing-procedures-1-h0-3 ct-emulsified-asphalt-testing-procedures-1-h1-3 ct-emulsified-asphalt-testing-procedures-1-h5-0">X</td><td headers="ct-emulsified-asphalt-testing-procedures-1-h0-3 ct-emulsified-asphalt-testing-procedures-1-h1-3 ct-emulsified-asphalt-testing-procedures-1-h5-0">X</td></tr>
+<tr><th id="ct-emulsified-asphalt-testing-procedures-1-h6-0" scope="row">Demulsibility</th><td headers="ct-emulsified-asphalt-testing-procedures-1-h0-1 ct-emulsified-asphalt-testing-procedures-1-h1-1 ct-emulsified-asphalt-testing-procedures-1-h6-0">X</td><td></td><td></td><td></td></tr>
+<tr><th id="ct-emulsified-asphalt-testing-procedures-1-h7-0" scope="row">Cement Mixing</th><td></td><td></td><td headers="ct-emulsified-asphalt-testing-procedures-1-h0-3 ct-emulsified-asphalt-testing-procedures-1-h1-3 ct-emulsified-asphalt-testing-procedures-1-h7-0">X</td><td headers="ct-emulsified-asphalt-testing-procedures-1-h0-3 ct-emulsified-asphalt-testing-procedures-1-h1-3 ct-emulsified-asphalt-testing-procedures-1-h7-0">X</td></tr>
+<tr><th id="ct-emulsified-asphalt-testing-procedures-1-h8-0" scope="row">Sieve Test</th><td headers="ct-emulsified-asphalt-testing-procedures-1-h0-1 ct-emulsified-asphalt-testing-procedures-1-h1-1 ct-emulsified-asphalt-testing-procedures-1-h8-0">X</td><td headers="ct-emulsified-asphalt-testing-procedures-1-h0-1 ct-emulsified-asphalt-testing-procedures-1-h1-1 ct-emulsified-asphalt-testing-procedures-1-h8-0">X</td><td headers="ct-emulsified-asphalt-testing-procedures-1-h0-3 ct-emulsified-asphalt-testing-procedures-1-h1-3 ct-emulsified-asphalt-testing-procedures-1-h8-0">X</td><td headers="ct-emulsified-asphalt-testing-procedures-1-h0-3 ct-emulsified-asphalt-testing-procedures-1-h1-3 ct-emulsified-asphalt-testing-procedures-1-h8-0">X</td></tr>
+<tr><th id="ct-emulsified-asphalt-testing-procedures-1-h9-0" scope="row">Miscibility with Water</th><td headers="ct-emulsified-asphalt-testing-procedures-1-h0-1 ct-emulsified-asphalt-testing-procedures-1-h1-1 ct-emulsified-asphalt-testing-procedures-1-h9-0">X</td><td></td><td headers="ct-emulsified-asphalt-testing-procedures-1-h0-3 ct-emulsified-asphalt-testing-procedures-1-h1-3 ct-emulsified-asphalt-testing-procedures-1-h9-0">X</td><td></td></tr>
+<tr><th id="ct-emulsified-asphalt-testing-procedures-1-h10-0" scope="row">Storage Stability</th><td headers="ct-emulsified-asphalt-testing-procedures-1-h0-1 ct-emulsified-asphalt-testing-procedures-1-h1-1 ct-emulsified-asphalt-testing-procedures-1-h10-0">X</td><td headers="ct-emulsified-asphalt-testing-procedures-1-h0-1 ct-emulsified-asphalt-testing-procedures-1-h1-1 ct-emulsified-asphalt-testing-procedures-1-h10-0">X</td><td headers="ct-emulsified-asphalt-testing-procedures-1-h0-3 ct-emulsified-asphalt-testing-procedures-1-h1-3 ct-emulsified-asphalt-testing-procedures-1-h10-0">X</td><td headers="ct-emulsified-asphalt-testing-procedures-1-h0-3 ct-emulsified-asphalt-testing-procedures-1-h1-3 ct-emulsified-asphalt-testing-procedures-1-h10-0">X</td></tr>
+<tr><th id="ct-emulsified-asphalt-testing-procedures-1-h11-0" scope="row">Classification Test for Rapid Setting</th><td headers="ct-emulsified-asphalt-testing-procedures-1-h0-1 ct-emulsified-asphalt-testing-procedures-1-h1-1 ct-emulsified-asphalt-testing-procedures-1-h11-0">X</td><td headers="ct-emulsified-asphalt-testing-procedures-1-h0-1 ct-emulsified-asphalt-testing-procedures-1-h1-1 ct-emulsified-asphalt-testing-procedures-1-h11-0">X</td><td></td><td></td></tr>
+<tr><th id="ct-emulsified-asphalt-testing-procedures-1-h12-0" scope="row">Field Coating</th><td headers="ct-emulsified-asphalt-testing-procedures-1-h0-1 ct-emulsified-asphalt-testing-procedures-1-h1-1 ct-emulsified-asphalt-testing-procedures-1-h12-0">X</td><td></td><td></td><td></td></tr>
+<tr><th id="ct-emulsified-asphalt-testing-procedures-1-h13-0" scope="row">Weight per Gallon</th><td></td><td headers="ct-emulsified-asphalt-testing-procedures-1-h0-1 ct-emulsified-asphalt-testing-procedures-1-h1-1 ct-emulsified-asphalt-testing-procedures-1-h13-0">X</td><td headers="ct-emulsified-asphalt-testing-procedures-1-h0-3 ct-emulsified-asphalt-testing-procedures-1-h1-3 ct-emulsified-asphalt-testing-procedures-1-h13-0">X</td><td></td></tr>
+<tr><th id="ct-emulsified-asphalt-testing-procedures-1-h14-0" scope="row">Examination of Residue</th><td></td><td></td><td></td><td></td></tr>
+<tr><th id="ct-emulsified-asphalt-testing-procedures-1-h15-0" scope="row">Specific Gravity</th><td headers="ct-emulsified-asphalt-testing-procedures-1-h0-1 ct-emulsified-asphalt-testing-procedures-1-h1-1 ct-emulsified-asphalt-testing-procedures-1-h15-0">X</td><td></td><td headers="ct-emulsified-asphalt-testing-procedures-1-h0-3 ct-emulsified-asphalt-testing-procedures-1-h1-3 ct-emulsified-asphalt-testing-procedures-1-h15-0">X</td><td></td></tr>
+<tr><th id="ct-emulsified-asphalt-testing-procedures-1-h16-0" scope="row">Solubility in Trichl.</th><td headers="ct-emulsified-asphalt-testing-procedures-1-h0-1 ct-emulsified-asphalt-testing-procedures-1-h1-1 ct-emulsified-asphalt-testing-procedures-1-h16-0">X</td><td headers="ct-emulsified-asphalt-testing-procedures-1-h0-1 ct-emulsified-asphalt-testing-procedures-1-h1-1 ct-emulsified-asphalt-testing-procedures-1-h16-0">X</td><td headers="ct-emulsified-asphalt-testing-procedures-1-h0-3 ct-emulsified-asphalt-testing-procedures-1-h1-3 ct-emulsified-asphalt-testing-procedures-1-h16-0">X</td><td headers="ct-emulsified-asphalt-testing-procedures-1-h0-3 ct-emulsified-asphalt-testing-procedures-1-h1-3 ct-emulsified-asphalt-testing-procedures-1-h16-0">X</td></tr>
+<tr><th id="ct-emulsified-asphalt-testing-procedures-1-h17-0" scope="row">Penetration</th><td headers="ct-emulsified-asphalt-testing-procedures-1-h0-1 ct-emulsified-asphalt-testing-procedures-1-h1-1 ct-emulsified-asphalt-testing-procedures-1-h17-0">X</td><td headers="ct-emulsified-asphalt-testing-procedures-1-h0-1 ct-emulsified-asphalt-testing-procedures-1-h1-1 ct-emulsified-asphalt-testing-procedures-1-h17-0">X</td><td headers="ct-emulsified-asphalt-testing-procedures-1-h0-3 ct-emulsified-asphalt-testing-procedures-1-h1-3 ct-emulsified-asphalt-testing-procedures-1-h17-0">X</td><td headers="ct-emulsified-asphalt-testing-procedures-1-h0-3 ct-emulsified-asphalt-testing-procedures-1-h1-3 ct-emulsified-asphalt-testing-procedures-1-h17-0">X</td></tr>
+<tr><th id="ct-emulsified-asphalt-testing-procedures-1-h18-0" scope="row">Ductility</th><td headers="ct-emulsified-asphalt-testing-procedures-1-h0-1 ct-emulsified-asphalt-testing-procedures-1-h1-1 ct-emulsified-asphalt-testing-procedures-1-h18-0">X</td><td headers="ct-emulsified-asphalt-testing-procedures-1-h0-1 ct-emulsified-asphalt-testing-procedures-1-h1-1 ct-emulsified-asphalt-testing-procedures-1-h18-0">X</td><td headers="ct-emulsified-asphalt-testing-procedures-1-h0-3 ct-emulsified-asphalt-testing-procedures-1-h1-3 ct-emulsified-asphalt-testing-procedures-1-h18-0">X</td><td headers="ct-emulsified-asphalt-testing-procedures-1-h0-3 ct-emulsified-asphalt-testing-procedures-1-h1-3 ct-emulsified-asphalt-testing-procedures-1-h18-0">X</td></tr>
+</tbody>
+</table></div>
+
+<p class="ct-summary" id="ct-emulsified-asphalt-testing-procedures-1-sum">Rows list tests for emulsified asphalts, columns give application requirements for Chip Seal and Slurry Seal Emulsions.</p>
+
+<p><em>Source: Long Term Pavement Performance Project Laboratory Materials Testing and Handling Guide, untitled table, p. 475.</em> [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<!-- concept-tabular:end -->
+
+<p><small>[1] — App. D (pp. 475–498)</small></p>
+<p>The emulsified‑asphalt testing protocol is intended to assure that the emulsion used for chip‑seal and slurry‑seal applications in SPS‑3 studies satisfies the material‑quality requirements that prevent seal failure. The laboratory first determines the amount of residual asphalt by evaporation (Procedure B) within five days of sampling, because excess or insufficient residue can impair coating performance. Consistency is then evaluated by measuring the Saybolt viscosity at 25 °C and at 5 °C, and the particle‑charge polarity is identified to confirm that the emulsion will properly adhere to aggregate. Sieve‑size distribution and storage‑stability percentage are examined, and a rapid‑setting classification test is performed to verify that the emulsion sets at the intended rate and does not exhibit a “quick set” condition that would limit workability. Field‑coating tests record the visual quality of the stone coating (good, fair, or poor), the presence of free water, demulsibility expressed as percent mass, and miscibility with water‑coagulated asphalt cement, ensuring that the coating is free of excess water and has acceptable demulsibility and density. Together, these measurements confirm that the emulsion will coat aggregate uniformly, remain stable during storage, set appropriately, and retain water‑resistance, thereby preventing problems such as inadequate coating, premature separation, rapid hardening, or poor chip‑seal performance. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. D (pp. 475–493)</small></p>
+<h2 id="scope-and-applicability">Scope and applicability</h2>
+<p>The emulsified‑asphalt testing procedures described in the LTPP protocol are applied whenever emulsified asphalt is used as a coating for stone aggregates in surface‑treatment operations such as chip‑seal and slurry‑seal. The material scope includes rapid‑setting emulsions identified by the AECS code for chip‑seal applications and slow‑setting emulsions identified by the AESL code for slurry‑seal applications, both of which are required for the SPS‑3 research projects. The construction process covered is the field coating of stone, where the test evaluates the condition of the coating, the presence of free water, and key emulsion properties such as demulsibility, miscibility with water, the specific gravity of the residue, and the emulsion’s weight per gallon at the test temperature. In addition, the protocol supports the chip‑seal mix‑design procedure (H15L) that incorporates aggregate bulk specific gravity measured per AASHTO T85‑88I, permits up to ten percent aggregate waste, and applies a traffic factor of 0.65 together with an initial surface‑adjustment variable of zero that is later tuned in the field to achieve the desired residual asphalt spread rate. These conditions define the pavement component (stone surface) and the project conditions—namely SPS‑3 study projects, potential free‑water presence, and the need to verify emulsion stability—under which the emulsified‑asphalt testing procedures are applicable. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. D (pp. 475–498)</small></p>
+<p>Emulsified asphalt testing under the LTPP H05L protocol is required for all chip‑seal (AECS) and slurry‑seal (AESL) emulsions when the sample location code is in the SO01 series, and for every fourth sample with other location codes, with only the tests marked by an “X” on the protocol table being mandatory; the protocol expressly excludes tests such as Identification of Residue by Evaporation, Oil Distillate by micro‑Distillation, Settlement, Coating, Freezing, and Coating Ability and Water Resistance, making those optional or omitted, and testing must commence within five days of the sample date, so any sample outside this timing or test‑selection framework would be inappropriate for the procedure. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. D (p. 475)</small></p>
+<h2 id="test-methods-and-procedures">Test methods and procedures</h2>
+<p>The emulsified‑asphalt testing regime prescribed by the LTPP program begins with the H13L protocol, which adopts the ISSA TB‑102 (1978, revised 1990) mixing, setting and water‑resistance test to identify quick‑set emulsions. The laboratory technician first prepares a representative sample of the emulsion, then mixes it under the temperature, time and agitation conditions specified in the ISSA method. After mixing, the sample is allowed to set for the period defined by the protocol, after which a water‑resistance evaluation is performed by immersing the set specimen in water and observing the prescribed criteria for loss of cohesion or film integrity. All measured values, observations, and acceptance decisions are entered on LTPP Test Sheet H13 for documentation. For the chip‑seal mix‑design component, the H15L protocol directs the user to follow Appendix C, Procedure B of the Asphalt Surface Treatments (MS‑13) Handbook. The first quantitative step is to determine the bulk specific gravity of the aggregate blend using the standardized AASHTO T85‑88I method, which requires a calibrated pycnometer and a controlled‑temperature water bath. The design assumes a 10 % aggregate waste allowance, applies a traffic factor of 0.65, and uses a surface‑adjustment variable of 0.00; these parameters are incorporated into the spread‑rate calculations that produce the final chip‑seal mixture proportions. The calculated spread rates and related design data are recorded on LTPP Test Sheet H14, completing the standardized documentation required for SPS‑3 studies. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. D (pp. 493–498)</small></p>
+<h2 id="sampling-and-testing-frequency">Sampling and testing frequency</h2>
+<p>The LTPP protocol assigns testing based on the sample’s location code: any sample whose code is SO01, SO02, and so on is run through the full set of tests listed under the SO01 column, while samples with other location codes are only given that full SO01 test suite on a periodic basis—specifically, every fourth such sample receives the SO01 tests and the intervening samples are limited to the tests listed under the Other column. All testing must commence within five days of the sample date. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. D (p. 475)</small></p>
+<p>Samples are selected based on their location code: any sample whose code matches SO01, SO02, and similar codes is tested with the full set of procedures listed under the SO01 column, while for other location codes only one in every four samples receives that complete SO01 testing and the rest are limited to the tests designated as Other. This systematic approach provides a representative coverage of the material, process, lot, and completed work without requiring every sample to undergo the full battery of tests. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. D (p. 475)</small></p>
+<h2 id="acceptance-criteria-and-tolerances">Acceptance criteria and tolerances</h2>
+<p>The acceptance of an emulsified‑asphalt sample is judged by a combination of qualitative and quantitative observations recorded on the LTPP H05L sheet: the field‑coating test is rated as good, fair, or poor, the presence of free water is noted as yes or no, demulsibility is expressed as a percent mass, miscibility with water is recorded as yes or no, and the specific gravity of the residue and the emulsion’s weight per gallon (lb/gal) at the test temperature are measured. The excerpt does not provide explicit numeric limits or statistical cut‑offs, so acceptability is based on meeting the required categories and measured values as defined by the protocol. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. D (p. 478)</small></p>
+<h2 id="quality-control-and-process-monitoring">Quality control and process monitoring</h2>
+<p>To preserve consistent quality of emulsified asphalt during both production and construction, the LTPP protocol mandates systematic monitoring of a suite of residue‑based, rheological, and field performance parameters. Laboratory distillation of the emulsion must quantify the percentage of residue and the percentage of oil distillate, while the residue itself is evaluated for ductility in centimeters per minute, penetration in tenths of a millimeter, solubility as a percent, and its specific gravity. The proportion of cement incorporated is recorded as a mass percent. Viscosity is measured with the Saybolt method at both 25 °C and 5 °C, providing a consistency index, and the emulsion’s particle charge or polarity is identified as either positive or negative. Particle size distribution is captured through a sieve test expressed as percent mass, and storage stability is expressed as a percentage of retained properties after a defined period. A rapid‑setting cationic classification confirms whether the coated aggregate surface area is less than that of uncoated aggregate. On site, a field‑coating test grades the stone coating as good, fair, or poor and notes the presence of free water. Demulsibility is expressed as a percent mass, and miscibility with water, including any coagulation, is recorded as a yes/no condition. Finally, the unit weight of the emulsion is measured in pounds per gallon at the test temperature. Recording all of these characteristics on the appropriate LTPP test sheets enables detection of deviations and supports corrective actions to maintain the specified performance of the emulsified asphalt. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. D (pp. 476–478)</small></p>
+<h2 id="documentation-and-reporting">Documentation and reporting</h2>
+<p>The LTPP emulsified‑asphalt testing protocol mandates that every test be accompanied by a complete inspection and sampling record. The record begins with identification of the laboratory that performed the test, together with its regional and state codes, the experiment number, and the SHRP identifier. It also lists the individual who collected the sample, the field‑set number, the date the sample was taken, the sampling‑area number, the layer number, the laboratory test number, the location number and the LTPP sample number. All of these fields together establish the provenance of the material and satisfy the sampling‑information requirement.</p>
+<p>The test‑results portion of the record captures a broad suite of measurements that are required for chip‑seal design in SPS‑3 studies. Consistency is reported as Saybolt viscosity measured at 25 °C and at 5 °C, expressed in seconds. The residue and oil‑distillate percentages are recorded, along with the ductility of the residue, penetration, solubility, and the cement‑mixing percentage. Additional parameters include particle‑charge polarity, sieve‑test percent mass, storage‑stability percent, and the rapid‑setting cationic classification outcome. The field‑coating rating (good, fair, or poor) is noted, as is the presence or absence of free water, the demulsibility percentage, the miscibility with water coagulation of asphalt cement, the specific gravity of the residue, the emulsion weight per gallon, and the test temperature at which the measurements were made. Any observations, comments, or general remarks are entered in the comment fields, providing a place to document corrective actions when test results fall outside acceptable limits.</p>
+<p>Certification of the data is achieved through a submission record that lists the name of the submitter, the date the data were submitted, the dates the record was checked and approved, and the signature, name and affiliation of the laboratory chief. This signature serves as the formal certification of the results. When corrective actions are required, they are documented in the same comment or general‑remarks fields, ensuring that the record reflects both the original findings and any remedial steps taken. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. D (pp. 476–478)</small></p>
+<p>Quality records for emulsified‑asphalt testing under the LTPP protocol are entered on the standardized LTPP test sheet H05L (SC01/LTPP). The sheet records laboratory identification, sample identifiers, test date, and the complete set of measured parameters—including residue and oil‑distillate percentages, ductility, penetration, solubility, cement‑mixing percentage, viscosity, particle charge, sieve results, storage stability, classification test outcomes, field‑coating rating, demulsibility, miscibility, specific gravity, weight per gallon, and test temperature—together with any comments or general remarks. After the data are entered, the technician who performed the test signs and dates the sheet; the entry is then reviewed, dated, and approved by the laboratory chief, providing an official verification trail. The signed and approved record constitutes the authoritative basis for confirming that the emulsion meets the specified acceptance criteria, and it is retained as a permanent reference. These records are subsequently used to monitor consistency of emulsion performance, to compare future test results against the documented baseline, and to identify any need for corrective action when deviations from accepted thresholds are observed. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. D (pp. 476–478)</small></p>
+<section class="references" aria-labelledby="references-heading">
+<h2 id="references-heading">References</h2>
+<ol>
+<li id="ref-1">A. L. Simpson, P. N. Schmalzer, and G. R. Rada, &quot;Long Term Pavement Performance Project Laboratory Materials Testing And Handling Guide,&quot; MACTEC Engineering and Consulting, Inc., Rep. FHWA-HRT-07-052, 2007.</li>
+</ol>
+</section></article>
+<div id="uc-banner" role="status" title="This page is still being built and may change."><span aria-hidden="true">🚧</span> Under construction</div>
+</main>
+</div>
+<div id="lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="lb-cap"><button class="lb-close" aria-label="Close">×</button><img alt=""><div class="lb-cap" id="lb-cap"></div></div>
+<script>
+(function () {
+  var toggle = document.getElementById('navToggle');
+  var sidebar = document.getElementById('sidebar');
+  var mobile = window.matchMedia('(max-width: 760px)');
+  function setInert() { if (sidebar) { if (mobile.matches && !sidebar.classList.contains('open')) { sidebar.setAttribute('inert', ''); } else { sidebar.removeAttribute('inert'); } } }
+  setInert();
+  if (mobile.addEventListener) mobile.addEventListener('change', setInert);
+  if (toggle && sidebar) {
+    toggle.addEventListener('click', function () {
+      var open = sidebar.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        sidebar.removeAttribute('inert');
+        var first = sidebar.querySelector('input, a, summary');
+        if (first) first.focus();
+      } else {
+        setInert();
+        toggle.focus();
+      }
+    });
+    sidebar.addEventListener('click', function (e) {
+      if (e.target.closest('a') && mobile.matches) {
+        sidebar.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+        setInert();
+      }
+    });
+  }
+  var filter = document.getElementById('filter');
+  var tree = document.getElementById('tree');
+  if (filter && tree) {
+    var snapshot = new Set();
+    tree.querySelectorAll('details').forEach(function (d) { if (d.hasAttribute('open')) snapshot.add(d); });
+    filter.addEventListener('input', function () {
+      var q = filter.value.trim().toLowerCase();
+      var items = tree.querySelectorAll('li');
+      if (!q) {
+        items.forEach(function (li) { li.hidden = false; });
+        tree.querySelectorAll('details').forEach(function (d) { d.open = snapshot.has(d); });
+        return;
+      }
+      items.forEach(function (li) { li.hidden = true; });
+      tree.querySelectorAll('li > a').forEach(function (a) {
+        if (a.textContent.toLowerCase().indexOf(q) === -1) return;
+        var li = a.parentElement;
+        li.hidden = false;
+        var p = li.parentElement;
+        while (p && p !== tree) {
+          if (p.tagName === 'LI') p.hidden = false;
+          if (p.tagName === 'DETAILS') p.open = true;
+          p = p.parentElement;
+        }
+      });
+    });
+  }
+})();
+</script>
+<script>
+(function () {
+  var lb, img, cap, closeBtn, opener;
+  function capFor(el) { var f = el.closest('figure'), fc = f && f.querySelector('figcaption');
+    var p = el.closest('p'), em = p && p.querySelector('em');
+    return (fc ? fc.textContent.trim().replace(/\s*\[\d+\]$/, '') : '')
+      || (em ? em.textContent.trim() : '') || el.getAttribute('alt') || ''; }
+  function openLb(el, btn) { if (!lb) return; opener = btn; img.setAttribute('src', el.getAttribute('src'));
+    var c = capFor(el); img.setAttribute('alt', c); cap.textContent = c;
+    cap.style.display = c ? '' : 'none';
+    lb.classList.add('open'); lb.setAttribute('aria-hidden', 'false'); closeBtn.focus(); }
+  function closeLb() { if (!lb || !lb.classList.contains('open')) return; lb.classList.remove('open');
+    lb.setAttribute('aria-hidden', 'true'); img.removeAttribute('src');
+    if (opener) { opener.focus(); opener = null; } }
+  document.addEventListener('DOMContentLoaded', function () {
+    lb = document.getElementById('lightbox'); if (!lb) return;
+    img = lb.querySelector('img'); cap = lb.querySelector('.lb-cap'); closeBtn = lb.querySelector('.lb-close');
+    lb.addEventListener('click', closeLb);
+    document.querySelectorAll('article img').forEach(function (el) {
+      var c = capFor(el), btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'lb-open'; btn.textContent = 'Enlarge figure';
+      btn.setAttribute('aria-label', c ? 'Enlarge figure: ' + c : 'Enlarge figure');
+      el.insertAdjacentElement('afterend', btn);
+      btn.addEventListener('click', function () { openLb(el, btn); });
+      el.addEventListener('click', function () { openLb(el, btn); });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!lb.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLb();
+      else if (e.key === 'Tab') { e.preventDefault(); closeBtn.focus(); }
+    });
+  });
+})();
+</script>
+</body>
+</html>

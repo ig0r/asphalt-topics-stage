@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Environmental Control in Specimen Testing</title>
+<style>
+:root {
+  --bg: #ffffff;
+  --fg: #1c1c1c;
+  --ink: #1c1c1c;
+  --muted: #5b6472;
+  --sub: #5b6472;
+  --border: #e4e0da;
+  --line: #e4e0da;
+  --table-border: #8a857d;
+  --chip: #f1ede6;
+  --code: #f4f4f0;
+  --accent: #7a4a63;
+  --link: #2456c7;
+  --sidebar-bg: #23222a;
+  --sidebar-ink: #eae7e2;
+  --sidebar-sub: #9d97a8;
+  --sidebar-line: rgba(255, 255, 255, 0.1);
+  --sidebar-active: #c98fa8;
+  --sidebar-width: 300px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; padding: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+/* a11y: focus-visible (light content + dark sidebar) + skip link (FR-OB-14.1) */
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.sidebar :focus-visible { outline: 2px solid var(--sidebar-active); outline-offset: 2px; }
+.skip-link { position: absolute; left: -9999px; top: 0; background: var(--bg);
+  color: var(--link); padding: .5rem 1rem; border: 1px solid var(--border); z-index: 100; }
+.skip-link:focus { left: 0; }
+
+/* layout shell (adapted from example/00_table_of_contents.html) */
+.shell { display: flex; min-height: 100vh; }
+.sidebar { position: sticky; top: 0; align-self: flex-start; width: var(--sidebar-width);
+  flex: 0 0 var(--sidebar-width); height: 100vh; overflow-y: auto; background: var(--sidebar-bg);
+  color: var(--sidebar-ink); padding: 28px 20px 40px;
+  font-family: "Helvetica Neue", Arial, sans-serif; }
+.sidebar-head { margin-bottom: 18px; padding-bottom: 16px;
+  border-bottom: 1px solid var(--sidebar-line); }
+.brand-kicker { margin: 0 0 6px; letter-spacing: .14em; text-transform: uppercase;
+  font-size: .72rem; color: var(--sidebar-active); font-weight: 700; }
+.brand-title { margin: 0 0 8px; font-size: 1.1rem; line-height: 1.3; font-weight: 700;
+  color: var(--sidebar-ink); }
+.brand-count { margin: 0; font-size: .8rem; color: var(--sidebar-sub); }
+.sidebar-filter { width: 100%; padding: .5rem .7rem; margin: 0 0 16px; font: inherit;
+  font-size: .85rem; color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--sidebar-line); border-radius: 6px; }
+.sidebar-filter::placeholder { color: var(--sidebar-sub); }
+.content { flex: 1 1 auto; min-width: 0; padding: 48px 56px 120px; max-width: none; }
+.nav-toggle { display: none; }
+
+/* sidebar hierarchy tree: native <details>, indent capped for 375px (FR-OB-6.4) */
+.tree, .tree ul { list-style: none; margin: 0; padding: 0; }
+.tree li { padding: 1px 0; }
+.tree ul { margin-left: .3rem; padding-left: .6rem; border-left: 1px solid var(--sidebar-line); }
+.tree a { display: inline-block; color: var(--sidebar-sub); text-decoration: none;
+  padding: 3px 6px; border-radius: 5px; overflow-wrap: break-word; word-break: break-word; }
+.tree a:hover { color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06); }
+.tree a.active { color: var(--sidebar-ink); font-weight: 700;
+  border-left: 3px solid var(--sidebar-active); padding-left: 6px;
+  background: rgba(201, 143, 168, 0.16); }
+.tree details { display: inline; }
+.tree summary { list-style: none; cursor: pointer; color: var(--sidebar-sub);
+  user-select: none; padding: 0 4px; display: inline-block; }
+.tree summary::-webkit-details-marker { display: none; }
+.tree details[open] > summary { color: var(--sidebar-ink); }
+.tree li[hidden] { display: none; }
+
+/* content typography */
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+/* WCAG 1.4.1 (FR-OB-14.2, amended 2026-09-29): a link in running text is underlined, not
+   marked by colour alone. `:where` keeps the rule at the weight of `a`, so `sup a` and `.tag`
+   keep their own style; nav (breadcrumb, page TOC, sidebar) is chrome. */
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)) {
+  text-decoration: underline; }
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)):hover {
+  text-decoration-thickness: 2px; }
+h1 { font-size: 1.75rem; line-height: 1.25; margin: .1em 0 .4em;
+  border-bottom: 3px solid var(--accent); padding-bottom: .35em; color: var(--ink); }
+h2 { font-size: 1.25rem; color: var(--accent); margin-top: 2rem; padding-bottom: .3rem;
+  border-bottom: 1px solid var(--border); }
+h3 { font-size: 1.05rem; color: var(--sub); }
+p, li { color: var(--ink); }
+blockquote { margin: 1rem 0; padding: .1rem 1rem; border-left: 3px solid var(--border);
+  color: var(--muted); }
+hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+code { background: var(--code); padding: .1em .35em; border-radius: 4px; font-size: .9em; }
+pre { background: var(--code); padding: .75rem 1rem; border-radius: 6px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+
+/* tables keep display:table; each sits in a focusable, named div.table-scroll region that
+   scrolls instead (FR-OB-5.1, amended 2026-09-28) */
+table { border-collapse: collapse; }
+div.table-scroll { overflow-x: auto; margin: 1rem 0; }
+div.table-scroll:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+th, td { border: 1px solid var(--table-border); padding: .35rem .65rem; text-align: left; }
+th { background: var(--chip); color: var(--fg); }
+caption { text-align: left; font-weight: 600; padding-bottom: .35rem; color: var(--fg); }
+
+/* images capped to the content column (FR-OB-3.4) */
+img { max-width: 100%; height: auto; display: block; margin: 1rem 0;
+  border: 1px solid var(--border); border-radius: 4px; }
+article img { max-width: 100%; height: auto; }
+figure { margin: 1.4em 0; }
+figcaption { font-size: .86rem; color: var(--sub); margin-top: .5em; font-style: italic; }
+
+/* concept-viewer content classes, retuned to the light content palette */
+nav { margin-bottom: 1.5rem; font-size: .9rem; }
+.muted { color: var(--muted); }
+.meta { margin: .25rem 0 1.75rem; padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--border); font-size: .85rem; color: var(--muted); }
+.meta div { margin-top: .2rem; }
+.tag { display: inline-block; background: var(--chip); border: 1px solid var(--border);
+  border-radius: 999px; padding: 0 .6em; font-size: .74rem; color: var(--muted);
+  margin: 0 .15rem .15rem 0; white-space: nowrap; }
+a.tag:hover { text-decoration: none; color: var(--fg); border-color: var(--muted); }
+.src { font-size: .78em; color: var(--muted); }
+a.src { color: var(--link); }
+.missing { color: var(--muted); border-bottom: 1px dotted var(--muted); cursor: help; }
+.breadcrumb { color: var(--muted); }
+.breadcrumb a { color: var(--link); }
+.breadcrumb .crumb-sep { margin: 0 .35em; color: var(--muted); }
+.breadcrumb .crumb-current { color: var(--fg); }
+.part-of { color: var(--muted); }
+.part-of::before { content: "\2193 "; }
+.subconcepts { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts::before { content: "\25b8 "; }
+
+/* citation rules */
+sup a { text-decoration: none; color: var(--link); }
+.references { margin-top: 2.5rem; font-size: .9rem; }
+.references li { margin: .35rem 0; overflow-wrap: anywhere; }
+.references li:target { background: var(--chip); outline: 2px solid var(--accent); }
+.page-toc { border: 1px solid var(--border); border-radius: 6px; padding: .55rem .9rem;
+  margin: 1.25rem 0 1.75rem; background: var(--chip); font-size: .9rem; }
+.page-toc-title { margin: 0 0 .3rem; font-size: .72rem; text-transform: uppercase;
+  letter-spacing: .05em; color: var(--muted); }
+.page-toc ul { margin: 0; padding-left: 1.15rem; }
+.page-toc ul ul { padding-left: 1rem; }
+.page-toc li { margin: .12rem 0; }
+.sources-toggle { margin: .2rem 0; }
+.sources-toggle > summary { cursor: pointer; color: var(--muted); }
+.sources-toggle > summary:hover { color: var(--fg); }
+.sources-body { margin-top: .35rem; }
+.subconcepts-toggle { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts-toggle > summary { cursor: pointer; }
+.subconcepts-body { margin-top: .4rem; }
+
+/* responsive: off-canvas sidebar */
+@media (max-width: 900px) {
+  .content { padding: 40px 24px 100px; max-width: 100%; }
+}
+@media (max-width: 760px) {
+  .nav-toggle { display: block; position: fixed; top: 14px; left: 14px; z-index: 40;
+    background: var(--sidebar-bg); color: var(--sidebar-ink); border: none;
+    border-radius: 20px; padding: 10px 16px; font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: .85rem; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+  .shell { display: block; }
+  .sidebar { position: fixed; top: 0; left: 0; height: 100vh; z-index: 30;
+    transform: translateX(-100%); transition: transform .2s ease;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.3); }
+  .sidebar.open { transform: translateX(0); }
+  .content { padding: 84px 20px 100px; }
+}
+
+/* print */
+@media print {
+  .sidebar, .nav-toggle { display: none; }
+  .shell { display: block; }
+  .content { padding: 0; max-width: 100%; }
+}
+
+/* reduced motion (FR-OB-14.3) */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; animation: none !important; }
+}
+/* figures: neat max size + centered, with its caption; click-to-zoom lightbox overlay.
+   Inert on figure-free pages (no `article img` -> no handlers). Self-contained, no loads. */
+article img { max-width: 100%; max-height: 20rem; width: auto; height: auto;
+  margin: 1.1rem auto; display: block; cursor: zoom-in; border-radius: 6px;
+  border: 1px solid rgba(128,128,128,.28); }
+article p:has(img) { text-align: center; }
+article p:has(img) em { color: var(--sub); font-size: .9rem; line-height: 1.5; }
+#lightbox { position: fixed; inset: 0; z-index: 3000; display: none;
+  flex-direction: column; align-items: center; justify-content: center; gap: 1.1rem;
+  padding: 3rem 1.5rem; background: rgba(0,0,0,.9); cursor: zoom-out; }
+#lightbox.open { display: flex; }
+#lightbox img { max-width: 94vw; max-height: 80vh; width: auto; height: auto;
+  object-fit: contain; border-radius: 4px; box-shadow: 0 8px 44px rgba(0,0,0,.6); }
+#lightbox .lb-cap { color: #f1f1f1; max-width: 58rem; text-align: center;
+  font-size: .95rem; line-height: 1.5; }
+#lightbox .lb-close { position: fixed; top: .6rem; right: 1rem; color: #fff;
+  font: 400 2.2rem/1 system-ui, sans-serif; background: none; border: 0;
+  cursor: pointer; opacity: .85; }
+#lightbox .lb-close:focus-visible { outline: 2px solid #ffffff; }
+/* concept-compliance figures (FR-OB-14.8): the image centred and capped by `article img`; the
+   figcaption styled as the `<p><img><em>` caption line; the long description a native
+   disclosure (ring: :focus-visible). */
+figure.cmp-figure { text-align: center; }
+figure.cmp-figure figcaption { color: var(--sub); font-size: .9rem; line-height: 1.5;
+  font-style: italic; }
+details.cmp-longdesc > summary { cursor: pointer; color: var(--muted); }
+/* the lightbox opener LIGHTBOX_JS puts after each image: a native button, shown while it has
+   keyboard focus (mouse users click the image, as before) */
+.lb-open { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.lb-open:focus-visible { position: static; display: block; width: auto; height: auto;
+  margin: 0 auto 1rem; padding: .2rem .7rem; overflow: visible; clip-path: none;
+  font: inherit; font-size: .85rem; color: var(--link); background: var(--bg);
+  border: 1px solid var(--border); border-radius: 4px; cursor: zoom-in; }
+
+/* FR-MH-5.1: parent_relation typed-edge chip + reading sub-line (md->html reverse builder) */
+.edge { display: inline-block; margin-left: .5em; padding: 0 .55em; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--chip); color: var(--muted);
+  font-size: .72rem; white-space: nowrap; vertical-align: baseline; }
+.edge-taxonomic { border-color: #6b7fd7; color: #4a5fc0; }
+.edge-evaluative { border-color: #d78f6b; color: #b5673f; }
+.edge-attributive { border-color: #6bb2d7; color: #3f86b5; }
+.edge-compositional { border-color: #7ac07a; color: #4a9a4a; }
+.edge-causal { border-color: #c07a9a; color: #a04a72; }
+.edge-reading { font-size: .8rem; color: var(--muted); font-style: italic; margin-top: .15rem; }
+
+/* FR-MH-17: per-page under-construction badge (md->html reverse builder) */
+#uc-banner{position:fixed;top:14px;right:14px;z-index:100000;display:inline-flex;align-items:center;
+  gap:.45em;padding:.5em .9em;background:#ffcf33;color:#1a1a1a;border:2px solid #1a1a1a;border-radius:10px;
+  font:700 .82rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:.03em;
+  text-transform:uppercase;box-shadow:0 3px 12px rgba(0,0,0,.28);pointer-events:none;user-select:none}
+@media (prefers-reduced-motion:no-preference){#uc-banner{animation:uc-bob 1.8s ease-in-out infinite}
+  @keyframes uc-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}}
+@media (max-width:760px){#uc-banner{top:10px;right:10px;font-size:.72rem;padding:.4em .7em}}
+</style>
+</head>
+<body>
+<!-- Generated by output-builder 1.0 from corpus: /private/var/folders/xw/2czr5dw570s6ch6fmb3rxllh0000gn/T/tmp.4Ih7Ms1p2U -->
+<a class="skip-link" href="#content">Skip to content</a>
+<button id="navToggle" class="nav-toggle" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">&#9776; Concepts</button>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Concept hierarchy">
+<div class="sidebar-head">
+<p class="brand-kicker">Wiki</p>
+<p class="brand-title">Concepts</p>
+<p class="brand-count">91 concepts</p>
+</div>
+<input id="filter" class="sidebar-filter" type="search" aria-label="Filter concepts by title, tag, or alias" placeholder="Filter concepts…">
+<ul class="tree" id="tree"><li><a href="fhwa-asphalt-pavement-guides.html">FHWA Asphalt Pavement Guides (Sustainability, Recycled Tire Rubber, LTPP Laboratory Testing)</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="sustainable-pavement-materials-and-mixtures.html">Sustainable Pavement Materials and Mixtures</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binders-and-mixtures.html">Asphalt Binders and Mixtures</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-production-and-utilization.html">Asphalt Production and Utilization</a></li><li><a href="binder-content-optimization-in-asphalt-mix-design.html">Binder Content Optimization in Asphalt Mix Design</a></li><li><a href="gtr-modified-asphalt-binder-design.html">GTR Modified Asphalt Binder Design</a></li><li><a href="reclaimed-asphalt-material-utilization-in-mixture-design.html">Reclaimed Asphalt Material Utilization in Mixture Design</a></li><li><a href="warm-mix-asphalt-production-management.html">Warm-Mix Asphalt Production Management</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="warm-mix-asphalt-production-technologies.html">Warm-Mix Asphalt Production Technologies</a></li></ul></details></li></ul></details></li><li><a href="sustainable-aggregate-selection-and-material-processing.html">Sustainable Aggregate Selection and Material Processing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-concrete-aggregate-properties-and-applications.html">Recycled Concrete Aggregate Properties and Applications</a></li></ul></details></li><li><a href="sustainable-concrete-mix-design.html">Sustainable Concrete Mix Design</a></li></ul></details></li><li><a href="sustainable-pavement-construction.html">Sustainable Pavement Construction</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="construction-emissions.html">Construction Emissions</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="construction-traffic-delays-and-emissions.html">Construction Traffic Delays and Emissions</a></li><li><a href="energy-efficiency-in-pavement-construction.html">Energy Efficiency in Pavement Construction</a></li></ul></details></li><li><a href="nondestructive-testing-in-asphalt-pavement-quality-assurance.html">Nondestructive Testing in Asphalt Pavement Quality Assurance</a></li><li><a href="pavement-construction-noise-and-emissions.html">Pavement Construction Noise and Emissions</a></li><li><a href="timely-joint-sawing.html">Timely Joint Sawing</a></li><li><a href="two-lift-paving-environmental-sustainability.html">Two-Lift Paving Environmental Sustainability</a></li></ul></details></li><li><a href="pavement-maintenance-rehabilitation-and-end-of-life.html">Pavement Maintenance, Rehabilitation and End of Life</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-end-of-life-options.html">Concrete Pavement End-of-Life Options</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-reuse.html">Concrete Pavement Reuse</a></li></ul></details></li><li><a href="foamed-asphalt-recycling-technique.html">Foamed Asphalt Recycling Technique</a></li><li><a href="sustainable-pavement-maintenance-practices.html">Sustainable Pavement Maintenance Practices</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-preservation-and-rehabilitation.html">Concrete Pavement Preservation and Rehabilitation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="bonding-quality-in-concrete-overlays.html">Bonding Quality in Concrete Overlays</a></li><li><a href="diamond-grinding-surface-texture-enhancement.html">Diamond Grinding Surface Texture Enhancement</a></li><li><a href="dowel-bar-load-transfer-enhancement.html">Dowel Bar Load Transfer Enhancement</a></li><li><a href="drainable-material-use-in-pavement-maintenance.html">Drainable Material Use in Pavement Maintenance</a></li><li><a href="slab-stabilization-and-repair-techniques.html">Slab Stabilization and Repair Techniques</a></li></ul></details></li><li><a href="asphalt-overlay-environmental-burden.html">Asphalt Overlay Environmental Burden</a></li><li><a href="crack-sealing-and-chip-sealing.html">Crack Sealing and Chip Sealing</a></li><li><a href="environmental-impact-of-preservation-treatments.html">Environmental Impact of Preservation Treatments</a></li><li><a href="hot-in-place-recycling-process.html">Hot In-Place Recycling Process</a></li><li><a href="ultra-thin-bonded-wearing-course-application.html">Ultra-Thin Bonded Wearing Course Application</a></li></ul></details></li></ul></details></li><li><a href="material-testing-methods.html">LTPP Laboratory Test Methods for Pavement Materials</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binder-characterization.html">Laboratory Characterization of Asphalt Binders</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binder-rheological-testing.html">Asphalt Binder Rheological Testing</a></li><li><a href="asphalt-cement-recovery-and-testing.html">Asphalt Cement Recovery and Testing</a></li><li><a href="asphalt-viscosity-measurement.html">Asphalt Viscosity Measurement</a></li></ul></details></li><li><a href="seal-and-sealant-material-testing.html">Seal and Sealant Material Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="emulsified-asphalt-testing-procedures.html">Emulsified Asphalt Testing Procedures</a></li><li><a href="joint-sealant-evaluation-protocol.html">Joint Sealant Evaluation Protocol</a></li><li><a href="slurry-seal-testing-procedures.html">Slurry Seal Testing Procedures</a></li></ul></details></li><li><a href="aggregate-sieve-analysis-and-specific-gravity-testing.html">Aggregate Sieve Analysis and Specific Gravity Testing</a></li><li><a href="environmental-control-in-specimen-testing.html" class="active" aria-current="page">Environmental Control in Specimen Testing</a></li><li><a href="pavement-material-sampling-and-testing.html">Pavement Material Sampling and Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="aggregate-sample-separation-protocol.html">Aggregate Sample Separation Protocol</a></li><li><a href="ltpp-subgrade-and-base-material-testing.html">LTPP Subgrade and Base Material Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-specimen-dimensional-reporting.html">LTPP Specimen Dimensional Reporting</a></li></ul></details></li><li><a href="mold-usage-in-testing-procedures.html">Mold Usage in Testing Procedures</a></li><li><a href="permeability-testing-of-unbound-granular-layers.html">Permeability Testing of Unbound Granular Layers</a></li></ul></details></li><li><a href="standardized-asphalt-concrete-testing-procedures.html">Standardized Asphalt Concrete Testing Procedures</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="resilient-modulus-testing.html">Resilient Modulus, Creep Compliance and Indirect Tensile Strength Testing of Asphalt Concrete (LTPP P07)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="mechanical-testing-data-organization-and-analysis.html">Mechanical Test Data Files and Deformation Analysis (LTPP P07)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-testing-data-file-standards.html">Asphalt Testing Data File Standards</a></li><li><a href="body-deformation-regression-analysis.html">Body Deformation Regression Analysis</a></li><li><a href="cycle-deformation-normalization.html">Cycle Deformation Normalization</a></li><li><a href="data-averaging-for-deformation-analysis.html">Data Averaging for Deformation Analysis</a></li><li><a href="subscript-convention-for-specimen-and-cycle-numbers.html">Subscript Convention for Specimen and Cycle Numbers</a></li></ul></details></li><li><a href="axial-load-measurement.html">Axial Load Measurement</a></li><li><a href="creep-testing-load-application.html">Creep Testing Load Application</a></li><li><a href="indirect-tensile-strength-calculation.html">Indirect Tensile Strength Calculation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="failure-load-determination.html">Failure Load Determination</a></li></ul></details></li></ul></details></li><li><a href="asphalt-concrete-testing-protocols.html">Asphalt Concrete Testing Protocols</a></li><li><a href="test-specimen-preparation.html">Test Specimen Preparation</a></li><li><a href="water-absorption-testing.html">Water Absorption Testing</a></li></ul></details></li><li><a href="standardized-concrete-testing-methods.html">Standardized Concrete Testing Methods</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="portland-cement-testing-protocols.html">Portland Cement Testing Protocols</a></li></ul></details></li></ul></details></li><li><a href="pavement-material-analysis-quality-control.html">Pavement Material Analysis Quality Control</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-test-assignment-and-protocol-usage.html">LTPP Test Assignment and Protocol Usage</a></li><li><a href="ltpp-test-documentation-and-reporting.html">LTPP Test Documentation and Reporting</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-laboratory-data-reporting.html">LTPP Laboratory Data Reporting</a></li><li><a href="sample-identification-and-test-documentation.html">Sample Identification and Test Documentation</a></li><li><a href="si-unit-expression-method.html">SI Unit Expression Method</a></li></ul></details></li><li><a href="pavement-layer-structure-analysis.html">Pavement Layer Structure Analysis</a></li><li><a href="sample-receipt-and-inspection-details.html">Sample Receipt and Inspection Details</a></li></ul></details></li><li><a href="sustainability-in-pavement-design.html">Sustainability in Pavement Design</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-reflectivity-impact-on-thermal-performance.html">Pavement Reflectivity Impact on Thermal Performance</a></li><li><a href="pavement-structural-responsiveness-and-fuel-efficiency.html">Pavement Structural Responsiveness and Fuel Efficiency</a></li><li><a href="permeable-pavement-stormwater-management.html">Permeable Pavement Stormwater Management</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="porous-pavement-structural-advantages.html">Porous Pavement Structural Advantages</a></li></ul></details></li></ul></details></li><li><a href="sustainability-in-pavement-life-cycle.html">Sustainability in Pavement Life Cycle</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-sustainability-practices.html">Pavement Sustainability Practices</a></li><li><a href="sustainability-measurement-and-risk-assessment.html">Sustainability Measurement and Risk Assessment</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-cost-analysis.html">Life-Cycle Cost Analysis</a></li><li><a href="pavement-life-cycle-assessment-frameworks.html">Pavement Life Cycle Assessment Frameworks</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="environmental-impact-allocation-in-pavement-systems.html">Environmental Impact Allocation in Pavement Systems</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-material-benefit-allocation.html">Recycled Material Benefit Allocation</a></li></ul></details></li></ul></details></li><li><a href="sustainable-pavement-life-cycle-analysis.html">Sustainable Pavement Life Cycle Analysis</a></li></ul></details></li></ul></details></li></ul></details></li></ul>
+</nav>
+<main class="content" id="content" tabindex="-1">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">All concepts</a><span class="crumb-sep">›</span><a href="fhwa-asphalt-pavement-guides.html">FHWA Asphalt Pavement Guides (Sustainability, Recycled Tire Rubber, LTPP Laboratory Testing)</a><span class="crumb-sep">›</span><a href="material-testing-methods.html">LTPP Laboratory Test Methods for Pavement Materials</a><span class="crumb-sep">›</span><span class="crumb-current">Environmental Control in Specimen Testing</span></nav>
+<article><h1>Environmental Control in Specimen Testing</h1>
+<div class="meta"><div class="part-of">Part of: <a href="material-testing-methods.html">LTPP Laboratory Test Methods for Pavement Materials</a> <span class="edge edge-taxonomic" title="Environmental Control in Specimen Testing is a topic under LTPP Laboratory Test Methods for Pavement Materials.">is-subtopic-of</span></div><div class="edge-reading">Environmental Control in Specimen Testing is a topic under LTPP Laboratory Test Methods for Pavement Materials.</div><div><a class="tag" href="index.html?q=specimen-conditioning">specimen-conditioning</a><a class="tag" href="index.html?q=testing-procedures">testing-procedures</a><a class="tag" href="index.html?q=environmental-control">environmental-control</a><a class="tag" href="index.html?q=material-testing">material-testing</a><a class="tag" href="index.html?q=specimen-handling">specimen-handling</a></div><div>Created 2026-11-23 · Updated 2026-11-23</div></div>
+<p>Environmental control in specimen testing is a mandatory protocol that regulates temperature, humidity, and moisture conditions of asphaltic‑concrete and Portland‑cement‑concrete specimens so that bulk specific‑gravity, air‑void content, and tensile or splitting‑tensile strength reflect the true material response [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. The procedure requires drying specimens to a constant mass at 125 ± 5 °F, sealing or coating them, and then conditioning them in a humidity cabinet (±5 % RH at 50 % RH for three days) or by vacuum‑saturating them to 55‑80 % of the air‑void volume, followed by precise storage, freezing, and water‑bath steps with temperature tolerances as tight as ±0.2 °C over a –10 °C to 40 °C range [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. Throughout preparation, conditioning, and testing, temperature‑controlled equipment and humidity‑controlled chambers must maintain these specified limits, and weight checks must confirm mass stability within 0.05 % during drying and less than 0.5 % change after moisture conditioning, thereby eliminating variability caused by uncontrolled environmental factors [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>].</p>
+
+<nav class="page-toc" aria-label="On this page"><p class="page-toc-title">Contents</p><ul><li><a href="#purpose-and-quality-objectives">Purpose and quality objectives</a></li><li><a href="#scope-and-applicability">Scope and applicability</a></li><li><a href="#test-methods-and-procedures">Test methods and procedures</a></li><li><a href="#sampling-and-testing-frequency">Sampling and testing frequency</a></li><li><a href="#acceptance-criteria-and-tolerances">Acceptance criteria and tolerances</a></li><li><a href="#quality-control-and-process-monitoring">Quality control and process monitoring</a></li><li><a href="#nonconformance-and-corrective-action">Nonconformance and corrective action</a></li><li><a href="#documentation-and-reporting">Documentation and reporting</a></li></ul></nav>
+<details class="sources-toggle"><summary>Sources (1)</summary><div class="sources-body"><a href="#ref-1">Long Term Pavement Performance Project Laboratory Materials Testing And Handling Guide (2007)</a></div></details>
+
+<h2 id="purpose-and-quality-objectives">Purpose and quality objectives</h2>
+<p>The environmental‑control requirements in FHWA‑HRT‑07‑052 are designed to regulate the moisture and temperature state of asphaltic‑concrete and Portland‑cement‑concrete core specimens so that bulk specific‑gravity, air‑void content, and tensile or splitting‑tensile strength reflect the true material response. Specimens are first dried at 125 ± 5 °F until the mass change is less than 0.05 %, then sealed with a paraffin coating and weighed in air and submerged in a water bath held at 77 ± 2 °F (25 ± 1 °C) to obtain bulk specific gravity. Moisture conditioning is achieved by storing specimens in a humidity cabinet that can maintain relative humidity within ±5 % RH, typically at a constant 50 % RH for three days, or by vacuum‑saturating them to a target degree of saturation of 55‑80 % of the air‑void volume. Additional moisture control steps include wrapping dry specimens in leak‑proof plastic and placing them in a 25 °C (77 °F) water bath for two hours, submerging cores in lime‑saturated water at 23 ± 2 °C for at least 48 hours (or a minimum of 40 hours for PCC), and confirming that successive surface‑dry weighings differ by less than 0.5 %. Temperature control is required throughout testing; the test chamber must maintain temperature within ±0.2 °C over the range –10 °C to 40 °C and be capable of changing temperature at up to ±15 °C per hour. By imposing these defined temperature, humidity, and saturation conditions, the procedure controls moisture‑related deformation response and ensures accurate bulk‑specific‑gravity and tensile‑strength measurements. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 88–127), App. D (p. 416)</small></p>
+<p>Environmental control in specimen testing is required to ensure that each sample is maintained within precisely defined temperature, humidity and moisture conditions so that density‑related and strength measurements are accurate, repeatable, and free from variability caused by uncontrolled environmental factors. Specimens are first dried to a constant mass at 125 °F ± 5 °F (52 °C ± 3 °C) until the mass change is less than 0.05 %, and thereafter weighed in a water bath held at 77 °F ± 2 °F (25 °C ± 1 °C). Ovens, freezers and conditioning baths must hold temperatures within tight tolerances—forced‑air draft ovens at 60 °C ± 1 °C, freezers at –18 °C ± 3 °C, and pre‑conditioning baths at 25 °C (±0.5 °C). After drying, specimens are stored in a cool, protected environment, often flat‑side down, within a temperature band of 5 °C to 38 °C (40 °F to 100 °F), and kept moist‑cured at 23 °C ± 1.7 °C until testing. Moisture conditioning requires a relative‑humidity cabinet capable of ±5 % RH, typically set to 50 % RH for three days, and for some tests the specimens are submerged in lime‑saturated water at 23 °C ± 1.7 °C for at least 40 hours (or 2‑3 °C ± 2 °C for 48 hours). The water absorbed must fall between 55 % and 80 % of the air‑void volume; values outside this range trigger re‑conditioning or rejection. Throughout conditioning, weight checks are performed until successive 24‑hour intervals show a change of less than 0.5 % (or 0.05 %). By enforcing these temperature, humidity and moisture limits, the protocol eliminates the quality problem of temperature‑induced mass changes, moisture‑induced variability in bulk specific gravity, air‑void content, and tensile strength, thereby guaranteeing reliable and repeatable test results. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 88–127), App. D (pp. 409–416)</small></p>
+<h2 id="scope-and-applicability">Scope and applicability</h2>
+<p>Environmental control procedures are required whenever specimens are taken from asphaltic‑concrete pavements or Portland‑cement‑concrete pavements for laboratory testing. For bituminous mixtures, the protocol applies to cores removed from any pavement layer—surface or wearing course, binder or leveling course, or bituminous base—when the material is to be evaluated for bulk specific gravity, indirect tensile strength, or layer identification and thickness. The procedure is invoked only when the core has absorbed more than two percent water by volume, as defined by LTPP Protocol P02. Such specimens must be stored in a cool environment, dried at approximately 125 °F (±5 °F) until the mass stabilizes within 0.05 %, and then weighed in a water bath maintained at about 77 °F (±2 °F). For tensile‑strength testing, the cores are vacuum‑saturated, placed in a freezer at –18 °C (±3 °C) for 16 h, and subsequently conditioned in water baths at 60 °C and 25 °C before the test, which is performed at 25 °C. When the specimens represent a single pavement layer, they are mixed, cured in a 60 °C oven for 16 h, heated to 135 °C for 2 h, compacted to roughly 7 ± 1 % air voids, and then stored for 72–96 h at room temperature. Dry subsets remain at room temperature until testing, whereas saturated subsets are placed in a 25 °C water bath for 2 h prior to testing. For layer‑identification work, the temperature‑control chamber must keep the specimen temperature within ±0.2 °C over a range of –10 °C to 40 °C, and the cores are conditioned at a constant relative humidity of 50 % for three days before measurement. The same environmental‑control concept extends to Portland‑cement‑concrete cores and molded cylinders obtained from GPS or SPS pavement projects, regardless of the pavement layer they represent, including overlay layers. Concrete cores are stored flat‑side down in a protected storeroom at temperatures between 5 °C and 38 °C, while molded cylinders are moist‑cured at 23 °C (±1.7 °C) with free water on the surface. Immediately before splitting‑tensile testing, each concrete specimen is submerged in lime‑saturated water at 23 °C (±1.7 °C) for at least 40 h to ensure a consistent moisture condition. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 88–127), App. D (pp. 409–411)</small></p>
+<p>Environmental control of moisture and temperature is a mandatory requirement for all specimens covered by the procedure. Whenever specimens are being conditioned for testing they must be placed in a humidity‑controlled cabinet that can keep the relative humidity within ±5 % and, for the standard test, at a constant 50 % RH for a continuous three‑day period. The cabinet must be large enough to accommodate every specimen that will be tested during that three‑day interval; there is no provision for an optional or alternative conditioning regime. For Portland cement concrete (PCC) cores and cylinders the requirement extends to temperature as well as moisture. Cores taken from the pavement must be stored flat‑side down, fully supported, in an environmentally protected room where the ambient temperature is maintained between 5 °C and 38 °C. Cylinders molded in the field must be moist‑cured at 23 ± 1.7 °C prior to testing. Immediately before testing, each core or cylinder must be immersed in lime‑saturated water held at 23 ± 1.7 °C for a minimum of 40 hours, with the surface remaining continuously moist and without any dripping or running water. The procedure is inappropriate if any of these specified conditions cannot be satisfied—such as an inability to maintain the required humidity, temperature, or the 40‑hour lime‑saturation—because no alternative is permitted. The only limitations imposed by the standard are the precise humidity tolerance (±5 % or 50 % RH), the three‑day conditioning duration, the cabinet capacity requirement, the temperature ranges for cores (5‑38 °C) and cylinders (23 ± 1.7 °C), the continuous surface moisture during moist curing, the 40‑hour lime‑saturation period, and the prohibition of water dripping on the specimens. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 125–127), App. D (pp. 409–411)</small></p>
+<h2 id="test-methods-and-procedures">Test methods and procedures</h2>
+<p>Environmental control of specimens for asphaltic concrete and portland cement concrete testing is governed by a suite of AASHTO and LTPP protocols that prescribe the test methods, the required apparatus, and a detailed sequence of conditioning steps. Bulk specific gravity of paraffin‑coated asphaltic concrete cores is measured in accordance with AASHTO T275‑83 (Method A) as modified by the LTPP protocol, using a balance that satisfies AASHTO M231 and a water bath that is held at 77 °F ± 2 °F (25 °C ± 1 °C). The specimen is first dried to a constant mass at 125 °F ± 5 °F, weighed (mass A), coated with melted paraffin, allowed to cool for 30 minutes at ambient temperature, re‑weighed (mass D), and then weighed while immersed in the water bath (mass E); the specific gravity of the paraffin (F) is also determined and the bulk specific gravity is calculated and reported to three decimal places. For preparation of asphaltic concrete specimens, the LTPP Protocols P01‑P03 require that specimens of 102 mm diameter by 63.5 mm height be mixed, cooled for 2 ± 0.5 hours at room temperature, cured for 16 hours at 60 °C, heated for 2 hours at 135 °C, compacted to achieve 7 ± 1 % air voids using AASHTO T245, T247, or ASTM D3387, scribed diametrally, and stored for 72‑96 hours before being divided into dry and pre‑conditioned subsets. The dry subset is wrapped in plastic or placed in a leak‑proof bag and then immersed in a 25 °C (77 °F) water bath for two hours prior to testing. The pre‑conditioned subset is vacuum‑saturated by placing the specimen on a spacer in a vacuum container filled with distilled water so that at least one inch of water covers it, applying a vacuum of 508 mm Hg for five minutes, and maintaining submersion for thirty minutes; the degree of saturation is verified to lie between 55 % and 80 % of the air‑void volume, with additional vacuum time if necessary. After saturation the specimen is wrapped in plastic film, sealed in a bag containing ten millilitres of water, frozen at –18 °C ± 3 °C for sixteen hours, then bathed at 60 °C ± 1 °C for twenty‑four hours, and finally equilibrated in a 25 °C ± 0.5 °C water bath for two hours before testing. Prior to tensile testing, each specimen is sawed at least six millimetres from both sides to produce smooth, parallel faces, stored for three days in a cabinet maintained at 50 % relative humidity, and fitted with four epoxy‑bonded gauge points on each flat face using the gauge‑point mounting system with a centre‑to‑centre spacing of 25.0 ± 0.2 mm; extensometers are then attached. A compressive load is applied along the diametral axis at a controlled deformation rate of 51 mm per minute, and the maximum load is recorded when a crack extends over two‑thirds of the specimen. For portland cement concrete cores and cylinders, splitting‑tensile testing follows AASHTO T198‑88I as modified, with specimen preparation per AASHTO T24‑86, T22‑88I, and T67‑85. Cores obtained from pavement are stored flat‑side down at temperatures between 5 °C and 38 °C in an environmentally protected storeroom, while molded cylinders are moist‑cured at 23 ± 1.7 °C in a chamber that complies with AASHTO M201. All specimens are then conditioned by immersion in lime‑saturated water at 23 ± 1.7 °C for a minimum of forty hours (or, alternatively, in saturated limewater at 2–3 °C ± 2 °C for at least forty‑eight hours), surface‑dried with a towel, and weighed; the conditioning is deemed complete when two successive weight measurements taken twenty‑four hours apart differ by less than 0.5 %. After conditioning, the specimen’s diameter is measured to the nearest 0.01 in and its length to the nearest 0.1 in, the length‑to‑diameter ratio is trimmed to not exceed 2.5, and the split‑tensile load is applied according to the modified T198 procedure. The equipment required for the entire sequence includes the balance, water baths (both 77 °F ± 2 °F and 60 °C ± 1 °C), a –18 °C ± 3 °C freezer, a forced‑air draft oven at 60 °C ± 1 °C, a vacuum container and pump, a 10‑ml graduated cylinder, aluminum pans of 485‑645 cm², a loading jack or hydraulic testing machine capable of 51 mm min⁻¹, steel loading strips, an X‑Y plotter or computer recorder, and the gauge‑point mounting system with extensometers. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 88–127), App. D (pp. 409–416)</small></p>
+<p>Valid results in environmental control of specimen testing depend on a combination of calibrated weighing equipment and tightly regulated temperature and humidity conditions, while the source material does not prescribe any particular operator qualifications. The balance used for bulk specific‑gravity determinations must conform to the AASHTO M231 class requirements appropriate to the sample weight, and specimens are dried at a constant temperature of 125 °F ± 5 °F (52 ± 3 °C) until the mass change is less than 0.05 %. After drying, the coated specimen is weighed while immersed in a water bath maintained at 77 °F ± 2 °F (25 ± 1 °C). Specimens are stored in a safe, cool place before testing. Throughout preparation, conditioning, and testing, temperature‑controlled equipment must meet the specified tolerances: curing ovens and forced‑air draft ovens are required to hold 60 ± 1 °C, a water bath used for certain steps must also be held at 60 ± 1 °C, and a freezer must be kept at –18 ± 3 °C. After an initial 16‑hour freeze at –18 ± 3 °C, specimens are transferred to a 60 ± 1 °C water bath for 24 hours, then to a 25 ± 0.5 °C water bath for an additional 2 hours before tensile testing, which itself is performed at 25 °C (77 °F). For bulk specific‑gravity measurements, the water bath for immersion weighing is held at 77 °F ± 2 °F. Specimens are also stored at room temperature for 72 to 96 hours prior to testing, and dry subsets may be pre‑conditioned in a 25 °C water bath for 2 hours. A temperature‑control chamber used for testing must maintain the internal air temperature within ±0.2 °C (measured near the centre) across a range of –10 °C to 40 °C and be capable of changing temperature at a minimum rate of ±15 °C per hour, with a thermally sealed access port for thermocouples or electrical feed‑throughs. Humidity control is achieved with a cabinet or chamber that can maintain relative humidity within ±5 % and is sized to hold all specimens for a three‑day testing period; the prescribed condition is a constant 50 % relative humidity for three days prior to testing. For lime‑saturated water conditioning, specimens are immersed in saturated limewater at approximately 2–3 °C (±2 °C) or 73 °F (±4 °F) for at least 48 hours, then surface‑dried and weighed; two successive weighings taken 24 hours apart must show a weight gain of less than 0.5 % before testing may proceed. Additional specimen‑specific environmental requirements include storing pavement cores flat side down at temperatures between 5 °C and 38 °C, moist‑curing molded cylinders at 23 ± 1.7 °C, and submerging all cores or cylinders in lime‑saturated water at 23 ± 1.7 °C for a minimum of 40 hours immediately prior to testing. No explicit calibration procedures beyond equipment capability specifications, nor any operator qualification requirements, are detailed in the referenced sections. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 88–127), App. D (p. 416)</small></p>
+<h2 id="sampling-and-testing-frequency">Sampling and testing frequency</h2>
+<p>To obtain a representative set of measurements, eight compacted specimens are taken from a bulk sample that represents a single pavement layer and each is assigned a unique sample number that follows it through all testing phases. The eight specimens are divided into two equal subsets of three specimens each for dry and conditioned testing, while the remaining two are reserved for developing the saturation procedure; the two subsets must have approximately equal average air voids, ensuring the selected specimens reflect the material and the production process under controlled temperature and humidity. This systematic selection and tracking, together with the defined storage period before testing, provides a statistically valid representation of the material, process, lot, or completed work. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 102–106)</small></p>
+<h2 id="acceptance-criteria-and-tolerances">Acceptance criteria and tolerances</h2>
+<p>The work is deemed acceptable only when every environmental control requirement is satisfied within the prescribed numerical limits. A specimen must first absorb more than two percent water by volume before bulk specific‑gravity testing, and it must be dried at a temperature of 125 ± 5 °F (52 ± 3 °C) while its mass remains stable to within 0.05 percent. When weighed in a paraffin coating, the water‑bath temperature must be held at 77 ± 2 °F (25 ± 1 °C). Conditioning temperatures are tightly controlled: water baths for conditioning and for post‑compaction equilibration must stay at 60 ± 1 °C, freezers at –18 ± 3 °C, and ovens also at 60 ± 1 °C. After compaction the air‑void content must be 7 ± 1.0 percent, and specimens must be stored for 72 to 96 hours at room temperature before testing, with dry specimens equilibrated in a 25 °C bath for exactly two hours. The degree of saturation of the air‑voids must lie between 55 percent and 80 percent; values above 80 percent require discarding the specimen. Prior to testing the specimens are placed in a 60 ± 1 °C water bath for 24 hours and then in a 25 ± 0.5 °C bath for two hours. During tensile testing a compressive load is applied at a deformation rate of 51 mm per minute, and the test is valid only when a vertical crack propagates along at least two‑thirds of the specimen length, after which a visual inspection for aggregate stripping is performed. The environmental chamber itself must maintain temperature within ±0.2 °C of the set point across the full operating range of –10 °C to 40 °C, and temperature changes may not exceed ±15 °C per hour. Relative‑humidity control is required to stay within ±5 percent of the set point, and the conditioning cabinet must hold a constant 50 percent humidity for three days. Specimens must be at least 25 mm thick so that a 6 mm saw cut can be made from each side, and gauge points on the flat faces must be spaced 25.0 ± 0.2 mm centre‑to‑centre. Flat‑side‑down cores are stored between 5 °C and 38 °C, molded cylinders are moist‑cured at 23 ± 1.7 °C, and all specimens are submerged in lime‑saturated water at 23 ± 1.7 °C for a minimum of 40 hours (or at 23 ± 2 °C for at least 48 hours) before testing. Dimensional acceptance requires a length‑to‑diameter ratio not exceeding 2.5, trimming limits of one inch at the bottom and up to one‑half inch at the top, and measurements recorded to the nearest 0.01 inch for diameter and 0.1 inch for length. Visual standards mandate that the traffic‑direction arrow remain visible; if trimming removes it, the arrow must be repainted, and specimen ends must remain uncapped. Finally, surface‑dry weighings taken 24 hours apart after lime‑water immersion must show a weight increase of less than 0.5 percent; any excess or deviation from the temperature, time, humidity, or dimensional tolerances triggers reconditioning or rejection of the specimen. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 88–127), App. D (pp. 409–416)</small></p>
+<h2 id="quality-control-and-process-monitoring">Quality control and process monitoring</h2>
+<p>During production and construction the environmental‑control program must continuously watch a set of interrelated characteristics. The temperature of every conditioning and storage step is kept within tight tolerances: the drying oven is held at about 125 °F (±5 °F) until the specimen mass stabilises within 0.05 %; the curing oven operates at 60 °C (±1 °C); water baths used for buoyancy measurement, pre‑conditioning, and final conditioning are maintained at roughly 77 °F (±2 °F), 60 °C (±1 °C) for 24 hours, and 25 °C (±0.5 °C) for two hours respectively; the lime‑saturated water bath for final conditioning is held at 23 °C (±2 °C) for at least 48 hours; freezer storage is kept at –18 °C (±3 °C) for the prescribed periods; and ambient room storage is required for 72 to 96 hours before testing. The system also tracks relative humidity, keeping the conditioning chamber at 50 % RH for three days and never deviating more than ±5 % RH, because moisture variations affect specimen properties. Vacuum pressure applied during the initial conditioning step is monitored at 508 mm Hg for five minutes, and the resulting degree of saturation is checked to remain between 55 % and 80 % of the air‑void volume, with values outside this range prompting a repeat of the vacuum step or specimen rejection. Mass stability is verified by weighing the surface‑dried specimen after conditioning; the mass may not increase by more than 0.5 % between two weighings taken 24 hours apart, and the constant‑mass condition is defined as no change greater than 0.05 % during drying. Cleanliness and physical integrity are also observed: specimens must be stored in a cool, dry place free of seal‑coat, tack‑coat, soil, paper, foil or other foreign material, and must be protected from distortion or cracking. The temperature‑change rate of the conditioning chamber is limited to ±15 °C per hour, and the chamber must be capable of housing the required number of specimens (up to 25 during production testing or enough for a three‑day testing schedule). Moisture content of each specimen is recorded, and if water absorption exceeds 2 % a water‑resistant membrane replaces the standard coating. Finally, specimens thinner than 25 mm are not subjected to sawing, ensuring that surface preparation can be performed reliably. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 88–127), App. D (p. 416)</small></p>
+<p>In the environmental‑control protocol, any indication that the conditioning has not met the prescribed acceptance limits must prompt an immediate adjustment of the process or the preparation of additional specimens before the mechanical test can proceed. The first signal is an unsatisfactory degree of saturation. The target is 55 % to 80 % of the air‑void volume; a value below 55 % requires repeating the vacuum‑saturation cycle with higher vacuum pressure or a longer exposure, whereas a value above 80 % is taken as evidence of specimen damage, necessitating discard of the affected sample and a repeat of the conditioning using reduced vacuum or shorter time. A related trigger occurs when the two extra specimens used to verify saturation cannot achieve an acceptable level; in that case one of the three primary specimens may be selected for a third combination of vacuum pressure and time to obtain the required saturation. Equally important are the air‑void measurements. The two three‑specimen subsets prepared for testing must exhibit average air‑void values that are essentially the same; a noticeable disparity signals that the compaction step has drifted from the target void level and must be retuned before any further testing. Weight‑gain monitoring provides another quantitative check. After at least 48 hours of immersion in saturated limewater, the surface‑dried specimen is weighed, re‑weighed after 24 hours, and the gain compared. If the increase is 0.5 % or greater on two consecutive weighings, the specimen has not reached equilibrium, and the conditioning period must be extended or the temperature and humidity of the limewater re‑examined. Temperature control of the limewater bath is a final guardrail. The bath temperature must be maintained at 2 °C ± 2 °C (73 °F ± 4 °F). Any deviation beyond this band indicates that the environmental control is out of tolerance, requiring corrective action such as adjusting the temperature regulation system and possibly repeating the conditioning step. When any of these trends—saturation outside the 55‑80 % window, failure to achieve acceptable saturation with the verification specimens, unequal air‑void averages, weight‑gain exceeding 0.5 % after the prescribed interval, or limewater temperature outside the specified range—are observed, the laboratory must adjust the conditioning parameters, repeat the relevant steps, or prepare additional specimens before proceeding with the primary test. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 102–107), App. D (p. 416)</small></p>
+<h2 id="nonconformance-and-corrective-action">Nonconformance and corrective action</h2>
+<p>Work is corrected by re‑conditioning any specimen whose degree of saturation falls below 55 % of the air‑void volume; the procedure is repeated with increased vacuum or longer time. Specimens whose saturation exceeds 80 % are considered damaged and must be discarded, i.e., rejected. When the absorbed water volume lies between 55 % and 80 % the specimen meets the acceptance criterion and proceeds to the freezing, bath, and tensile‑strength testing described in Sections 8.3.4‑8.3.7 and 9. No explicit guidance is given in this excerpt for retesting, accepting with adjustment, or further investigation beyond the repeat‑or‑discard actions. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 106–107)</small></p>
+<h2 id="documentation-and-reporting">Documentation and reporting</h2>
+<p>The environmental‑control record must capture every conditioning parameter—vacuum pressure and duration, water depth, freezer and water‑bath temperatures and soak times—along with the bulk specific‑gravity and degree‑of‑saturation calculations. Any deviation from the 55‑80 % saturation range requires a repeat of the vacuum step or discarding of the specimen, and those corrective actions must be logged. During testing the maximum compressive load and the visual inspection of the split face for aggregate stripping are recorded, and the indirect tensile strength is computed from those values. No separate certification entries are prescribed in the procedure. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 106–107)</small></p>
+<section class="references" aria-labelledby="references-heading">
+<h2 id="references-heading">References</h2>
+<ol>
+<li id="ref-1">A. L. Simpson, P. N. Schmalzer, and G. R. Rada, &quot;Long Term Pavement Performance Project Laboratory Materials Testing And Handling Guide,&quot; MACTEC Engineering and Consulting, Inc., Rep. FHWA-HRT-07-052, 2007.</li>
+</ol>
+</section></article>
+<div id="uc-banner" role="status" title="This page is still being built and may change."><span aria-hidden="true">🚧</span> Under construction</div>
+</main>
+</div>
+<div id="lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="lb-cap"><button class="lb-close" aria-label="Close">×</button><img alt=""><div class="lb-cap" id="lb-cap"></div></div>
+<script>
+(function () {
+  var toggle = document.getElementById('navToggle');
+  var sidebar = document.getElementById('sidebar');
+  var mobile = window.matchMedia('(max-width: 760px)');
+  function setInert() { if (sidebar) { if (mobile.matches && !sidebar.classList.contains('open')) { sidebar.setAttribute('inert', ''); } else { sidebar.removeAttribute('inert'); } } }
+  setInert();
+  if (mobile.addEventListener) mobile.addEventListener('change', setInert);
+  if (toggle && sidebar) {
+    toggle.addEventListener('click', function () {
+      var open = sidebar.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        sidebar.removeAttribute('inert');
+        var first = sidebar.querySelector('input, a, summary');
+        if (first) first.focus();
+      } else {
+        setInert();
+        toggle.focus();
+      }
+    });
+    sidebar.addEventListener('click', function (e) {
+      if (e.target.closest('a') && mobile.matches) {
+        sidebar.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+        setInert();
+      }
+    });
+  }
+  var filter = document.getElementById('filter');
+  var tree = document.getElementById('tree');
+  if (filter && tree) {
+    var snapshot = new Set();
+    tree.querySelectorAll('details').forEach(function (d) { if (d.hasAttribute('open')) snapshot.add(d); });
+    filter.addEventListener('input', function () {
+      var q = filter.value.trim().toLowerCase();
+      var items = tree.querySelectorAll('li');
+      if (!q) {
+        items.forEach(function (li) { li.hidden = false; });
+        tree.querySelectorAll('details').forEach(function (d) { d.open = snapshot.has(d); });
+        return;
+      }
+      items.forEach(function (li) { li.hidden = true; });
+      tree.querySelectorAll('li > a').forEach(function (a) {
+        if (a.textContent.toLowerCase().indexOf(q) === -1) return;
+        var li = a.parentElement;
+        li.hidden = false;
+        var p = li.parentElement;
+        while (p && p !== tree) {
+          if (p.tagName === 'LI') p.hidden = false;
+          if (p.tagName === 'DETAILS') p.open = true;
+          p = p.parentElement;
+        }
+      });
+    });
+  }
+})();
+</script>
+<script>
+(function () {
+  var lb, img, cap, closeBtn, opener;
+  function capFor(el) { var f = el.closest('figure'), fc = f && f.querySelector('figcaption');
+    var p = el.closest('p'), em = p && p.querySelector('em');
+    return (fc ? fc.textContent.trim().replace(/\s*\[\d+\]$/, '') : '')
+      || (em ? em.textContent.trim() : '') || el.getAttribute('alt') || ''; }
+  function openLb(el, btn) { if (!lb) return; opener = btn; img.setAttribute('src', el.getAttribute('src'));
+    var c = capFor(el); img.setAttribute('alt', c); cap.textContent = c;
+    cap.style.display = c ? '' : 'none';
+    lb.classList.add('open'); lb.setAttribute('aria-hidden', 'false'); closeBtn.focus(); }
+  function closeLb() { if (!lb || !lb.classList.contains('open')) return; lb.classList.remove('open');
+    lb.setAttribute('aria-hidden', 'true'); img.removeAttribute('src');
+    if (opener) { opener.focus(); opener = null; } }
+  document.addEventListener('DOMContentLoaded', function () {
+    lb = document.getElementById('lightbox'); if (!lb) return;
+    img = lb.querySelector('img'); cap = lb.querySelector('.lb-cap'); closeBtn = lb.querySelector('.lb-close');
+    lb.addEventListener('click', closeLb);
+    document.querySelectorAll('article img').forEach(function (el) {
+      var c = capFor(el), btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'lb-open'; btn.textContent = 'Enlarge figure';
+      btn.setAttribute('aria-label', c ? 'Enlarge figure: ' + c : 'Enlarge figure');
+      el.insertAdjacentElement('afterend', btn);
+      btn.addEventListener('click', function () { openLb(el, btn); });
+      el.addEventListener('click', function () { openLb(el, btn); });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!lb.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLb();
+      else if (e.key === 'Tab') { e.preventDefault(); closeBtn.focus(); }
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crack Sealing and Chip Sealing</title>
+<style>
+:root {
+  --bg: #ffffff;
+  --fg: #1c1c1c;
+  --ink: #1c1c1c;
+  --muted: #5b6472;
+  --sub: #5b6472;
+  --border: #e4e0da;
+  --line: #e4e0da;
+  --table-border: #8a857d;
+  --chip: #f1ede6;
+  --code: #f4f4f0;
+  --accent: #7a4a63;
+  --link: #2456c7;
+  --sidebar-bg: #23222a;
+  --sidebar-ink: #eae7e2;
+  --sidebar-sub: #9d97a8;
+  --sidebar-line: rgba(255, 255, 255, 0.1);
+  --sidebar-active: #c98fa8;
+  --sidebar-width: 300px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; padding: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+/* a11y: focus-visible (light content + dark sidebar) + skip link (FR-OB-14.1) */
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.sidebar :focus-visible { outline: 2px solid var(--sidebar-active); outline-offset: 2px; }
+.skip-link { position: absolute; left: -9999px; top: 0; background: var(--bg);
+  color: var(--link); padding: .5rem 1rem; border: 1px solid var(--border); z-index: 100; }
+.skip-link:focus { left: 0; }
+
+/* layout shell (adapted from example/00_table_of_contents.html) */
+.shell { display: flex; min-height: 100vh; }
+.sidebar { position: sticky; top: 0; align-self: flex-start; width: var(--sidebar-width);
+  flex: 0 0 var(--sidebar-width); height: 100vh; overflow-y: auto; background: var(--sidebar-bg);
+  color: var(--sidebar-ink); padding: 28px 20px 40px;
+  font-family: "Helvetica Neue", Arial, sans-serif; }
+.sidebar-head { margin-bottom: 18px; padding-bottom: 16px;
+  border-bottom: 1px solid var(--sidebar-line); }
+.brand-kicker { margin: 0 0 6px; letter-spacing: .14em; text-transform: uppercase;
+  font-size: .72rem; color: var(--sidebar-active); font-weight: 700; }
+.brand-title { margin: 0 0 8px; font-size: 1.1rem; line-height: 1.3; font-weight: 700;
+  color: var(--sidebar-ink); }
+.brand-count { margin: 0; font-size: .8rem; color: var(--sidebar-sub); }
+.sidebar-filter { width: 100%; padding: .5rem .7rem; margin: 0 0 16px; font: inherit;
+  font-size: .85rem; color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--sidebar-line); border-radius: 6px; }
+.sidebar-filter::placeholder { color: var(--sidebar-sub); }
+.content { flex: 1 1 auto; min-width: 0; padding: 48px 56px 120px; max-width: none; }
+.nav-toggle { display: none; }
+
+/* sidebar hierarchy tree: native <details>, indent capped for 375px (FR-OB-6.4) */
+.tree, .tree ul { list-style: none; margin: 0; padding: 0; }
+.tree li { padding: 1px 0; }
+.tree ul { margin-left: .3rem; padding-left: .6rem; border-left: 1px solid var(--sidebar-line); }
+.tree a { display: inline-block; color: var(--sidebar-sub); text-decoration: none;
+  padding: 3px 6px; border-radius: 5px; overflow-wrap: break-word; word-break: break-word; }
+.tree a:hover { color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06); }
+.tree a.active { color: var(--sidebar-ink); font-weight: 700;
+  border-left: 3px solid var(--sidebar-active); padding-left: 6px;
+  background: rgba(201, 143, 168, 0.16); }
+.tree details { display: inline; }
+.tree summary { list-style: none; cursor: pointer; color: var(--sidebar-sub);
+  user-select: none; padding: 0 4px; display: inline-block; }
+.tree summary::-webkit-details-marker { display: none; }
+.tree details[open] > summary { color: var(--sidebar-ink); }
+.tree li[hidden] { display: none; }
+
+/* content typography */
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+/* WCAG 1.4.1 (FR-OB-14.2, amended 2026-09-29): a link in running text is underlined, not
+   marked by colour alone. `:where` keeps the rule at the weight of `a`, so `sup a` and `.tag`
+   keep their own style; nav (breadcrumb, page TOC, sidebar) is chrome. */
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)) {
+  text-decoration: underline; }
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)):hover {
+  text-decoration-thickness: 2px; }
+h1 { font-size: 1.75rem; line-height: 1.25; margin: .1em 0 .4em;
+  border-bottom: 3px solid var(--accent); padding-bottom: .35em; color: var(--ink); }
+h2 { font-size: 1.25rem; color: var(--accent); margin-top: 2rem; padding-bottom: .3rem;
+  border-bottom: 1px solid var(--border); }
+h3 { font-size: 1.05rem; color: var(--sub); }
+p, li { color: var(--ink); }
+blockquote { margin: 1rem 0; padding: .1rem 1rem; border-left: 3px solid var(--border);
+  color: var(--muted); }
+hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+code { background: var(--code); padding: .1em .35em; border-radius: 4px; font-size: .9em; }
+pre { background: var(--code); padding: .75rem 1rem; border-radius: 6px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+
+/* tables keep display:table; each sits in a focusable, named div.table-scroll region that
+   scrolls instead (FR-OB-5.1, amended 2026-09-28) */
+table { border-collapse: collapse; }
+div.table-scroll { overflow-x: auto; margin: 1rem 0; }
+div.table-scroll:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+th, td { border: 1px solid var(--table-border); padding: .35rem .65rem; text-align: left; }
+th { background: var(--chip); color: var(--fg); }
+caption { text-align: left; font-weight: 600; padding-bottom: .35rem; color: var(--fg); }
+
+/* images capped to the content column (FR-OB-3.4) */
+img { max-width: 100%; height: auto; display: block; margin: 1rem 0;
+  border: 1px solid var(--border); border-radius: 4px; }
+article img { max-width: 100%; height: auto; }
+figure { margin: 1.4em 0; }
+figcaption { font-size: .86rem; color: var(--sub); margin-top: .5em; font-style: italic; }
+
+/* concept-viewer content classes, retuned to the light content palette */
+nav { margin-bottom: 1.5rem; font-size: .9rem; }
+.muted { color: var(--muted); }
+.meta { margin: .25rem 0 1.75rem; padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--border); font-size: .85rem; color: var(--muted); }
+.meta div { margin-top: .2rem; }
+.tag { display: inline-block; background: var(--chip); border: 1px solid var(--border);
+  border-radius: 999px; padding: 0 .6em; font-size: .74rem; color: var(--muted);
+  margin: 0 .15rem .15rem 0; white-space: nowrap; }
+a.tag:hover { text-decoration: none; color: var(--fg); border-color: var(--muted); }
+.src { font-size: .78em; color: var(--muted); }
+a.src { color: var(--link); }
+.missing { color: var(--muted); border-bottom: 1px dotted var(--muted); cursor: help; }
+.breadcrumb { color: var(--muted); }
+.breadcrumb a { color: var(--link); }
+.breadcrumb .crumb-sep { margin: 0 .35em; color: var(--muted); }
+.breadcrumb .crumb-current { color: var(--fg); }
+.part-of { color: var(--muted); }
+.part-of::before { content: "\2193 "; }
+.subconcepts { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts::before { content: "\25b8 "; }
+
+/* citation rules */
+sup a { text-decoration: none; color: var(--link); }
+.references { margin-top: 2.5rem; font-size: .9rem; }
+.references li { margin: .35rem 0; overflow-wrap: anywhere; }
+.references li:target { background: var(--chip); outline: 2px solid var(--accent); }
+.page-toc { border: 1px solid var(--border); border-radius: 6px; padding: .55rem .9rem;
+  margin: 1.25rem 0 1.75rem; background: var(--chip); font-size: .9rem; }
+.page-toc-title { margin: 0 0 .3rem; font-size: .72rem; text-transform: uppercase;
+  letter-spacing: .05em; color: var(--muted); }
+.page-toc ul { margin: 0; padding-left: 1.15rem; }
+.page-toc ul ul { padding-left: 1rem; }
+.page-toc li { margin: .12rem 0; }
+.sources-toggle { margin: .2rem 0; }
+.sources-toggle > summary { cursor: pointer; color: var(--muted); }
+.sources-toggle > summary:hover { color: var(--fg); }
+.sources-body { margin-top: .35rem; }
+.subconcepts-toggle { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts-toggle > summary { cursor: pointer; }
+.subconcepts-body { margin-top: .4rem; }
+
+/* responsive: off-canvas sidebar */
+@media (max-width: 900px) {
+  .content { padding: 40px 24px 100px; max-width: 100%; }
+}
+@media (max-width: 760px) {
+  .nav-toggle { display: block; position: fixed; top: 14px; left: 14px; z-index: 40;
+    background: var(--sidebar-bg); color: var(--sidebar-ink); border: none;
+    border-radius: 20px; padding: 10px 16px; font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: .85rem; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+  .shell { display: block; }
+  .sidebar { position: fixed; top: 0; left: 0; height: 100vh; z-index: 30;
+    transform: translateX(-100%); transition: transform .2s ease;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.3); }
+  .sidebar.open { transform: translateX(0); }
+  .content { padding: 84px 20px 100px; }
+}
+
+/* print */
+@media print {
+  .sidebar, .nav-toggle { display: none; }
+  .shell { display: block; }
+  .content { padding: 0; max-width: 100%; }
+}
+
+/* reduced motion (FR-OB-14.3) */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; animation: none !important; }
+}
+/* figures: neat max size + centered, with its caption; click-to-zoom lightbox overlay.
+   Inert on figure-free pages (no `article img` -> no handlers). Self-contained, no loads. */
+article img { max-width: 100%; max-height: 20rem; width: auto; height: auto;
+  margin: 1.1rem auto; display: block; cursor: zoom-in; border-radius: 6px;
+  border: 1px solid rgba(128,128,128,.28); }
+article p:has(img) { text-align: center; }
+article p:has(img) em { color: var(--sub); font-size: .9rem; line-height: 1.5; }
+#lightbox { position: fixed; inset: 0; z-index: 3000; display: none;
+  flex-direction: column; align-items: center; justify-content: center; gap: 1.1rem;
+  padding: 3rem 1.5rem; background: rgba(0,0,0,.9); cursor: zoom-out; }
+#lightbox.open { display: flex; }
+#lightbox img { max-width: 94vw; max-height: 80vh; width: auto; height: auto;
+  object-fit: contain; border-radius: 4px; box-shadow: 0 8px 44px rgba(0,0,0,.6); }
+#lightbox .lb-cap { color: #f1f1f1; max-width: 58rem; text-align: center;
+  font-size: .95rem; line-height: 1.5; }
+#lightbox .lb-close { position: fixed; top: .6rem; right: 1rem; color: #fff;
+  font: 400 2.2rem/1 system-ui, sans-serif; background: none; border: 0;
+  cursor: pointer; opacity: .85; }
+#lightbox .lb-close:focus-visible { outline: 2px solid #ffffff; }
+/* concept-compliance figures (FR-OB-14.8): the image centred and capped by `article img`; the
+   figcaption styled as the `<p><img><em>` caption line; the long description a native
+   disclosure (ring: :focus-visible). */
+figure.cmp-figure { text-align: center; }
+figure.cmp-figure figcaption { color: var(--sub); font-size: .9rem; line-height: 1.5;
+  font-style: italic; }
+details.cmp-longdesc > summary { cursor: pointer; color: var(--muted); }
+/* the lightbox opener LIGHTBOX_JS puts after each image: a native button, shown while it has
+   keyboard focus (mouse users click the image, as before) */
+.lb-open { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.lb-open:focus-visible { position: static; display: block; width: auto; height: auto;
+  margin: 0 auto 1rem; padding: .2rem .7rem; overflow: visible; clip-path: none;
+  font: inherit; font-size: .85rem; color: var(--link); background: var(--bg);
+  border: 1px solid var(--border); border-radius: 4px; cursor: zoom-in; }
+
+/* FR-MH-5.1: parent_relation typed-edge chip + reading sub-line (md->html reverse builder) */
+.edge { display: inline-block; margin-left: .5em; padding: 0 .55em; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--chip); color: var(--muted);
+  font-size: .72rem; white-space: nowrap; vertical-align: baseline; }
+.edge-taxonomic { border-color: #6b7fd7; color: #4a5fc0; }
+.edge-evaluative { border-color: #d78f6b; color: #b5673f; }
+.edge-attributive { border-color: #6bb2d7; color: #3f86b5; }
+.edge-compositional { border-color: #7ac07a; color: #4a9a4a; }
+.edge-causal { border-color: #c07a9a; color: #a04a72; }
+.edge-reading { font-size: .8rem; color: var(--muted); font-style: italic; margin-top: .15rem; }
+
+/* FR-MH-17: per-page under-construction badge (md->html reverse builder) */
+#uc-banner{position:fixed;top:14px;right:14px;z-index:100000;display:inline-flex;align-items:center;
+  gap:.45em;padding:.5em .9em;background:#ffcf33;color:#1a1a1a;border:2px solid #1a1a1a;border-radius:10px;
+  font:700 .82rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:.03em;
+  text-transform:uppercase;box-shadow:0 3px 12px rgba(0,0,0,.28);pointer-events:none;user-select:none}
+@media (prefers-reduced-motion:no-preference){#uc-banner{animation:uc-bob 1.8s ease-in-out infinite}
+  @keyframes uc-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}}
+@media (max-width:760px){#uc-banner{top:10px;right:10px;font-size:.72rem;padding:.4em .7em}}
+</style>
+</head>
+<body>
+<!-- Generated by output-builder 1.0 from corpus: /private/var/folders/xw/2czr5dw570s6ch6fmb3rxllh0000gn/T/tmp.4Ih7Ms1p2U -->
+<a class="skip-link" href="#content">Skip to content</a>
+<button id="navToggle" class="nav-toggle" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">&#9776; Concepts</button>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Concept hierarchy">
+<div class="sidebar-head">
+<p class="brand-kicker">Wiki</p>
+<p class="brand-title">Concepts</p>
+<p class="brand-count">91 concepts</p>
+</div>
+<input id="filter" class="sidebar-filter" type="search" aria-label="Filter concepts by title, tag, or alias" placeholder="Filter concepts…">
+<ul class="tree" id="tree"><li><a href="fhwa-asphalt-pavement-guides.html">FHWA Asphalt Pavement Guides (Sustainability, Recycled Tire Rubber, LTPP Laboratory Testing)</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="sustainable-pavement-materials-and-mixtures.html">Sustainable Pavement Materials and Mixtures</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binders-and-mixtures.html">Asphalt Binders and Mixtures</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-production-and-utilization.html">Asphalt Production and Utilization</a></li><li><a href="binder-content-optimization-in-asphalt-mix-design.html">Binder Content Optimization in Asphalt Mix Design</a></li><li><a href="gtr-modified-asphalt-binder-design.html">GTR Modified Asphalt Binder Design</a></li><li><a href="reclaimed-asphalt-material-utilization-in-mixture-design.html">Reclaimed Asphalt Material Utilization in Mixture Design</a></li><li><a href="warm-mix-asphalt-production-management.html">Warm-Mix Asphalt Production Management</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="warm-mix-asphalt-production-technologies.html">Warm-Mix Asphalt Production Technologies</a></li></ul></details></li></ul></details></li><li><a href="sustainable-aggregate-selection-and-material-processing.html">Sustainable Aggregate Selection and Material Processing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-concrete-aggregate-properties-and-applications.html">Recycled Concrete Aggregate Properties and Applications</a></li></ul></details></li><li><a href="sustainable-concrete-mix-design.html">Sustainable Concrete Mix Design</a></li></ul></details></li><li><a href="sustainable-pavement-construction.html">Sustainable Pavement Construction</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="construction-emissions.html">Construction Emissions</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="construction-traffic-delays-and-emissions.html">Construction Traffic Delays and Emissions</a></li><li><a href="energy-efficiency-in-pavement-construction.html">Energy Efficiency in Pavement Construction</a></li></ul></details></li><li><a href="nondestructive-testing-in-asphalt-pavement-quality-assurance.html">Nondestructive Testing in Asphalt Pavement Quality Assurance</a></li><li><a href="pavement-construction-noise-and-emissions.html">Pavement Construction Noise and Emissions</a></li><li><a href="timely-joint-sawing.html">Timely Joint Sawing</a></li><li><a href="two-lift-paving-environmental-sustainability.html">Two-Lift Paving Environmental Sustainability</a></li></ul></details></li><li><a href="pavement-maintenance-rehabilitation-and-end-of-life.html">Pavement Maintenance, Rehabilitation and End of Life</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-end-of-life-options.html">Concrete Pavement End-of-Life Options</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-reuse.html">Concrete Pavement Reuse</a></li></ul></details></li><li><a href="foamed-asphalt-recycling-technique.html">Foamed Asphalt Recycling Technique</a></li><li><a href="sustainable-pavement-maintenance-practices.html">Sustainable Pavement Maintenance Practices</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-preservation-and-rehabilitation.html">Concrete Pavement Preservation and Rehabilitation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="bonding-quality-in-concrete-overlays.html">Bonding Quality in Concrete Overlays</a></li><li><a href="diamond-grinding-surface-texture-enhancement.html">Diamond Grinding Surface Texture Enhancement</a></li><li><a href="dowel-bar-load-transfer-enhancement.html">Dowel Bar Load Transfer Enhancement</a></li><li><a href="drainable-material-use-in-pavement-maintenance.html">Drainable Material Use in Pavement Maintenance</a></li><li><a href="slab-stabilization-and-repair-techniques.html">Slab Stabilization and Repair Techniques</a></li></ul></details></li><li><a href="asphalt-overlay-environmental-burden.html">Asphalt Overlay Environmental Burden</a></li><li><a href="crack-sealing-and-chip-sealing.html" class="active" aria-current="page">Crack Sealing and Chip Sealing</a></li><li><a href="environmental-impact-of-preservation-treatments.html">Environmental Impact of Preservation Treatments</a></li><li><a href="hot-in-place-recycling-process.html">Hot In-Place Recycling Process</a></li><li><a href="ultra-thin-bonded-wearing-course-application.html">Ultra-Thin Bonded Wearing Course Application</a></li></ul></details></li></ul></details></li><li><a href="material-testing-methods.html">LTPP Laboratory Test Methods for Pavement Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binder-characterization.html">Laboratory Characterization of Asphalt Binders</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binder-rheological-testing.html">Asphalt Binder Rheological Testing</a></li><li><a href="asphalt-cement-recovery-and-testing.html">Asphalt Cement Recovery and Testing</a></li><li><a href="asphalt-viscosity-measurement.html">Asphalt Viscosity Measurement</a></li></ul></details></li><li><a href="seal-and-sealant-material-testing.html">Seal and Sealant Material Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="emulsified-asphalt-testing-procedures.html">Emulsified Asphalt Testing Procedures</a></li><li><a href="joint-sealant-evaluation-protocol.html">Joint Sealant Evaluation Protocol</a></li><li><a href="slurry-seal-testing-procedures.html">Slurry Seal Testing Procedures</a></li></ul></details></li><li><a href="aggregate-sieve-analysis-and-specific-gravity-testing.html">Aggregate Sieve Analysis and Specific Gravity Testing</a></li><li><a href="environmental-control-in-specimen-testing.html">Environmental Control in Specimen Testing</a></li><li><a href="pavement-material-sampling-and-testing.html">Pavement Material Sampling and Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="aggregate-sample-separation-protocol.html">Aggregate Sample Separation Protocol</a></li><li><a href="ltpp-subgrade-and-base-material-testing.html">LTPP Subgrade and Base Material Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-specimen-dimensional-reporting.html">LTPP Specimen Dimensional Reporting</a></li></ul></details></li><li><a href="mold-usage-in-testing-procedures.html">Mold Usage in Testing Procedures</a></li><li><a href="permeability-testing-of-unbound-granular-layers.html">Permeability Testing of Unbound Granular Layers</a></li></ul></details></li><li><a href="standardized-asphalt-concrete-testing-procedures.html">Standardized Asphalt Concrete Testing Procedures</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="resilient-modulus-testing.html">Resilient Modulus, Creep Compliance and Indirect Tensile Strength Testing of Asphalt Concrete (LTPP P07)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="mechanical-testing-data-organization-and-analysis.html">Mechanical Test Data Files and Deformation Analysis (LTPP P07)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-testing-data-file-standards.html">Asphalt Testing Data File Standards</a></li><li><a href="body-deformation-regression-analysis.html">Body Deformation Regression Analysis</a></li><li><a href="cycle-deformation-normalization.html">Cycle Deformation Normalization</a></li><li><a href="data-averaging-for-deformation-analysis.html">Data Averaging for Deformation Analysis</a></li><li><a href="subscript-convention-for-specimen-and-cycle-numbers.html">Subscript Convention for Specimen and Cycle Numbers</a></li></ul></details></li><li><a href="axial-load-measurement.html">Axial Load Measurement</a></li><li><a href="creep-testing-load-application.html">Creep Testing Load Application</a></li><li><a href="indirect-tensile-strength-calculation.html">Indirect Tensile Strength Calculation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="failure-load-determination.html">Failure Load Determination</a></li></ul></details></li></ul></details></li><li><a href="asphalt-concrete-testing-protocols.html">Asphalt Concrete Testing Protocols</a></li><li><a href="test-specimen-preparation.html">Test Specimen Preparation</a></li><li><a href="water-absorption-testing.html">Water Absorption Testing</a></li></ul></details></li><li><a href="standardized-concrete-testing-methods.html">Standardized Concrete Testing Methods</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="portland-cement-testing-protocols.html">Portland Cement Testing Protocols</a></li></ul></details></li></ul></details></li><li><a href="pavement-material-analysis-quality-control.html">Pavement Material Analysis Quality Control</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-test-assignment-and-protocol-usage.html">LTPP Test Assignment and Protocol Usage</a></li><li><a href="ltpp-test-documentation-and-reporting.html">LTPP Test Documentation and Reporting</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-laboratory-data-reporting.html">LTPP Laboratory Data Reporting</a></li><li><a href="sample-identification-and-test-documentation.html">Sample Identification and Test Documentation</a></li><li><a href="si-unit-expression-method.html">SI Unit Expression Method</a></li></ul></details></li><li><a href="pavement-layer-structure-analysis.html">Pavement Layer Structure Analysis</a></li><li><a href="sample-receipt-and-inspection-details.html">Sample Receipt and Inspection Details</a></li></ul></details></li><li><a href="sustainability-in-pavement-design.html">Sustainability in Pavement Design</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-reflectivity-impact-on-thermal-performance.html">Pavement Reflectivity Impact on Thermal Performance</a></li><li><a href="pavement-structural-responsiveness-and-fuel-efficiency.html">Pavement Structural Responsiveness and Fuel Efficiency</a></li><li><a href="permeable-pavement-stormwater-management.html">Permeable Pavement Stormwater Management</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="porous-pavement-structural-advantages.html">Porous Pavement Structural Advantages</a></li></ul></details></li></ul></details></li><li><a href="sustainability-in-pavement-life-cycle.html">Sustainability in Pavement Life Cycle</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-sustainability-practices.html">Pavement Sustainability Practices</a></li><li><a href="sustainability-measurement-and-risk-assessment.html">Sustainability Measurement and Risk Assessment</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-cost-analysis.html">Life-Cycle Cost Analysis</a></li><li><a href="pavement-life-cycle-assessment-frameworks.html">Pavement Life Cycle Assessment Frameworks</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="environmental-impact-allocation-in-pavement-systems.html">Environmental Impact Allocation in Pavement Systems</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-material-benefit-allocation.html">Recycled Material Benefit Allocation</a></li></ul></details></li></ul></details></li><li><a href="sustainable-pavement-life-cycle-analysis.html">Sustainable Pavement Life Cycle Analysis</a></li></ul></details></li></ul></details></li></ul></details></li></ul>
+</nav>
+<main class="content" id="content" tabindex="-1">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">All concepts</a><span class="crumb-sep">›</span><a href="fhwa-asphalt-pavement-guides.html">FHWA Asphalt Pavement Guides (Sustainability, Recycled Tire Rubber, LTPP Laboratory Testing)</a><span class="crumb-sep">›</span><a href="pavement-maintenance-rehabilitation-and-end-of-life.html">Pavement Maintenance, Rehabilitation and End of Life</a><span class="crumb-sep">›</span><a href="sustainable-pavement-maintenance-practices.html">Sustainable Pavement Maintenance Practices</a><span class="crumb-sep">›</span><span class="crumb-current">Crack Sealing and Chip Sealing</span></nav>
+<article><h1>Crack Sealing and Chip Sealing</h1>
+<div class="meta"><div class="part-of">Part of: <a href="sustainable-pavement-maintenance-practices.html">Sustainable Pavement Maintenance Practices</a> <span class="edge edge-taxonomic" title="Crack Sealing and Chip Sealing is a topic under Sustainable Pavement Maintenance Practices.">is-subtopic-of</span></div><div class="edge-reading">Crack Sealing and Chip Sealing is a topic under Sustainable Pavement Maintenance Practices.</div><div><a class="tag" href="index.html?q=pavement-seal">pavement-seal</a><a class="tag" href="index.html?q=crack-sealing">crack-sealing</a><a class="tag" href="index.html?q=chip-sealing">chip-sealing</a><a class="tag" href="index.html?q=fog-seals">fog-seals</a><a class="tag" href="index.html?q=environmental-impact">environmental-impact</a></div><div>Created 2026-11-23 · Updated 2026-12-01</div></div>
+<p>Crack sealing and chip sealing are pavement preservation treatments that form a watertight barrier against water and incompressible particles, thereby slowing moisture‑related distress and extending the pavement’s functional life [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. The process involves routing, cleaning, and filling longitudinal, transverse, or corner‑break cracks wider than about 0.125 inch (3 mm) with a high‑quality polymerized or rubberized hot‑poured asphalt sealant, while chip sealing renews the surface by applying a thin film of asphalt binder and embedding aggregate chips to restore friction and seal minor surface imperfections [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. Because both treatments use modest quantities of material, can be applied under moving‑traffic control, and rely on precise material selection and application to avoid loose chips, rough ride, or excessive noise, their durability is limited and periodic resealing is typically required to maintain performance [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>].</p>
+
+<nav class="page-toc" aria-label="On this page"><p class="page-toc-title">Contents</p><ul><li><a href="#purpose-and-treatment-objectives">Purpose and treatment objectives</a></li><li><a href="#distress-characterization-and-causes">Distress characterization and causes</a></li><li><a href="#applicability-and-treatment-selection">Applicability and treatment selection</a></li><li><a href="#condition-assessment-and-timing">Condition assessment and timing</a></li><li><a href="#materials-and-repair-details">Materials and repair details</a></li><li><a href="#treatment-procedures">Treatment procedures</a></li><li><a href="#performance-and-service-life">Performance and service life</a></li><li><a href="#monitoring-and-follow-up">Monitoring and follow-up</a></li></ul></nav>
+<details class="sources-toggle"><summary>Sources (1)</summary><div class="sources-body"><a href="#ref-1">Towards Sustainable Pavement Systems: A Reference Document (2015)</a></div></details>
+
+<h2 id="purpose-and-treatment-objectives">Purpose and treatment objectives</h2>
+<p>Crack sealing and chip sealing are applied to counteract the ingress of water and incompressible particles through working longitudinal or transverse cracks, joints, and minor surface imperfections. Moisture that penetrates these openings initiates a suite of distresses—including pumping, joint faulting, erosion of the base and sub‑base, corner breaks, as well as pressure‑induced failures such as spalling, blowups, buckling and shattered slabs—while surface defects degrade skid resistance and ride quality. By routing, cleaning, and filling the cracks with a polymerized or rubberized hot‑poured asphalt sealant, and by renewing the surface with a chip seal, the treatment creates a watertight barrier that blocks water and incompressibles, restores friction, and thereby slows the rate of pavement deterioration, extends the functional life of the pavement, and maintains performance. The process requires only modest quantities of sealant, generates minimal waste, and can be performed under moving traffic, limiting environmental impact and traffic disruption. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 306–329)</small></p>
+<p>The chief purpose of crack sealing and chip sealing is to extend the pavement’s service life. By sealing cracks and applying a surface film, the treatments limit moisture ingress, which prevents moisture‑related distresses and slows the overall rate of deterioration. In addition, chip sealing renews the surface, sealing minor defects and restoring friction, thereby repairing damage and returning functional performance. Because the treatments use modest material quantities and can be applied under traffic, they provide durable protection while minimizing environmental impact and traffic disruption, ultimately supporting a longer service life. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 306–329)</small></p>
+<h2 id="distress-characterization-and-causes">Distress characterization and causes</h2>
+<p>Moisture infiltration through cracks and joints is the dominant mechanism that accelerates pavement distress, because water that penetrates the pavement structure weakens the base and sub‑base, promotes pumping, joint faulting, erosion, corner breaks, and further cracking. In addition, the entry of incompressible materials creates pressure‑related failures such as spalling, blowups, buckling, and shattered slabs. Crack sealing and joint resealing counter these mechanisms by first removing any deteriorated sealant, then routing and cleaning the crack or joint sidewalls, and finally applying a high‑quality elastic hot‑poured asphalt or other sealant that forms a durable barrier to water and incompressibles. By limiting moisture ingress, these treatments extend the service life of the pavement while using only a small amount of material, thereby reducing associated environmental impacts and allowing work to be performed with moving‑traffic control. Chip sealing, when properly constructed, adds a thin film of asphalt binder and aggregate over the surface to protect against water entry, but poor construction—such as excessive aggregate depth, inadequate binder bonding, or the use of overly large stone—produces loose chips, non‑uniform stone loss, a rough ride, and elevated noise. These deficiencies not only waste aggregate resources but also shorten the functional performance period of the treatment, requiring repeated applications that increase overall environmental impact. Consequently, both moisture infiltration and sub‑optimal chip‑seal construction are key drivers of distress that must be addressed through careful material selection, precise application techniques, and diligent maintenance. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 306–329)</small></p>
+<h2 id="applicability-and-treatment-selection">Applicability and treatment selection</h2>
+<p>Chip sealing is inappropriate when the anticipated service life of the surface will be brief because heavy traffic volumes or severe climatic conditions would force frequent re‑applications, when the construction process cannot guarantee a reliable bond between the asphalt binder and the aggregate, or when the resulting surface is likely to shed loose chips that could damage vehicles. It is also unsuitable when large‑size stone or uneven stone loss creates a rough ride and elevated noise at high speeds, conditions that make the treatment inefficient and environmentally burdensome, prompting the selection of an alternative maintenance, preservation, rehabilitation, or repair method. Crack sealing, including joint resealing, is limited to pavements that remain in relatively good condition and to longitudinal, transverse, or corner‑break cracks wider than 0.125 inch. If the pavement exhibits extensive moisture‑related distresses such as pumping, joint faulting, base or subbase erosion, or pressure‑related failures like spalling, blowups, buckling, or shattered slabs, a more extensive rehabilitation is required. The treatment also becomes unsuitable when the sealant’s inherently short service life would necessitate repeated resealing, leading to continual traffic disruptions, or when multiple resealing cycles widen the joint reservoir, degrading ride quality and increasing tire‑pavement noise. Additional concerns include the progressive aesthetic decline of crack‑sealed surfaces and the noisy, particulate‑producing removal and cleaning operations that may be problematic for nearby communities. In any of these circumstances, a different preservation or reconstruction approach should be employed rather than crack or chip sealing. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 313–329)</small></p>
+<h2 id="condition-assessment-and-timing">Condition assessment and timing</h2>
+<p>To decide if crack sealing is needed, a visual inspection of the pavement is performed to locate longitudinal, transverse, and corner‑break cracks, and the width of each crack is measured. When a crack exceeds the threshold of 0.125 inch (3 mm), it is considered eligible for sealing with a high‑quality sealant. Joint resealing is similarly evaluated on pavements that are otherwise in good condition but show signs of sealant failure or moisture‑related distress, and it follows the same inspection‑measurement approach before the sealant is removed and replaced. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 328–329)</small></p>
+<p>Crack sealing is applied as a final maintenance step on pavements that remain in relatively good condition, after any other restoration treatments have been completed. It targets longitudinal, transverse, and corner‑break cracks that are at least 0.125 in (3 mm) wide, requiring removal of deteriorated sealant, sidewall preparation, and placement of a high‑quality sealant. The procedure can also be performed independently when an existing sealant has failed or become ineffective. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 328–329)</small></p>
+<h2 id="materials-and-repair-details">Materials and repair details</h2>
+<p>Crack sealing is limited to longitudinal, transverse and corner‑break cracks that are wider than about 0.125 inch (3 mm). The treatment begins by removing any deteriorated sealant, routing the crack to expose sound sidewalls, and thoroughly cleaning the opening. After sidewall preparation, a high‑quality, elastic sealant—typically a polymerized or rubberized hot‑poured asphalt material—is placed into the crack. Simpler crack filling, by contrast, may use a lower‑quality, non‑polymerized or polymerized cold‑pour emulsion asphalt binder and requires only minimal preparation, but neither method provides structural reinforcement; both serve to slow moisture ingress. The sealant is usually applied in an overband configuration, extending the material on both sides of the crack. Because the sealant’s service life is relatively short, the overband treatment must be repeated several times during the pavement’s life, although excessive use can degrade ride quality, increase tire‑pavement noise, and reduce surface friction, especially for motorcycles. Chip sealing involves applying an asphalt binder uniformly over the entire pavement surface and then embedding a layer of aggregate chips. The binder must be sufficient to retain the chips, and the aggregate is sized to avoid the rough ride and high noise associated with large or unevenly retained stone. Proper selection and placement of the binder‑chip combination prevents vehicle damage from loose chips and minimizes waste of aggregate resources. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p>The following figure illustrates the installation of hot-applied sealant.</p>
+<!-- concept-compliance:begin fig=8edf5972 n=1 -->
+<figure class="cmp-figure" id="cmp-crack-sealing-and-chip-sealing-1">
+<img src="assets/crack-sealing-and-chip-sealing/8edf5972c4a715b4e51f4ca9fb614e5237a1ee06ba94a99fcef0fb6f46574bdf.jpg" alt="A worker applying hot-applied sealant to a crack in a concrete pavement using a wand connected to a truck-mounted unit.">
+<figcaption>Installation of hot-applied sealant. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</figcaption>
+</figure>
+<!-- concept-compliance:end -->
+
+<p>A worker wearing a high-visibility safety vest and blue jeans stands on an asphalt road holding a long wand connected to a hose. The worker is applying a hot-poured asphalt material into a crack in the pavement, which is a crack sealing treatment that forms a watertight barrier against water and incompressible particles.</p>
+<p><small>[1] — Ch. 11 (pp. 306–329)</small></p>
+<p>The durability of crack sealing and chip sealing treatments is governed primarily by the properties of the sealant or binder, the way those materials interact with the existing pavement, and the condition of the pavement at the time of application. For cracks that are expected to open and close, a high‑quality polymerized or rubberized hot‑poured asphalt sealant is required because its greater elasticity can accommodate movement, whereas non‑working cracks can be treated with a lower‑quality cold‑pour emulsion binder that does not need extensive preparation. In either case, the crack must be routed and the sidewalls thoroughly cleaned, and any deteriorated sealant removed, before the new material is placed; this preparation is essential to limit moisture infiltration and to ensure the adhesive bonds properly to the substrate. Crack sealing is most effective when the pavement is in relatively good condition and the cracks exceed a minimum width of about 0.125 inch (3 mm); applying the treatment to severely distressed surfaces reduces its effectiveness. Because the seal does not add structural strength, it serves only to slow moisture ingress and must be the final step in a restoration sequence.</p>
+<p>When the sealant is applied as an overband—material placed on the pavement surface on either side of the crack—it can interfere with surface friction and ride quality, especially for motorcycles, and may increase tire‑pavement noise. Consequently, overband configurations should be limited, and the sealant’s interaction with the pavement surface must be compatible to avoid premature degradation of the treatment.</p>
+<p>Chip sealing performance is similarly sensitive to material characteristics and application uniformity. The size of the aggregate must be appropriate; overly large stone or a non‑uniform binder film can lead to loose chips, a rough ride, high noise at speed, and even vehicle damage. Excessive or uneven application not only wastes aggregate but also shortens the service life of the seal, particularly under high traffic volumes and adverse climate conditions that accelerate deterioration. Because both crack sealing and chip sealing have service lives shorter than the underlying pavement, they typically require periodic re‑application throughout the pavement’s life cycle. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 306–329)</small></p>
+<h2 id="treatment-procedures">Treatment procedures</h2>
+<p>Implementation of crack sealing and chip sealing must be coordinated with traffic control, sequencing of work, equipment selection, and prevailing environmental conditions. Crack sealing is typically performed after all surface and structural repairs have been completed, serving as the final treatment in a restoration project. The process begins with the removal of any deteriorated sealant, followed by preparation of the joint sidewalls, routing of cracks that exceed 0.125 inch (3 mm) in width, thorough cleaning, and the application of a high‑quality sealant. Although the source does not name specific machines, the routing and cleaning steps imply the use of crack‑routing saws, vacuum or compressed‑air cleaners, and sealant dispensers. Both crack sealing and chip sealing can be executed under moving‑traffic control operations, allowing work to continue while vehicles remain in motion and thereby limiting disruptions and delays. Chip sealing is especially sensitive to traffic volume, vehicle speed, and weather. Heavy traffic, high speeds, and adverse climate conditions accelerate wear and can shorten the effective service life of the treatment, potentially necessitating more frequent re‑applications. The use of large aggregate stones or insufficient binder coverage can increase ride roughness, generate noise, and cause vehicle damage from loose chips. Because chip sealing relies on relatively small quantities of binder and aggregate, its material‑related environmental impact is modest, and the reduced waste contributes to a more sustainable implementation. Overall, successful implementation requires adherence to the prescribed sequencing, appropriate equipment for routing and cleaning, maintenance of traffic flow through moving‑traffic control, and attention to traffic speeds, volumes, and weather conditions that could compromise the durability of the seal. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 310–329)</small></p>
+<h2 id="performance-and-service-life">Performance and service life</h2>
+<p>Crack sealing and chip sealing function primarily as waterproof barriers that limit moisture intrusion, a leading cause of pavement deterioration. By sealing cracks, the treatments keep water out, which helps preserve the structural condition of the pavement and can lengthen its service life. Because the sealants and chip binders are applied in modest quantities, the operations generate little waste and have a relatively low material‑related environmental footprint. The work can be performed under moving‑traffic control, so lane closures are brief and overall roadway performance is maintained during application. The durability of both treatments, however, is limited. The sealant applied to cracks typically lasts only a fraction of the pavement’s design life, requiring repeated resealing throughout the pavement’s service period. Each resealing operation tends to widen the joint reservoir, which can degrade ride quality, increase tire‑pavement noise, and, in overband configurations where material is placed on the surface beside the crack, reduce surface friction—particularly for motorcycles. Repeated applications also diminish the visual appearance of the pavement over time. Chip sealing shares the same short performance period. When the binder‑chip layer is not properly applied, loose aggregate can be dislodged, leading to vehicle damage and wasted material. Non‑uniform stone loss or the use of overly large stone produces a rough ride and elevated noise at high speeds, further reducing functional performance. In addition to the functional impacts, the preparatory steps for crack sealing—crack routing and cleaning—are noisy operations that generate particulate emissions, which may be a concern for nearby communities. Although the treatments improve condition and extend service life relative to untreated pavement, their limited durability and the need for periodic maintenance constrain the overall expected service life of the treated sections. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 310–329)</small></p>
+<p>Crack sealing and chip sealing are both prone to a series of recurring distresses that often limit their service life and necessitate repeated interventions. Sealants applied to cracks typically last only a fraction of the pavement’s overall lifespan, so multiple resealing cycles are common. Each resealing operation involves routing and cleaning the joint, which can generate noticeable noise and airborne particulates that affect nearby communities. Over time, the accumulation of sealant layers widens the joint reservoir, degrading ride quality, increasing tire‑pavement noise, and diminishing the visual appearance of the pavement. When sealant is placed as an overband on either side of a crack, especially on longitudinal cracks, it can further reduce surface friction—particularly for motorcycles—and amplify noise and ride‑quality issues.</p>
+<p>Chip seals suffer similar durability challenges. Poor construction practices, such as uneven or excessive binder application and the use of improperly sized or oversized aggregate, lead to loose chips that may damage vehicles and waste material. Inadequate bonding between binder and stone produces non‑uniform stone loss, resulting in a rough ride and elevated noise at high speeds. Traffic loading and adverse climate conditions accelerate these failures, shortening the effective performance period and prompting additional applications.</p>
+<p>Underlying many of these failures is the loss of the sealant’s ability to prevent moisture and incompressible intrusion. Once the sealant deteriorates, water can infiltrate the pavement structure, giving rise to moisture‑related distresses such as pumping, joint faulting, base and subbase erosion, and corner breaks. Simultaneously, the entry of incompressibles can generate pressure‑related problems including spalling, blowups, buckling, and shattered slabs. These moisture‑ and pressure‑related distresses are especially likely when the original sealant was ineffective, when old material was not fully removed, or when joint sidewalls were insufficiently prepared before resealing. Because crack sealing is generally limited to longitudinal, transverse, and corner‑break cracks wider than about 0.125 inch (3 mm), proper routing, cleaning, and the use of a high‑quality sealant are essential to achieve durability; however, poor pavement condition or inadequate execution can hasten the recurrence of the aforementioned distresses. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 310–329)</small></p>
+<h2 id="monitoring-and-follow-up">Monitoring and follow-up</h2>
+<p>Additional work is called for when the surface of a chip‑sealed pavement begins to show signs that the protective layer is no longer performing as intended. Loose aggregate that can be picked up by tires, a ride that becomes noticeably rough, and an increase in tire‑road noise at higher speeds all point to a deteriorating seal. If the stone loss is uneven, especially when larger stones are missing or the loss pattern is irregular, it signals that the binder was not applied uniformly and that the seal is failing. A shortened service life, evident when the treatment must be reapplied many times within the design life of the pavement, also indicates that the chip seal is not lasting as expected. Similarly, crack and joint sealants that have lost their effectiveness trigger the need for resealing. When moisture begins to penetrate the joint or crack, the pavement may develop moisture‑related distresses such as pumping, joint faulting, erosion of the base or sub‑base, and corner breaks. The intrusion of incompressible materials can generate pressure‑related failures including spalling, blow‑ups, buckling, or shattered slabs. Any sealant that has deteriorated or become ineffective should be removed, the sidewalls prepared, and a new high‑quality sealant applied. Crack sealing is required for longitudinal, transverse, or corner‑break cracks wider than 0.125 in (3 mm) after the cracks have been routed and cleaned. Because these treatments are intended for pavements that are otherwise in good condition, the appearance of the above symptoms signals that resealing is necessary before any more extensive rehabilitation is considered. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 313–329)</small></p>
+<section class="references" aria-labelledby="references-heading">
+<h2 id="references-heading">References</h2>
+<ol>
+<li id="ref-1">T. J. Van Dam, J. T. Harvey, S. T. Muench, K. D. Smith, M. B. Snyder, I. L. Al-Qadi, H. Ozer, J. Meijer, P. V. Ram, J. R. Roesler, and A. Kendall, &quot;Towards Sustainable Pavement Systems: A Reference Document,&quot; Applied Pavement Technology, Inc., Rep. FHWA-HIF-15-002, 2015.</li>
+</ol>
+</section></article>
+<div id="uc-banner" role="status" title="This page is still being built and may change."><span aria-hidden="true">🚧</span> Under construction</div>
+</main>
+</div>
+<div id="lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="lb-cap"><button class="lb-close" aria-label="Close">×</button><img alt=""><div class="lb-cap" id="lb-cap"></div></div>
+<script>
+(function () {
+  var toggle = document.getElementById('navToggle');
+  var sidebar = document.getElementById('sidebar');
+  var mobile = window.matchMedia('(max-width: 760px)');
+  function setInert() { if (sidebar) { if (mobile.matches && !sidebar.classList.contains('open')) { sidebar.setAttribute('inert', ''); } else { sidebar.removeAttribute('inert'); } } }
+  setInert();
+  if (mobile.addEventListener) mobile.addEventListener('change', setInert);
+  if (toggle && sidebar) {
+    toggle.addEventListener('click', function () {
+      var open = sidebar.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        sidebar.removeAttribute('inert');
+        var first = sidebar.querySelector('input, a, summary');
+        if (first) first.focus();
+      } else {
+        setInert();
+        toggle.focus();
+      }
+    });
+    sidebar.addEventListener('click', function (e) {
+      if (e.target.closest('a') && mobile.matches) {
+        sidebar.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+        setInert();
+      }
+    });
+  }
+  var filter = document.getElementById('filter');
+  var tree = document.getElementById('tree');
+  if (filter && tree) {
+    var snapshot = new Set();
+    tree.querySelectorAll('details').forEach(function (d) { if (d.hasAttribute('open')) snapshot.add(d); });
+    filter.addEventListener('input', function () {
+      var q = filter.value.trim().toLowerCase();
+      var items = tree.querySelectorAll('li');
+      if (!q) {
+        items.forEach(function (li) { li.hidden = false; });
+        tree.querySelectorAll('details').forEach(function (d) { d.open = snapshot.has(d); });
+        return;
+      }
+      items.forEach(function (li) { li.hidden = true; });
+      tree.querySelectorAll('li > a').forEach(function (a) {
+        if (a.textContent.toLowerCase().indexOf(q) === -1) return;
+        var li = a.parentElement;
+        li.hidden = false;
+        var p = li.parentElement;
+        while (p && p !== tree) {
+          if (p.tagName === 'LI') p.hidden = false;
+          if (p.tagName === 'DETAILS') p.open = true;
+          p = p.parentElement;
+        }
+      });
+    });
+  }
+})();
+</script>
+<script>
+(function () {
+  var lb, img, cap, closeBtn, opener;
+  function capFor(el) { var f = el.closest('figure'), fc = f && f.querySelector('figcaption');
+    var p = el.closest('p'), em = p && p.querySelector('em');
+    return (fc ? fc.textContent.trim().replace(/\s*\[\d+\]$/, '') : '')
+      || (em ? em.textContent.trim() : '') || el.getAttribute('alt') || ''; }
+  function openLb(el, btn) { if (!lb) return; opener = btn; img.setAttribute('src', el.getAttribute('src'));
+    var c = capFor(el); img.setAttribute('alt', c); cap.textContent = c;
+    cap.style.display = c ? '' : 'none';
+    lb.classList.add('open'); lb.setAttribute('aria-hidden', 'false'); closeBtn.focus(); }
+  function closeLb() { if (!lb || !lb.classList.contains('open')) return; lb.classList.remove('open');
+    lb.setAttribute('aria-hidden', 'true'); img.removeAttribute('src');
+    if (opener) { opener.focus(); opener = null; } }
+  document.addEventListener('DOMContentLoaded', function () {
+    lb = document.getElementById('lightbox'); if (!lb) return;
+    img = lb.querySelector('img'); cap = lb.querySelector('.lb-cap'); closeBtn = lb.querySelector('.lb-close');
+    lb.addEventListener('click', closeLb);
+    document.querySelectorAll('article img').forEach(function (el) {
+      var c = capFor(el), btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'lb-open'; btn.textContent = 'Enlarge figure';
+      btn.setAttribute('aria-label', c ? 'Enlarge figure: ' + c : 'Enlarge figure');
+      el.insertAdjacentElement('afterend', btn);
+      btn.addEventListener('click', function () { openLb(el, btn); });
+      el.addEventListener('click', function () { openLb(el, btn); });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!lb.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLb();
+      else if (e.key === 'Tab') { e.preventDefault(); closeBtn.focus(); }
+    });
+  });
+})();
+</script>
+</body>
+</html>

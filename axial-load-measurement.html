@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Axial Load Measurement</title>
+<style>
+:root {
+  --bg: #ffffff;
+  --fg: #1c1c1c;
+  --ink: #1c1c1c;
+  --muted: #5b6472;
+  --sub: #5b6472;
+  --border: #e4e0da;
+  --line: #e4e0da;
+  --table-border: #8a857d;
+  --chip: #f1ede6;
+  --code: #f4f4f0;
+  --accent: #7a4a63;
+  --link: #2456c7;
+  --sidebar-bg: #23222a;
+  --sidebar-ink: #eae7e2;
+  --sidebar-sub: #9d97a8;
+  --sidebar-line: rgba(255, 255, 255, 0.1);
+  --sidebar-active: #c98fa8;
+  --sidebar-width: 300px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; padding: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+/* a11y: focus-visible (light content + dark sidebar) + skip link (FR-OB-14.1) */
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.sidebar :focus-visible { outline: 2px solid var(--sidebar-active); outline-offset: 2px; }
+.skip-link { position: absolute; left: -9999px; top: 0; background: var(--bg);
+  color: var(--link); padding: .5rem 1rem; border: 1px solid var(--border); z-index: 100; }
+.skip-link:focus { left: 0; }
+
+/* layout shell (adapted from example/00_table_of_contents.html) */
+.shell { display: flex; min-height: 100vh; }
+.sidebar { position: sticky; top: 0; align-self: flex-start; width: var(--sidebar-width);
+  flex: 0 0 var(--sidebar-width); height: 100vh; overflow-y: auto; background: var(--sidebar-bg);
+  color: var(--sidebar-ink); padding: 28px 20px 40px;
+  font-family: "Helvetica Neue", Arial, sans-serif; }
+.sidebar-head { margin-bottom: 18px; padding-bottom: 16px;
+  border-bottom: 1px solid var(--sidebar-line); }
+.brand-kicker { margin: 0 0 6px; letter-spacing: .14em; text-transform: uppercase;
+  font-size: .72rem; color: var(--sidebar-active); font-weight: 700; }
+.brand-title { margin: 0 0 8px; font-size: 1.1rem; line-height: 1.3; font-weight: 700;
+  color: var(--sidebar-ink); }
+.brand-count { margin: 0; font-size: .8rem; color: var(--sidebar-sub); }
+.sidebar-filter { width: 100%; padding: .5rem .7rem; margin: 0 0 16px; font: inherit;
+  font-size: .85rem; color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--sidebar-line); border-radius: 6px; }
+.sidebar-filter::placeholder { color: var(--sidebar-sub); }
+.content { flex: 1 1 auto; min-width: 0; padding: 48px 56px 120px; max-width: none; }
+.nav-toggle { display: none; }
+
+/* sidebar hierarchy tree: native <details>, indent capped for 375px (FR-OB-6.4) */
+.tree, .tree ul { list-style: none; margin: 0; padding: 0; }
+.tree li { padding: 1px 0; }
+.tree ul { margin-left: .3rem; padding-left: .6rem; border-left: 1px solid var(--sidebar-line); }
+.tree a { display: inline-block; color: var(--sidebar-sub); text-decoration: none;
+  padding: 3px 6px; border-radius: 5px; overflow-wrap: break-word; word-break: break-word; }
+.tree a:hover { color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06); }
+.tree a.active { color: var(--sidebar-ink); font-weight: 700;
+  border-left: 3px solid var(--sidebar-active); padding-left: 6px;
+  background: rgba(201, 143, 168, 0.16); }
+.tree details { display: inline; }
+.tree summary { list-style: none; cursor: pointer; color: var(--sidebar-sub);
+  user-select: none; padding: 0 4px; display: inline-block; }
+.tree summary::-webkit-details-marker { display: none; }
+.tree details[open] > summary { color: var(--sidebar-ink); }
+.tree li[hidden] { display: none; }
+
+/* content typography */
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+/* WCAG 1.4.1 (FR-OB-14.2, amended 2026-09-29): a link in running text is underlined, not
+   marked by colour alone. `:where` keeps the rule at the weight of `a`, so `sup a` and `.tag`
+   keep their own style; nav (breadcrumb, page TOC, sidebar) is chrome. */
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)) {
+  text-decoration: underline; }
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)):hover {
+  text-decoration-thickness: 2px; }
+h1 { font-size: 1.75rem; line-height: 1.25; margin: .1em 0 .4em;
+  border-bottom: 3px solid var(--accent); padding-bottom: .35em; color: var(--ink); }
+h2 { font-size: 1.25rem; color: var(--accent); margin-top: 2rem; padding-bottom: .3rem;
+  border-bottom: 1px solid var(--border); }
+h3 { font-size: 1.05rem; color: var(--sub); }
+p, li { color: var(--ink); }
+blockquote { margin: 1rem 0; padding: .1rem 1rem; border-left: 3px solid var(--border);
+  color: var(--muted); }
+hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+code { background: var(--code); padding: .1em .35em; border-radius: 4px; font-size: .9em; }
+pre { background: var(--code); padding: .75rem 1rem; border-radius: 6px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+
+/* tables keep display:table; each sits in a focusable, named div.table-scroll region that
+   scrolls instead (FR-OB-5.1, amended 2026-09-28) */
+table { border-collapse: collapse; }
+div.table-scroll { overflow-x: auto; margin: 1rem 0; }
+div.table-scroll:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+th, td { border: 1px solid var(--table-border); padding: .35rem .65rem; text-align: left; }
+th { background: var(--chip); color: var(--fg); }
+caption { text-align: left; font-weight: 600; padding-bottom: .35rem; color: var(--fg); }
+
+/* images capped to the content column (FR-OB-3.4) */
+img { max-width: 100%; height: auto; display: block; margin: 1rem 0;
+  border: 1px solid var(--border); border-radius: 4px; }
+article img { max-width: 100%; height: auto; }
+figure { margin: 1.4em 0; }
+figcaption { font-size: .86rem; color: var(--sub); margin-top: .5em; font-style: italic; }
+
+/* concept-viewer content classes, retuned to the light content palette */
+nav { margin-bottom: 1.5rem; font-size: .9rem; }
+.muted { color: var(--muted); }
+.meta { margin: .25rem 0 1.75rem; padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--border); font-size: .85rem; color: var(--muted); }
+.meta div { margin-top: .2rem; }
+.tag { display: inline-block; background: var(--chip); border: 1px solid var(--border);
+  border-radius: 999px; padding: 0 .6em; font-size: .74rem; color: var(--muted);
+  margin: 0 .15rem .15rem 0; white-space: nowrap; }
+a.tag:hover { text-decoration: none; color: var(--fg); border-color: var(--muted); }
+.src { font-size: .78em; color: var(--muted); }
+a.src { color: var(--link); }
+.missing { color: var(--muted); border-bottom: 1px dotted var(--muted); cursor: help; }
+.breadcrumb { color: var(--muted); }
+.breadcrumb a { color: var(--link); }
+.breadcrumb .crumb-sep { margin: 0 .35em; color: var(--muted); }
+.breadcrumb .crumb-current { color: var(--fg); }
+.part-of { color: var(--muted); }
+.part-of::before { content: "\2193 "; }
+.subconcepts { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts::before { content: "\25b8 "; }
+
+/* citation rules */
+sup a { text-decoration: none; color: var(--link); }
+.references { margin-top: 2.5rem; font-size: .9rem; }
+.references li { margin: .35rem 0; overflow-wrap: anywhere; }
+.references li:target { background: var(--chip); outline: 2px solid var(--accent); }
+.page-toc { border: 1px solid var(--border); border-radius: 6px; padding: .55rem .9rem;
+  margin: 1.25rem 0 1.75rem; background: var(--chip); font-size: .9rem; }
+.page-toc-title { margin: 0 0 .3rem; font-size: .72rem; text-transform: uppercase;
+  letter-spacing: .05em; color: var(--muted); }
+.page-toc ul { margin: 0; padding-left: 1.15rem; }
+.page-toc ul ul { padding-left: 1rem; }
+.page-toc li { margin: .12rem 0; }
+.sources-toggle { margin: .2rem 0; }
+.sources-toggle > summary { cursor: pointer; color: var(--muted); }
+.sources-toggle > summary:hover { color: var(--fg); }
+.sources-body { margin-top: .35rem; }
+.subconcepts-toggle { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts-toggle > summary { cursor: pointer; }
+.subconcepts-body { margin-top: .4rem; }
+
+/* responsive: off-canvas sidebar */
+@media (max-width: 900px) {
+  .content { padding: 40px 24px 100px; max-width: 100%; }
+}
+@media (max-width: 760px) {
+  .nav-toggle { display: block; position: fixed; top: 14px; left: 14px; z-index: 40;
+    background: var(--sidebar-bg); color: var(--sidebar-ink); border: none;
+    border-radius: 20px; padding: 10px 16px; font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: .85rem; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+  .shell { display: block; }
+  .sidebar { position: fixed; top: 0; left: 0; height: 100vh; z-index: 30;
+    transform: translateX(-100%); transition: transform .2s ease;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.3); }
+  .sidebar.open { transform: translateX(0); }
+  .content { padding: 84px 20px 100px; }
+}
+
+/* print */
+@media print {
+  .sidebar, .nav-toggle { display: none; }
+  .shell { display: block; }
+  .content { padding: 0; max-width: 100%; }
+}
+
+/* reduced motion (FR-OB-14.3) */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; animation: none !important; }
+}
+/* figures: neat max size + centered, with its caption; click-to-zoom lightbox overlay.
+   Inert on figure-free pages (no `article img` -> no handlers). Self-contained, no loads. */
+article img { max-width: 100%; max-height: 20rem; width: auto; height: auto;
+  margin: 1.1rem auto; display: block; cursor: zoom-in; border-radius: 6px;
+  border: 1px solid rgba(128,128,128,.28); }
+article p:has(img) { text-align: center; }
+article p:has(img) em { color: var(--sub); font-size: .9rem; line-height: 1.5; }
+#lightbox { position: fixed; inset: 0; z-index: 3000; display: none;
+  flex-direction: column; align-items: center; justify-content: center; gap: 1.1rem;
+  padding: 3rem 1.5rem; background: rgba(0,0,0,.9); cursor: zoom-out; }
+#lightbox.open { display: flex; }
+#lightbox img { max-width: 94vw; max-height: 80vh; width: auto; height: auto;
+  object-fit: contain; border-radius: 4px; box-shadow: 0 8px 44px rgba(0,0,0,.6); }
+#lightbox .lb-cap { color: #f1f1f1; max-width: 58rem; text-align: center;
+  font-size: .95rem; line-height: 1.5; }
+#lightbox .lb-close { position: fixed; top: .6rem; right: 1rem; color: #fff;
+  font: 400 2.2rem/1 system-ui, sans-serif; background: none; border: 0;
+  cursor: pointer; opacity: .85; }
+#lightbox .lb-close:focus-visible { outline: 2px solid #ffffff; }
+/* concept-compliance figures (FR-OB-14.8): the image centred and capped by `article img`; the
+   figcaption styled as the `<p><img><em>` caption line; the long description a native
+   disclosure (ring: :focus-visible). */
+figure.cmp-figure { text-align: center; }
+figure.cmp-figure figcaption { color: var(--sub); font-size: .9rem; line-height: 1.5;
+  font-style: italic; }
+details.cmp-longdesc > summary { cursor: pointer; color: var(--muted); }
+/* the lightbox opener LIGHTBOX_JS puts after each image: a native button, shown while it has
+   keyboard focus (mouse users click the image, as before) */
+.lb-open { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.lb-open:focus-visible { position: static; display: block; width: auto; height: auto;
+  margin: 0 auto 1rem; padding: .2rem .7rem; overflow: visible; clip-path: none;
+  font: inherit; font-size: .85rem; color: var(--link); background: var(--bg);
+  border: 1px solid var(--border); border-radius: 4px; cursor: zoom-in; }
+
+/* FR-MH-5.1: parent_relation typed-edge chip + reading sub-line (md->html reverse builder) */
+.edge { display: inline-block; margin-left: .5em; padding: 0 .55em; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--chip); color: var(--muted);
+  font-size: .72rem; white-space: nowrap; vertical-align: baseline; }
+.edge-taxonomic { border-color: #6b7fd7; color: #4a5fc0; }
+.edge-evaluative { border-color: #d78f6b; color: #b5673f; }
+.edge-attributive { border-color: #6bb2d7; color: #3f86b5; }
+.edge-compositional { border-color: #7ac07a; color: #4a9a4a; }
+.edge-causal { border-color: #c07a9a; color: #a04a72; }
+.edge-reading { font-size: .8rem; color: var(--muted); font-style: italic; margin-top: .15rem; }
+
+/* FR-MH-17: per-page under-construction badge (md->html reverse builder) */
+#uc-banner{position:fixed;top:14px;right:14px;z-index:100000;display:inline-flex;align-items:center;
+  gap:.45em;padding:.5em .9em;background:#ffcf33;color:#1a1a1a;border:2px solid #1a1a1a;border-radius:10px;
+  font:700 .82rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:.03em;
+  text-transform:uppercase;box-shadow:0 3px 12px rgba(0,0,0,.28);pointer-events:none;user-select:none}
+@media (prefers-reduced-motion:no-preference){#uc-banner{animation:uc-bob 1.8s ease-in-out infinite}
+  @keyframes uc-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}}
+@media (max-width:760px){#uc-banner{top:10px;right:10px;font-size:.72rem;padding:.4em .7em}}
+</style>
+</head>
+<body>
+<!-- Generated by output-builder 1.0 from corpus: /private/var/folders/xw/2czr5dw570s6ch6fmb3rxllh0000gn/T/tmp.4Ih7Ms1p2U -->
+<a class="skip-link" href="#content">Skip to content</a>
+<button id="navToggle" class="nav-toggle" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">&#9776; Concepts</button>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Concept hierarchy">
+<div class="sidebar-head">
+<p class="brand-kicker">Wiki</p>
+<p class="brand-title">Concepts</p>
+<p class="brand-count">91 concepts</p>
+</div>
+<input id="filter" class="sidebar-filter" type="search" aria-label="Filter concepts by title, tag, or alias" placeholder="Filter concepts…">
+<ul class="tree" id="tree"><li><a href="fhwa-asphalt-pavement-guides.html">FHWA Asphalt Pavement Guides (Sustainability, Recycled Tire Rubber, LTPP Laboratory Testing)</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="sustainable-pavement-materials-and-mixtures.html">Sustainable Pavement Materials and Mixtures</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binders-and-mixtures.html">Asphalt Binders and Mixtures</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-production-and-utilization.html">Asphalt Production and Utilization</a></li><li><a href="binder-content-optimization-in-asphalt-mix-design.html">Binder Content Optimization in Asphalt Mix Design</a></li><li><a href="gtr-modified-asphalt-binder-design.html">GTR Modified Asphalt Binder Design</a></li><li><a href="reclaimed-asphalt-material-utilization-in-mixture-design.html">Reclaimed Asphalt Material Utilization in Mixture Design</a></li><li><a href="warm-mix-asphalt-production-management.html">Warm-Mix Asphalt Production Management</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="warm-mix-asphalt-production-technologies.html">Warm-Mix Asphalt Production Technologies</a></li></ul></details></li></ul></details></li><li><a href="sustainable-aggregate-selection-and-material-processing.html">Sustainable Aggregate Selection and Material Processing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-concrete-aggregate-properties-and-applications.html">Recycled Concrete Aggregate Properties and Applications</a></li></ul></details></li><li><a href="sustainable-concrete-mix-design.html">Sustainable Concrete Mix Design</a></li></ul></details></li><li><a href="sustainable-pavement-construction.html">Sustainable Pavement Construction</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="construction-emissions.html">Construction Emissions</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="construction-traffic-delays-and-emissions.html">Construction Traffic Delays and Emissions</a></li><li><a href="energy-efficiency-in-pavement-construction.html">Energy Efficiency in Pavement Construction</a></li></ul></details></li><li><a href="nondestructive-testing-in-asphalt-pavement-quality-assurance.html">Nondestructive Testing in Asphalt Pavement Quality Assurance</a></li><li><a href="pavement-construction-noise-and-emissions.html">Pavement Construction Noise and Emissions</a></li><li><a href="timely-joint-sawing.html">Timely Joint Sawing</a></li><li><a href="two-lift-paving-environmental-sustainability.html">Two-Lift Paving Environmental Sustainability</a></li></ul></details></li><li><a href="pavement-maintenance-rehabilitation-and-end-of-life.html">Pavement Maintenance, Rehabilitation and End of Life</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-end-of-life-options.html">Concrete Pavement End-of-Life Options</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-reuse.html">Concrete Pavement Reuse</a></li></ul></details></li><li><a href="foamed-asphalt-recycling-technique.html">Foamed Asphalt Recycling Technique</a></li><li><a href="sustainable-pavement-maintenance-practices.html">Sustainable Pavement Maintenance Practices</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-preservation-and-rehabilitation.html">Concrete Pavement Preservation and Rehabilitation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="bonding-quality-in-concrete-overlays.html">Bonding Quality in Concrete Overlays</a></li><li><a href="diamond-grinding-surface-texture-enhancement.html">Diamond Grinding Surface Texture Enhancement</a></li><li><a href="dowel-bar-load-transfer-enhancement.html">Dowel Bar Load Transfer Enhancement</a></li><li><a href="drainable-material-use-in-pavement-maintenance.html">Drainable Material Use in Pavement Maintenance</a></li><li><a href="slab-stabilization-and-repair-techniques.html">Slab Stabilization and Repair Techniques</a></li></ul></details></li><li><a href="asphalt-overlay-environmental-burden.html">Asphalt Overlay Environmental Burden</a></li><li><a href="crack-sealing-and-chip-sealing.html">Crack Sealing and Chip Sealing</a></li><li><a href="environmental-impact-of-preservation-treatments.html">Environmental Impact of Preservation Treatments</a></li><li><a href="hot-in-place-recycling-process.html">Hot In-Place Recycling Process</a></li><li><a href="ultra-thin-bonded-wearing-course-application.html">Ultra-Thin Bonded Wearing Course Application</a></li></ul></details></li></ul></details></li><li><a href="material-testing-methods.html">LTPP Laboratory Test Methods for Pavement Materials</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binder-characterization.html">Laboratory Characterization of Asphalt Binders</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binder-rheological-testing.html">Asphalt Binder Rheological Testing</a></li><li><a href="asphalt-cement-recovery-and-testing.html">Asphalt Cement Recovery and Testing</a></li><li><a href="asphalt-viscosity-measurement.html">Asphalt Viscosity Measurement</a></li></ul></details></li><li><a href="seal-and-sealant-material-testing.html">Seal and Sealant Material Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="emulsified-asphalt-testing-procedures.html">Emulsified Asphalt Testing Procedures</a></li><li><a href="joint-sealant-evaluation-protocol.html">Joint Sealant Evaluation Protocol</a></li><li><a href="slurry-seal-testing-procedures.html">Slurry Seal Testing Procedures</a></li></ul></details></li><li><a href="aggregate-sieve-analysis-and-specific-gravity-testing.html">Aggregate Sieve Analysis and Specific Gravity Testing</a></li><li><a href="environmental-control-in-specimen-testing.html">Environmental Control in Specimen Testing</a></li><li><a href="pavement-material-sampling-and-testing.html">Pavement Material Sampling and Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="aggregate-sample-separation-protocol.html">Aggregate Sample Separation Protocol</a></li><li><a href="ltpp-subgrade-and-base-material-testing.html">LTPP Subgrade and Base Material Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-specimen-dimensional-reporting.html">LTPP Specimen Dimensional Reporting</a></li></ul></details></li><li><a href="mold-usage-in-testing-procedures.html">Mold Usage in Testing Procedures</a></li><li><a href="permeability-testing-of-unbound-granular-layers.html">Permeability Testing of Unbound Granular Layers</a></li></ul></details></li><li><a href="standardized-asphalt-concrete-testing-procedures.html">Standardized Asphalt Concrete Testing Procedures</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="resilient-modulus-testing.html">Resilient Modulus, Creep Compliance and Indirect Tensile Strength Testing of Asphalt Concrete (LTPP P07)</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="mechanical-testing-data-organization-and-analysis.html">Mechanical Test Data Files and Deformation Analysis (LTPP P07)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-testing-data-file-standards.html">Asphalt Testing Data File Standards</a></li><li><a href="body-deformation-regression-analysis.html">Body Deformation Regression Analysis</a></li><li><a href="cycle-deformation-normalization.html">Cycle Deformation Normalization</a></li><li><a href="data-averaging-for-deformation-analysis.html">Data Averaging for Deformation Analysis</a></li><li><a href="subscript-convention-for-specimen-and-cycle-numbers.html">Subscript Convention for Specimen and Cycle Numbers</a></li></ul></details></li><li><a href="axial-load-measurement.html" class="active" aria-current="page">Axial Load Measurement</a></li><li><a href="creep-testing-load-application.html">Creep Testing Load Application</a></li><li><a href="indirect-tensile-strength-calculation.html">Indirect Tensile Strength Calculation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="failure-load-determination.html">Failure Load Determination</a></li></ul></details></li></ul></details></li><li><a href="asphalt-concrete-testing-protocols.html">Asphalt Concrete Testing Protocols</a></li><li><a href="test-specimen-preparation.html">Test Specimen Preparation</a></li><li><a href="water-absorption-testing.html">Water Absorption Testing</a></li></ul></details></li><li><a href="standardized-concrete-testing-methods.html">Standardized Concrete Testing Methods</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="portland-cement-testing-protocols.html">Portland Cement Testing Protocols</a></li></ul></details></li></ul></details></li><li><a href="pavement-material-analysis-quality-control.html">Pavement Material Analysis Quality Control</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-test-assignment-and-protocol-usage.html">LTPP Test Assignment and Protocol Usage</a></li><li><a href="ltpp-test-documentation-and-reporting.html">LTPP Test Documentation and Reporting</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-laboratory-data-reporting.html">LTPP Laboratory Data Reporting</a></li><li><a href="sample-identification-and-test-documentation.html">Sample Identification and Test Documentation</a></li><li><a href="si-unit-expression-method.html">SI Unit Expression Method</a></li></ul></details></li><li><a href="pavement-layer-structure-analysis.html">Pavement Layer Structure Analysis</a></li><li><a href="sample-receipt-and-inspection-details.html">Sample Receipt and Inspection Details</a></li></ul></details></li><li><a href="sustainability-in-pavement-design.html">Sustainability in Pavement Design</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-reflectivity-impact-on-thermal-performance.html">Pavement Reflectivity Impact on Thermal Performance</a></li><li><a href="pavement-structural-responsiveness-and-fuel-efficiency.html">Pavement Structural Responsiveness and Fuel Efficiency</a></li><li><a href="permeable-pavement-stormwater-management.html">Permeable Pavement Stormwater Management</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="porous-pavement-structural-advantages.html">Porous Pavement Structural Advantages</a></li></ul></details></li></ul></details></li><li><a href="sustainability-in-pavement-life-cycle.html">Sustainability in Pavement Life Cycle</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-sustainability-practices.html">Pavement Sustainability Practices</a></li><li><a href="sustainability-measurement-and-risk-assessment.html">Sustainability Measurement and Risk Assessment</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-cost-analysis.html">Life-Cycle Cost Analysis</a></li><li><a href="pavement-life-cycle-assessment-frameworks.html">Pavement Life Cycle Assessment Frameworks</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="environmental-impact-allocation-in-pavement-systems.html">Environmental Impact Allocation in Pavement Systems</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-material-benefit-allocation.html">Recycled Material Benefit Allocation</a></li></ul></details></li></ul></details></li><li><a href="sustainable-pavement-life-cycle-analysis.html">Sustainable Pavement Life Cycle Analysis</a></li></ul></details></li></ul></details></li></ul></details></li></ul>
+</nav>
+<main class="content" id="content" tabindex="-1">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">All concepts</a><span class="crumb-sep">›</span><a href="fhwa-asphalt-pavement-guides.html">FHWA Asphalt Pavement Guides (Sustainability, Recycled Tire Rubber, LTPP Laboratory Testing)</a><span class="crumb-sep">›</span><a href="material-testing-methods.html">LTPP Laboratory Test Methods for Pavement Materials</a><span class="crumb-sep">›</span><a href="standardized-asphalt-concrete-testing-procedures.html">Standardized Asphalt Concrete Testing Procedures</a><span class="crumb-sep">›</span><a href="resilient-modulus-testing.html">Resilient Modulus, Creep Compliance and Indirect Tensile Strength Testing of Asphalt Concrete (LTPP P07)</a><span class="crumb-sep">›</span><span class="crumb-current">Axial Load Measurement</span></nav>
+<article><h1>Axial Load Measurement</h1>
+<div class="meta"><div class="part-of">Part of: <a href="resilient-modulus-testing.html">Resilient Modulus, Creep Compliance and Indirect Tensile Strength Testing of Asphalt Concrete (LTPP P07)</a> <span class="edge edge-taxonomic" title="Axial Load Measurement is a topic under Resilient Modulus, Creep Compliance and Indirect Tensile Strength Testing of Asphalt Concrete (LTPP P07).">is-subtopic-of</span></div><div class="edge-reading">Axial Load Measurement is a topic under Resilient Modulus, Creep Compliance and Indirect Tensile Strength Testing of Asphalt Concrete (LTPP P07).</div><div><a class="tag" href="index.html?q=axial-load-measurement">axial-load-measurement</a><a class="tag" href="index.html?q=deformation-monitoring">deformation-monitoring</a><a class="tag" href="index.html?q=testing-machine">testing-machine</a><a class="tag" href="index.html?q=load-cell-capacities">load-cell-capacities</a><a class="tag" href="index.html?q=closed-loop-system">closed-loop-system</a></div><div>Created 2026-11-23 · Updated 2026-12-02</div></div>
+<p>Axial load measurement is the procedure of applying and recording the axial force on asphaltic‑concrete core specimens during resilient‑modulus testing to quantify each layer’s load‑bearing response and deformation behavior [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. It is carried out on a top‑loading, closed‑loop servo‑ or electro‑hydraulic test machine that imposes repeated haversine‑shaped load pulses of roughly 0.1 s followed by a 0.9 s rest while the ram moves at a constant rate of 12–75 mm min⁻¹, with an electronic load cell positioned between the actuator and the chamber piston rod to capture the load path [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. The load cell must be sized to the expected ≈22 kN load, provide a resolution of ≤4.45 N (1 lbf) and a sensitivity of ±5 N, be calibrated at least every two weeks or after fifty tests (and monthly with a calibrated proving ring), and maintain output noise below the deformation‑sensor accuracy, with real‑time waveform display used to verify gain matching and repeatability [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>].</p>
+
+<nav class="page-toc" aria-label="On this page"><p class="page-toc-title">Contents</p><ul><li><a href="#purpose-and-quality-objectives">Purpose and quality objectives</a></li><li><a href="#scope-and-applicability">Scope and applicability</a></li><li><a href="#test-methods-and-procedures">Test methods and procedures</a></li><li><a href="#sampling-and-testing-frequency">Sampling and testing frequency</a></li><li><a href="#acceptance-criteria-and-tolerances">Acceptance criteria and tolerances</a></li><li><a href="#quality-control-and-process-monitoring">Quality control and process monitoring</a></li><li><a href="#nonconformance-and-corrective-action">Nonconformance and corrective action</a></li><li><a href="#reference-tables">Reference tables</a></li></ul></nav>
+<details class="sources-toggle"><summary>Sources (1)</summary><div class="sources-body"><a href="#ref-1">Long Term Pavement Performance Project Laboratory Materials Testing And Handling Guide (2007)</a></div></details>
+
+<h2 id="purpose-and-quality-objectives">Purpose and quality objectives</h2>
+<p>The axial load measurement performed on asphaltic‑concrete cores is used to evaluate the load‑bearing response and deformation behavior of each individual layer, thereby determining the material’s resilient‑modulus performance. The test employs a top‑loading, closed‑loop servo‑hydraulic (or electro‑hydraulic) testing machine that applies repeated haversine‑shaped load pulses of approximately 0.1 s followed by a 0.9 s rest, with the ram displaced at a constant rate of 12–75 mm/min. The load frame must be capable of handling at least 22,240 N (5,000 lbf) and the load cell must provide a resolution of 4.45 N (1 lbf) or better, with a capacity of about 22,000 N (5,000 lbf) and a sensitivity of ±5 N. Calibration of the load cell is required at least every two weeks or after fifty tests, and it shall also be monitored monthly with a calibrated proving ring or independent load cell; testing is halted if the cell is out of calibration. By maintaining these sensor and waveform specifications, the axial load magnitude and its repeatability are accurately captured, allowing reliable determination of layer thickness and resilient modulus. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p>The following figure illustrates a typical resilient modulus test setup used to capture these axial load measurements.</p>
+<!-- concept-compliance:begin fig=a35271fe n=1 -->
+<figure class="cmp-figure" id="cmp-axial-load-measurement-1">
+<img src="assets/axial-load-measurement/a35271fe7636111d0df8146867c1ccaeb37d18d0c8fdbf0bde5e47639dc452c4.jpg" alt="Load and deformation plots showing four load pulses with durations of 0.9, 0.1, and 1.0 seconds." aria-describedby="cmp-axial-load-measurement-1-ld">
+<figcaption>Typical resilient modulus test [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</figcaption>
+</figure>
+<div id="cmp-axial-load-measurement-1-ld" hidden>
+<p>The image displays two line graphs stacked vertically, plotting Load and Deformation against Time in seconds. The horizontal axis represents Time, ranging from 9.7 to 13.7 seconds. The vertical axes represent Load and Deformation respectively, with specific points labeled P_max and P_contact.</p>
+<p>The top graph shows four distinct load pulses. The first pulse has a duration of 0.9 seconds. The second pulse is much shorter, with a duration of 0.1 seconds. The third and fourth pulses are longer, with a duration of 1.0 seconds. The load rises sharply to P_max and drops to P_contact for each pulse.</p>
+<p>The bottom graph shows the corresponding deformation response. For each load pulse, the deformation rises sharply and then decays exponentially back towards zero during the unloading phase.</p>
+</div>
+<details class="cmp-longdesc">
+<summary>Text description of this figure</summary>
+<p>The image displays two line graphs stacked vertically, plotting Load and Deformation against Time in seconds. The horizontal axis represents Time, ranging from 9.7 to 13.7 seconds. The vertical axes represent Load and Deformation respectively, with specific points labeled P_max and P_contact.</p>
+<p>The top graph shows four distinct load pulses. The first pulse has a duration of 0.9 seconds. The second pulse is much shorter, with a duration of 0.1 seconds. The third and fourth pulses are longer, with a duration of 1.0 seconds. The load rises sharply to P_max and drops to P_contact for each pulse.</p>
+<p>The bottom graph shows the corresponding deformation response. For each load pulse, the deformation rises sharply and then decays exponentially back towards zero during the unloading phase.</p>
+</details>
+<!-- concept-compliance:end -->
+
+<p>The figure displays two synchronized plots of Load and Deformation versus Time (sec.) showing a series of four distinct pulses. The Load plot features sharp peaks reaching a maximum value ($P_{max}$) followed by a return to a baseline contact load ($P_{contact}$). The Deformation plot mirrors the load pulses, showing a rapid increase in deformation during the load application and a gradual recovery during the rest period.</p>
+<p><small>[1] — App. B (pp. 122–303)</small></p>
+<p>Axial load measurement is required to ensure that the testing system can apply and record the axial force with the accuracy, resolution and repeatability needed for reliable determination of layer thicknesses in asphaltic concrete cores and for resilient‑modulus testing. The machine must be a top‑loading, closed‑loop servo‑ or electro‑hydraulic tester capable of delivering a constant load at a resolution of at least 4.45 N (1 lbf) and a ram displacement rate between 12 and 75 mm min⁻¹, with a load frame capacity of no less than 22 240 N (5 000 lbf). The load cell must be calibrated to a resolution of 5 N (1 lbf) or better, sized to match the expected load range, and its output noise must remain below the deformation‑measurement accuracy. Continuous verification is required: the load cell is to be checked at least monthly with a calibrated proving ring or independent cell, and additionally at bi‑weekly intervals or after every fifty resilient‑modulus tests, with immediate re‑inspection whenever internal QC flags a problem. Testing must be halted if the load cell is out of calibration or fails to meet either the manufacturer’s tolerance or the higher‑accuracy tolerance specified for the procedure. The applied load must follow a haversine‑shaped pulse of 0.1 s duration with a 0.9 s rest, and both the generated and the system response waveforms must be displayed so the operator can adjust gains until they coincide, guaranteeing that waveform distortion or gain mismatch does not introduce error. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 122–303)</small></p>
+<h2 id="scope-and-applicability">Scope and applicability</h2>
+<p>Axial load measurement is a required element of the resilient‑modulus test; it cannot be omitted or substituted. The test mandates an electronic load cell installed between the actuator and the chamber piston rod, sized as closely as possible to the anticipated load range so that feedback response is adequate, especially for haversine loading. The cell must deliver a resolution of five newtons (one pound‑force) or better, and its output noise must stay below the accuracy of the deformation sensor. Calibration and verification are tightly controlled: the load cell must be calibrated to the tighter of the manufacturer’s tolerance or the higher‑accuracy tolerance specified for the test, and its performance must be confirmed at least once a month with a calibrated proving ring or an independent cell. In addition, a more frequent check is required—no longer than every two weeks or after fifty resilient‑modulus tests, whichever occurs first—and any quality‑control indication of non‑compliance also triggers verification. If the load cell is found out of calibration or fails to meet the applicable tolerance, testing must be stopped until corrective action restores compliance. These constraints define the only acceptable limits for axial load measurement in this procedure. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 124–303)</small></p>
+<h2 id="test-methods-and-procedures">Test methods and procedures</h2>
+<p>Axial load measurement requires a top‑loading, closed‑loop servo‑hydraulic (or electrohydraulic) testing machine capable of delivering a constant load with a resolution of at least 4.45 N, a ram displacement rate selectable between 12 and 75 mm/min, and a minimum frame capacity of 22,240 N. The machine must be equipped with a function generator that produces repeated haversine‑shaped load pulses of roughly 0.1 s duration followed by a 0.9 s rest, and the operator must adjust system gains until the displayed pulse and the specimen’s response waveforms match. An electronic load cell sized for the expected load (approximately 22 kN) is positioned between the actuator and the piston rod; the cell must have a sensitivity of ±5 N and be calibrated against a proving ring or a second calibrated cell at least every two weeks or after fifty resilient‑modulus tests, with additional verification whenever the QC/QA program flags a possible deviation. Deformation is captured with 25 mm gauge‑point extensometers (0.5 mm full‑scale travel) mounted on both faces of the specimen, and these extensometers are calibrated on the same schedule as the load cell. Load and deformation signals are recorded in real time on a digital data‑acquisition system at a minimum of 500 samples per second, logging time, temperature, load and the four deformation channels, while keeping recording noise below the deformation resolution. Testing may not proceed if the load cell fails to meet either the manufacturer’s tolerance or the higher‑accuracy tolerance required for the protocol. All pre‑conditioning and subsequent testing are conducted using the haversine‑shaped loading waveform as defined in the procedure. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p>The figure below illustrates the typical load and deformation versus time relationships observed during this testing process.</p>
+<!-- concept-compliance:begin fig=df1e8413 n=2 -->
+<figure class="cmp-figure" id="cmp-axial-load-measurement-2">
+<img src="assets/axial-load-measurement/df1e84139b13d891502f020a366b2c376372de5230c63ce9d51bb41f29a966f6.jpg" alt="Two graphs showing load and deformation versus time, illustrating a 0.1 sec load pulse, 0.9 sec recovery, and total vertical deformation." aria-describedby="cmp-axial-load-measurement-2-ld">
+<figcaption>Typical load and deformation versus time relationships [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</figcaption>
+</figure>
+<div id="cmp-axial-load-measurement-2-ld" hidden>
+<p>The image displays two graphs plotting variables against time, which runs vertically downwards. The left graph, titled Load-Time Pulse, shows a waveform representing a repeated cyclic load. The load phase lasts 0.1 sec, followed by a recovery phase, with the total cycle duration being 0.9 sec. The right graph shows Total Vertical Deformation over time, indicating a permanent deformation labeled as Delta T.</p>
+</div>
+<details class="cmp-longdesc">
+<summary>Text description of this figure</summary>
+<p>The image displays two graphs plotting variables against time, which runs vertically downwards. The left graph, titled Load-Time Pulse, shows a waveform representing a repeated cyclic load. The load phase lasts 0.1 sec, followed by a recovery phase, with the total cycle duration being 0.9 sec. The right graph shows Total Vertical Deformation over time, indicating a permanent deformation labeled as Delta T.</p>
+</details>
+<!-- concept-compliance:end -->
+
+<p>The figure displays two graphs plotting time on the vertical axis against load and deformation on the horizontal axis. The left graph illustrates a &ldquo;Load-Time Pulse&rdquo; consisting of a &ldquo;Load&rdquo; phase followed by a &ldquo;Recovery&rdquo; phase, with the total duration labeled as a &ldquo;Cycle&rdquo;. The right graph shows the corresponding &ldquo;Total Vertical Deformation&rdquo; response, where the difference between the maximum and minimum deformation during the cycle is labeled as &ldquo;ΔT&rdquo;.</p>
+<!-- concept-tabular:begin key=373caeb1 src=fhwa-hrt-07-052::tab:p301#1 -->
+<p>The table below specifies the required load capacity and accuracy for different core sample diameters.</p>
+<div class="table-scroll" role="region" aria-labelledby="ct-axial-load-measurement-1-cap" tabindex="0"><table class="ct-table" id="ct-axial-load-measurement-1" aria-describedby="ct-axial-load-measurement-1-sum">
+<caption id="ct-axial-load-measurement-1-cap">Identification and determination of thickness of individual layers within an asphaltic concrete core</caption>
+<thead>
+<tr><th id="ct-axial-load-measurement-1-h0-0" scope="col">Sample Diameter</th><th id="ct-axial-load-measurement-1-h0-1" scope="col">Maximum Load Capacity</th><th id="ct-axial-load-measurement-1-h0-2" scope="col">Required Accuracy</th></tr>
+<tr><th id="ct-axial-load-measurement-1-h1-0" scope="col">mm (inches)</th><th id="ct-axial-load-measurement-1-h1-1" scope="col">kN (lbs)</th><th id="ct-axial-load-measurement-1-h1-2" scope="col">N (lbs)</th></tr>
+</thead>
+<tbody>
+<tr><td headers="ct-axial-load-measurement-1-h0-0 ct-axial-load-measurement-1-h1-0">71 (2.8)</td><td headers="ct-axial-load-measurement-1-h0-1 ct-axial-load-measurement-1-h1-1">2.2 (500)</td><td headers="ct-axial-load-measurement-1-h0-2 ct-axial-load-measurement-1-h1-2">± 4.5 (± 1)</td></tr>
+<tr><td headers="ct-axial-load-measurement-1-h0-0 ct-axial-load-measurement-1-h1-0">152 (6.0)</td><td headers="ct-axial-load-measurement-1-h0-1 ct-axial-load-measurement-1-h1-1">22.24 (5000)</td><td headers="ct-axial-load-measurement-1-h0-2 ct-axial-load-measurement-1-h1-2">± 22.24 (± 5)</td></tr>
+</tbody>
+</table></div>
+
+<p class="ct-summary" id="ct-axial-load-measurement-1-sum">Rows list mm (inches); columns give Sample Diameter, Maximum Load Capacity (kN (lbs)), Required Accuracy (N (lbs)).</p>
+
+<p><em>Source: Long Term Pavement Performance Project Laboratory Materials Testing and Handling Guide, untitled table, p. 301.</em> [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<!-- concept-tabular:end -->
+
+<p><small>[1] — App. B (pp. 122–303)</small></p>
+<p>To obtain valid axial‑load measurements on the servo‑hydraulic test machine, the load cell must be calibrated to a resolution of 5 N (1 lbf) or finer and its performance verified regularly. During resilient‑modulus testing the cell is required to be checked at least once a month with a calibrated proving ring or an independent reference cell, and a more frequent bi‑weekly check is recommended, or after every fifty tests, using the same calibrated proving ring. The test must be stopped if the system is found out of calibration or if the load‑cell response does not satisfy either the manufacturer’s tolerance or the higher of the specified accuracy limits. Extensometers used to record deformation must be calibrated every two weeks or after each set of fifty resilient‑modulus cycles, following the manufacturer’s schedule, and they must operate within the temperature range defined for the procedure. The data‑acquisition system must maintain noise levels below the deformation‑measurement accuracy so that the sensor resolution limits are not exceeded. No explicit operator‑qualification requirements are stipulated in the referenced sections; compliance is limited to following the start‑up and quality‑control procedures prescribed for the LTPP P46 resilient‑modulus test. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 124–303)</small></p>
+<h2 id="sampling-and-testing-frequency">Sampling and testing frequency</h2>
+<p>Axial load measurement establishes the sampling point by installing an electronic load cell directly between the actuator and the chamber piston rod, ensuring the load path is captured. The quantity of load cells is defined by the required capacities for the specific test, though the document does not list exact values. The testing frequency is governed by a schedule that requires the load cell to be inspected at least every two weeks or after each set of fifty resilient‑modulus tests, with additional checks triggered by any QC/QA non‑compliance or calibration concerns. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p>The following figure illustrates a typical triaxial chamber setup featuring the external LVDTs and load cell described above.</p>
+<!-- concept-compliance:begin fig=624a7d5e n=3 -->
+<figure class="cmp-figure" id="cmp-axial-load-measurement-3">
+<img src="assets/axial-load-measurement/624a7d5e5d0b532e2376297789c2b115c599bcb5e1772035b2062d3a64c8ffbc.jpg" alt="Cross-section of a triaxial testing chamber showing the specimen, load cell, and pressure system." aria-describedby="cmp-axial-load-measurement-3-ld">
+<figcaption>Schematic cross-section of a triaxial testing chamber assembly showing the load cell, actuator, and specimen containment. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</figcaption>
+</figure>
+<div id="cmp-axial-load-measurement-3-ld" hidden>
+<p>A schematic cross-section of a triaxial testing chamber assembly. At the top, a repeated load actuator applies force through a load cell and a ball seat onto a chamber piston rod. The rod passes through an LVDT solid bracket and a cover plate sealed with O-ring seals. The cover plate is held by tie rods to a solid base. A cell pressure inlet is located on the cover plate.</p>
+<p>Inside the chamber, which is made of lexan or acrylic, a specimen is contained between a sample cap and a sample base. Both the cap and base are porous bronze discs or porous stones. The specimen is surrounded by a sample membrane. A vacuum inlet is located at the base plate level.</p>
+</div>
+<details class="cmp-longdesc">
+<summary>Text description of this figure</summary>
+<p>A schematic cross-section of a triaxial testing chamber assembly. At the top, a repeated load actuator applies force through a load cell and a ball seat onto a chamber piston rod. The rod passes through an LVDT solid bracket and a cover plate sealed with O-ring seals. The cover plate is held by tie rods to a solid base. A cell pressure inlet is located on the cover plate.</p>
+<p>Inside the chamber, which is made of lexan or acrylic, a specimen is contained between a sample cap and a sample base. Both the cap and base are porous bronze discs or porous stones. The specimen is surrounded by a sample membrane. A vacuum inlet is located at the base plate level.</p>
+</details>
+<!-- concept-compliance:end -->
+
+<p>The figure displays a vertical assembly where an electronic load cell is positioned directly between the repeated load actuator and the chamber piston rod.</p>
+<p><small>[1] — App. B (pp. 301–303)</small></p>
+<h2 id="acceptance-criteria-and-tolerances">Acceptance criteria and tolerances</h2>
+<p>Acceptance of axial load measurement hinges on meeting defined resolution, calibration, timing, and visual waveform criteria. The deformation recording system must be capable of resolving horizontal strain to 0.00025 mm and vertical strain to 0.0005 mm, with extensometers that travel a full scale of 0.5 mm. Load cells must have a capacity of 22 kN and a sensitivity of ±5 N, and they must resolve forces at 5 N or better while maintaining noise below that level. Data acquisition must sample at a minimum of 500 points per second. Extensometers are required to be calibrated at least every two weeks or after fifty tests, and load cells must be verified with a calibrated proving ring or an independent calibrated cell at least every two weeks (and monthly as stipulated), with any deviation from the manufacturer’s tolerance or the test‑specific accuracy limit causing immediate cessation of testing and recalibration. The hydraulic testing machine must generate a haversine‑shaped load pulse of approximately 0.1 s followed by a 0.9 s rest, as defined in the protocol. Acceptance is confirmed visually by displaying both the machine‑generated haversine waveform and the specimen’s response; the operator adjusts gain settings until the two waveforms overlay during preconditioning and the actual test. No further statistical limits are imposed beyond the timing and waveform‑matching requirements. Thus, compliance is demonstrated when the deformation and load resolutions, sampling rate, calibration intervals, load‑pulse timing, and visual waveform alignment all satisfy the stated numerical thresholds and visual standards; any breach of these limits invalidates the measurement. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p>The following figure illustrates the theoretical determination of maximum and minimum load and deformation.</p>
+<!-- concept-compliance:begin fig=93dc7e18 n=4 -->
+<figure class="cmp-figure" id="cmp-axial-load-measurement-4">
+<img src="assets/axial-load-measurement/93dc7e18b4e2aa39e0a7f4f0fffbd225b49233648001f919480777b615086c58.jpg" alt="Graph showing load/deformation hysteresis loop and time history of sample data points during a loading cycle." aria-describedby="cmp-axial-load-measurement-4-ld">
+<figcaption>Theoretical determination of maximum/minimum load and deformation [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</figcaption>
+</figure>
+<div id="cmp-axial-load-measurement-4-ld" hidden>
+<p>The figure displays a schematic diagram illustrating the theoretical determination of maximum and minimum load and deformation during a cycle. The horizontal axis represents LOAD/DEFORMATION, and the vertical axis represents TIME in seconds. The diagram is marked as NOT TO SCALE.</p>
+<p>On the left side, a hysteresis loop is shown. The curve starts at Cycle Initiation, moves along a path labeled LOADING to a peak labeled MAXIMUM DEFORMATION, and returns along a path labeled UNLOADING. On the right side, a vertical strip labeled SAMPLE DATA POINTS shows a dense series of data points. This strip spans from Cycle Initiation to the End of Cycle. A specific section of these points, corresponding to the last 75% of the cycle, is indicated by arrows and labeled DATA USED TO ESTABLISH MIN LOAD/DEFORMATION. The time axis is broken, showing a range from approximately 0.25 seconds to approximately 1.00 seconds, with a time interval delta T* indicated.</p>
+</div>
+<details class="cmp-longdesc">
+<summary>Text description of this figure</summary>
+<p>The figure displays a schematic diagram illustrating the theoretical determination of maximum and minimum load and deformation during a cycle. The horizontal axis represents LOAD/DEFORMATION, and the vertical axis represents TIME in seconds. The diagram is marked as NOT TO SCALE.</p>
+<p>On the left side, a hysteresis loop is shown. The curve starts at Cycle Initiation, moves along a path labeled LOADING to a peak labeled MAXIMUM DEFORMATION, and returns along a path labeled UNLOADING. On the right side, a vertical strip labeled SAMPLE DATA POINTS shows a dense series of data points. This strip spans from Cycle Initiation to the End of Cycle. A specific section of these points, corresponding to the last 75% of the cycle, is indicated by arrows and labeled DATA USED TO ESTABLISH MIN LOAD/DEFORMATION. The time axis is broken, showing a range from approximately 0.25 seconds to approximately 1.00 seconds, with a time interval delta T* indicated.</p>
+</details>
+<!-- concept-compliance:end -->
+
+<p>The figure displays a haversine-shaped load/deformation loop plotted against time, illustrating the loading and unloading phases of a test cycle.</p>
+<p><small>[1] — App. B (pp. 124–303)</small></p>
+<h2 id="quality-control-and-process-monitoring">Quality control and process monitoring</h2>
+<p>To keep axial load measurement consistent during production and construction, the system must continuously track the applied load together with horizontal and vertical deformations on both faces of the specimen, while also logging temperature and elapsed time. The deformation sensors must resolve changes as small as 0.00025 mm horizontally and 0.0005 mm vertically, and the load cell must be calibrated to a resolution of 5 N or better, with noise kept below the deformation accuracy. Real‑time data acquisition should capture at least 500 readings per second, and the equipment must be recalibrated regularly—extensometers every two weeks or after fifty tests and the load cell monthly with a proving ring—to ensure the feedback remains accurate under the expected load ranges. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 124–125)</small></p>
+<p>Process adjustments or additional testing are required whenever the load‑cell monitoring shows a deviation from the prescribed calibration schedule or tolerance limits. The load cell must be verified at least once every two weeks or after each set of fifty resilient‑modulus tests, and it must be re‑checked immediately if in‑house QC/QA results indicate non‑compliance or if any suspicion of a load‑cell problem arises. Testing must be halted if the system is found to be out of calibration or if the load cell does not meet either the manufacturer’s tolerance requirements or the higher of the two stated accuracy tolerances. These conditions trigger corrective actions or repeat testing. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 301–303)</small></p>
+<h2 id="nonconformance-and-corrective-action">Nonconformance and corrective action</h2>
+<p>When inspection or testing indicates non‑conforming work or a suspected load‑cell problem, the axial load measurement procedure mandates an immediate verification of the load cell. The load cell must be checked—using a calibrated proving ring or an additional calibrated load cell—and the testing system must be confirmed to be in calibration and to meet the required tolerance limits before any further resilient‑modulus testing can proceed. If the load cell is out of calibration or fails to meet tolerance requirements, testing must be halted until corrective actions such as recalibration or replacement restore compliance. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 301–303)</small></p>
+<!-- concept-tabular:begin section=reference-tables -->
+
+<h2 id="reference-tables">Reference tables</h2>
+<!-- concept-tabular:begin key=39cb2f91 src=fhwa-hrt-07-052::tab:p303#2 -->
+<p>Table: Both LVDT&#x27;s shall meet the following specifications:. It relates to the section <a href="#test-methods-and-procedures">Test methods and procedures</a>.</p>
+<div class="table-scroll" role="region" aria-labelledby="ct-axial-load-measurement-2-cap" tabindex="0"><table class="ct-table" id="ct-axial-load-measurement-2">
+<caption id="ct-axial-load-measurement-2-cap">Both LVDT&#x27;s shall meet the following specifications:</caption>
+<tbody>
+<tr><th scope="row">Linearity</th><td>± 25% of full scale</td></tr>
+<tr><th scope="row">Repeatability</th><td>± 1% of full scale</td></tr>
+<tr><th scope="row">Minimum Sensitivity</th><td>2 mv/v(AC) or 5 mv/v(DC)</td></tr>
+</tbody>
+</table></div>
+
+<p><em>Source: Long Term Pavement Performance Project Laboratory Materials Testing and Handling Guide, untitled table, p. 303.</em> [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<!-- concept-tabular:end -->
+
+<!-- concept-tabular:end section=reference-tables -->
+<section class="references" aria-labelledby="references-heading">
+<h2 id="references-heading">References</h2>
+<ol>
+<li id="ref-1">A. L. Simpson, P. N. Schmalzer, and G. R. Rada, &quot;Long Term Pavement Performance Project Laboratory Materials Testing And Handling Guide,&quot; MACTEC Engineering and Consulting, Inc., Rep. FHWA-HRT-07-052, 2007.</li>
+</ol>
+</section></article>
+<div id="uc-banner" role="status" title="This page is still being built and may change."><span aria-hidden="true">🚧</span> Under construction</div>
+</main>
+</div>
+<div id="lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="lb-cap"><button class="lb-close" aria-label="Close">×</button><img alt=""><div class="lb-cap" id="lb-cap"></div></div>
+<script>
+(function () {
+  var toggle = document.getElementById('navToggle');
+  var sidebar = document.getElementById('sidebar');
+  var mobile = window.matchMedia('(max-width: 760px)');
+  function setInert() { if (sidebar) { if (mobile.matches && !sidebar.classList.contains('open')) { sidebar.setAttribute('inert', ''); } else { sidebar.removeAttribute('inert'); } } }
+  setInert();
+  if (mobile.addEventListener) mobile.addEventListener('change', setInert);
+  if (toggle && sidebar) {
+    toggle.addEventListener('click', function () {
+      var open = sidebar.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        sidebar.removeAttribute('inert');
+        var first = sidebar.querySelector('input, a, summary');
+        if (first) first.focus();
+      } else {
+        setInert();
+        toggle.focus();
+      }
+    });
+    sidebar.addEventListener('click', function (e) {
+      if (e.target.closest('a') && mobile.matches) {
+        sidebar.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+        setInert();
+      }
+    });
+  }
+  var filter = document.getElementById('filter');
+  var tree = document.getElementById('tree');
+  if (filter && tree) {
+    var snapshot = new Set();
+    tree.querySelectorAll('details').forEach(function (d) { if (d.hasAttribute('open')) snapshot.add(d); });
+    filter.addEventListener('input', function () {
+      var q = filter.value.trim().toLowerCase();
+      var items = tree.querySelectorAll('li');
+      if (!q) {
+        items.forEach(function (li) { li.hidden = false; });
+        tree.querySelectorAll('details').forEach(function (d) { d.open = snapshot.has(d); });
+        return;
+      }
+      items.forEach(function (li) { li.hidden = true; });
+      tree.querySelectorAll('li > a').forEach(function (a) {
+        if (a.textContent.toLowerCase().indexOf(q) === -1) return;
+        var li = a.parentElement;
+        li.hidden = false;
+        var p = li.parentElement;
+        while (p && p !== tree) {
+          if (p.tagName === 'LI') p.hidden = false;
+          if (p.tagName === 'DETAILS') p.open = true;
+          p = p.parentElement;
+        }
+      });
+    });
+  }
+})();
+</script>
+<script>
+(function () {
+  var lb, img, cap, closeBtn, opener;
+  function capFor(el) { var f = el.closest('figure'), fc = f && f.querySelector('figcaption');
+    var p = el.closest('p'), em = p && p.querySelector('em');
+    return (fc ? fc.textContent.trim().replace(/\s*\[\d+\]$/, '') : '')
+      || (em ? em.textContent.trim() : '') || el.getAttribute('alt') || ''; }
+  function openLb(el, btn) { if (!lb) return; opener = btn; img.setAttribute('src', el.getAttribute('src'));
+    var c = capFor(el); img.setAttribute('alt', c); cap.textContent = c;
+    cap.style.display = c ? '' : 'none';
+    lb.classList.add('open'); lb.setAttribute('aria-hidden', 'false'); closeBtn.focus(); }
+  function closeLb() { if (!lb || !lb.classList.contains('open')) return; lb.classList.remove('open');
+    lb.setAttribute('aria-hidden', 'true'); img.removeAttribute('src');
+    if (opener) { opener.focus(); opener = null; } }
+  document.addEventListener('DOMContentLoaded', function () {
+    lb = document.getElementById('lightbox'); if (!lb) return;
+    img = lb.querySelector('img'); cap = lb.querySelector('.lb-cap'); closeBtn = lb.querySelector('.lb-close');
+    lb.addEventListener('click', closeLb);
+    document.querySelectorAll('article img').forEach(function (el) {
+      var c = capFor(el), btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'lb-open'; btn.textContent = 'Enlarge figure';
+      btn.setAttribute('aria-label', c ? 'Enlarge figure: ' + c : 'Enlarge figure');
+      el.insertAdjacentElement('afterend', btn);
+      btn.addEventListener('click', function () { openLb(el, btn); });
+      el.addEventListener('click', function () { openLb(el, btn); });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!lb.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLb();
+      else if (e.key === 'Tab') { e.preventDefault(); closeBtn.focus(); }
+    });
+  });
+})();
+</script>
+</body>
+</html>

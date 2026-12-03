@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test Specimen Preparation</title>
+<style>
+:root {
+  --bg: #ffffff;
+  --fg: #1c1c1c;
+  --ink: #1c1c1c;
+  --muted: #5b6472;
+  --sub: #5b6472;
+  --border: #e4e0da;
+  --line: #e4e0da;
+  --table-border: #8a857d;
+  --chip: #f1ede6;
+  --code: #f4f4f0;
+  --accent: #7a4a63;
+  --link: #2456c7;
+  --sidebar-bg: #23222a;
+  --sidebar-ink: #eae7e2;
+  --sidebar-sub: #9d97a8;
+  --sidebar-line: rgba(255, 255, 255, 0.1);
+  --sidebar-active: #c98fa8;
+  --sidebar-width: 300px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; padding: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+/* a11y: focus-visible (light content + dark sidebar) + skip link (FR-OB-14.1) */
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.sidebar :focus-visible { outline: 2px solid var(--sidebar-active); outline-offset: 2px; }
+.skip-link { position: absolute; left: -9999px; top: 0; background: var(--bg);
+  color: var(--link); padding: .5rem 1rem; border: 1px solid var(--border); z-index: 100; }
+.skip-link:focus { left: 0; }
+
+/* layout shell (adapted from example/00_table_of_contents.html) */
+.shell { display: flex; min-height: 100vh; }
+.sidebar { position: sticky; top: 0; align-self: flex-start; width: var(--sidebar-width);
+  flex: 0 0 var(--sidebar-width); height: 100vh; overflow-y: auto; background: var(--sidebar-bg);
+  color: var(--sidebar-ink); padding: 28px 20px 40px;
+  font-family: "Helvetica Neue", Arial, sans-serif; }
+.sidebar-head { margin-bottom: 18px; padding-bottom: 16px;
+  border-bottom: 1px solid var(--sidebar-line); }
+.brand-kicker { margin: 0 0 6px; letter-spacing: .14em; text-transform: uppercase;
+  font-size: .72rem; color: var(--sidebar-active); font-weight: 700; }
+.brand-title { margin: 0 0 8px; font-size: 1.1rem; line-height: 1.3; font-weight: 700;
+  color: var(--sidebar-ink); }
+.brand-count { margin: 0; font-size: .8rem; color: var(--sidebar-sub); }
+.sidebar-filter { width: 100%; padding: .5rem .7rem; margin: 0 0 16px; font: inherit;
+  font-size: .85rem; color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--sidebar-line); border-radius: 6px; }
+.sidebar-filter::placeholder { color: var(--sidebar-sub); }
+.content { flex: 1 1 auto; min-width: 0; padding: 48px 56px 120px; max-width: none; }
+.nav-toggle { display: none; }
+
+/* sidebar hierarchy tree: native <details>, indent capped for 375px (FR-OB-6.4) */
+.tree, .tree ul { list-style: none; margin: 0; padding: 0; }
+.tree li { padding: 1px 0; }
+.tree ul { margin-left: .3rem; padding-left: .6rem; border-left: 1px solid var(--sidebar-line); }
+.tree a { display: inline-block; color: var(--sidebar-sub); text-decoration: none;
+  padding: 3px 6px; border-radius: 5px; overflow-wrap: break-word; word-break: break-word; }
+.tree a:hover { color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06); }
+.tree a.active { color: var(--sidebar-ink); font-weight: 700;
+  border-left: 3px solid var(--sidebar-active); padding-left: 6px;
+  background: rgba(201, 143, 168, 0.16); }
+.tree details { display: inline; }
+.tree summary { list-style: none; cursor: pointer; color: var(--sidebar-sub);
+  user-select: none; padding: 0 4px; display: inline-block; }
+.tree summary::-webkit-details-marker { display: none; }
+.tree details[open] > summary { color: var(--sidebar-ink); }
+.tree li[hidden] { display: none; }
+
+/* content typography */
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+/* WCAG 1.4.1 (FR-OB-14.2, amended 2026-09-29): a link in running text is underlined, not
+   marked by colour alone. `:where` keeps the rule at the weight of `a`, so `sup a` and `.tag`
+   keep their own style; nav (breadcrumb, page TOC, sidebar) is chrome. */
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)) {
+  text-decoration: underline; }
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)):hover {
+  text-decoration-thickness: 2px; }
+h1 { font-size: 1.75rem; line-height: 1.25; margin: .1em 0 .4em;
+  border-bottom: 3px solid var(--accent); padding-bottom: .35em; color: var(--ink); }
+h2 { font-size: 1.25rem; color: var(--accent); margin-top: 2rem; padding-bottom: .3rem;
+  border-bottom: 1px solid var(--border); }
+h3 { font-size: 1.05rem; color: var(--sub); }
+p, li { color: var(--ink); }
+blockquote { margin: 1rem 0; padding: .1rem 1rem; border-left: 3px solid var(--border);
+  color: var(--muted); }
+hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+code { background: var(--code); padding: .1em .35em; border-radius: 4px; font-size: .9em; }
+pre { background: var(--code); padding: .75rem 1rem; border-radius: 6px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+
+/* tables keep display:table; each sits in a focusable, named div.table-scroll region that
+   scrolls instead (FR-OB-5.1, amended 2026-09-28) */
+table { border-collapse: collapse; }
+div.table-scroll { overflow-x: auto; margin: 1rem 0; }
+div.table-scroll:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+th, td { border: 1px solid var(--table-border); padding: .35rem .65rem; text-align: left; }
+th { background: var(--chip); color: var(--fg); }
+caption { text-align: left; font-weight: 600; padding-bottom: .35rem; color: var(--fg); }
+
+/* images capped to the content column (FR-OB-3.4) */
+img { max-width: 100%; height: auto; display: block; margin: 1rem 0;
+  border: 1px solid var(--border); border-radius: 4px; }
+article img { max-width: 100%; height: auto; }
+figure { margin: 1.4em 0; }
+figcaption { font-size: .86rem; color: var(--sub); margin-top: .5em; font-style: italic; }
+
+/* concept-viewer content classes, retuned to the light content palette */
+nav { margin-bottom: 1.5rem; font-size: .9rem; }
+.muted { color: var(--muted); }
+.meta { margin: .25rem 0 1.75rem; padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--border); font-size: .85rem; color: var(--muted); }
+.meta div { margin-top: .2rem; }
+.tag { display: inline-block; background: var(--chip); border: 1px solid var(--border);
+  border-radius: 999px; padding: 0 .6em; font-size: .74rem; color: var(--muted);
+  margin: 0 .15rem .15rem 0; white-space: nowrap; }
+a.tag:hover { text-decoration: none; color: var(--fg); border-color: var(--muted); }
+.src { font-size: .78em; color: var(--muted); }
+a.src { color: var(--link); }
+.missing { color: var(--muted); border-bottom: 1px dotted var(--muted); cursor: help; }
+.breadcrumb { color: var(--muted); }
+.breadcrumb a { color: var(--link); }
+.breadcrumb .crumb-sep { margin: 0 .35em; color: var(--muted); }
+.breadcrumb .crumb-current { color: var(--fg); }
+.part-of { color: var(--muted); }
+.part-of::before { content: "\2193 "; }
+.subconcepts { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts::before { content: "\25b8 "; }
+
+/* citation rules */
+sup a { text-decoration: none; color: var(--link); }
+.references { margin-top: 2.5rem; font-size: .9rem; }
+.references li { margin: .35rem 0; overflow-wrap: anywhere; }
+.references li:target { background: var(--chip); outline: 2px solid var(--accent); }
+.page-toc { border: 1px solid var(--border); border-radius: 6px; padding: .55rem .9rem;
+  margin: 1.25rem 0 1.75rem; background: var(--chip); font-size: .9rem; }
+.page-toc-title { margin: 0 0 .3rem; font-size: .72rem; text-transform: uppercase;
+  letter-spacing: .05em; color: var(--muted); }
+.page-toc ul { margin: 0; padding-left: 1.15rem; }
+.page-toc ul ul { padding-left: 1rem; }
+.page-toc li { margin: .12rem 0; }
+.sources-toggle { margin: .2rem 0; }
+.sources-toggle > summary { cursor: pointer; color: var(--muted); }
+.sources-toggle > summary:hover { color: var(--fg); }
+.sources-body { margin-top: .35rem; }
+.subconcepts-toggle { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts-toggle > summary { cursor: pointer; }
+.subconcepts-body { margin-top: .4rem; }
+
+/* responsive: off-canvas sidebar */
+@media (max-width: 900px) {
+  .content { padding: 40px 24px 100px; max-width: 100%; }
+}
+@media (max-width: 760px) {
+  .nav-toggle { display: block; position: fixed; top: 14px; left: 14px; z-index: 40;
+    background: var(--sidebar-bg); color: var(--sidebar-ink); border: none;
+    border-radius: 20px; padding: 10px 16px; font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: .85rem; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+  .shell { display: block; }
+  .sidebar { position: fixed; top: 0; left: 0; height: 100vh; z-index: 30;
+    transform: translateX(-100%); transition: transform .2s ease;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.3); }
+  .sidebar.open { transform: translateX(0); }
+  .content { padding: 84px 20px 100px; }
+}
+
+/* print */
+@media print {
+  .sidebar, .nav-toggle { display: none; }
+  .shell { display: block; }
+  .content { padding: 0; max-width: 100%; }
+}
+
+/* reduced motion (FR-OB-14.3) */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; animation: none !important; }
+}
+/* figures: neat max size + centered, with its caption; click-to-zoom lightbox overlay.
+   Inert on figure-free pages (no `article img` -> no handlers). Self-contained, no loads. */
+article img { max-width: 100%; max-height: 20rem; width: auto; height: auto;
+  margin: 1.1rem auto; display: block; cursor: zoom-in; border-radius: 6px;
+  border: 1px solid rgba(128,128,128,.28); }
+article p:has(img) { text-align: center; }
+article p:has(img) em { color: var(--sub); font-size: .9rem; line-height: 1.5; }
+#lightbox { position: fixed; inset: 0; z-index: 3000; display: none;
+  flex-direction: column; align-items: center; justify-content: center; gap: 1.1rem;
+  padding: 3rem 1.5rem; background: rgba(0,0,0,.9); cursor: zoom-out; }
+#lightbox.open { display: flex; }
+#lightbox img { max-width: 94vw; max-height: 80vh; width: auto; height: auto;
+  object-fit: contain; border-radius: 4px; box-shadow: 0 8px 44px rgba(0,0,0,.6); }
+#lightbox .lb-cap { color: #f1f1f1; max-width: 58rem; text-align: center;
+  font-size: .95rem; line-height: 1.5; }
+#lightbox .lb-close { position: fixed; top: .6rem; right: 1rem; color: #fff;
+  font: 400 2.2rem/1 system-ui, sans-serif; background: none; border: 0;
+  cursor: pointer; opacity: .85; }
+#lightbox .lb-close:focus-visible { outline: 2px solid #ffffff; }
+/* concept-compliance figures (FR-OB-14.8): the image centred and capped by `article img`; the
+   figcaption styled as the `<p><img><em>` caption line; the long description a native
+   disclosure (ring: :focus-visible). */
+figure.cmp-figure { text-align: center; }
+figure.cmp-figure figcaption { color: var(--sub); font-size: .9rem; line-height: 1.5;
+  font-style: italic; }
+details.cmp-longdesc > summary { cursor: pointer; color: var(--muted); }
+/* the lightbox opener LIGHTBOX_JS puts after each image: a native button, shown while it has
+   keyboard focus (mouse users click the image, as before) */
+.lb-open { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.lb-open:focus-visible { position: static; display: block; width: auto; height: auto;
+  margin: 0 auto 1rem; padding: .2rem .7rem; overflow: visible; clip-path: none;
+  font: inherit; font-size: .85rem; color: var(--link); background: var(--bg);
+  border: 1px solid var(--border); border-radius: 4px; cursor: zoom-in; }
+
+/* FR-MH-5.1: parent_relation typed-edge chip + reading sub-line (md->html reverse builder) */
+.edge { display: inline-block; margin-left: .5em; padding: 0 .55em; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--chip); color: var(--muted);
+  font-size: .72rem; white-space: nowrap; vertical-align: baseline; }
+.edge-taxonomic { border-color: #6b7fd7; color: #4a5fc0; }
+.edge-evaluative { border-color: #d78f6b; color: #b5673f; }
+.edge-attributive { border-color: #6bb2d7; color: #3f86b5; }
+.edge-compositional { border-color: #7ac07a; color: #4a9a4a; }
+.edge-causal { border-color: #c07a9a; color: #a04a72; }
+.edge-reading { font-size: .8rem; color: var(--muted); font-style: italic; margin-top: .15rem; }
+
+/* FR-MH-17: per-page under-construction badge (md->html reverse builder) */
+#uc-banner{position:fixed;top:14px;right:14px;z-index:100000;display:inline-flex;align-items:center;
+  gap:.45em;padding:.5em .9em;background:#ffcf33;color:#1a1a1a;border:2px solid #1a1a1a;border-radius:10px;
+  font:700 .82rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:.03em;
+  text-transform:uppercase;box-shadow:0 3px 12px rgba(0,0,0,.28);pointer-events:none;user-select:none}
+@media (prefers-reduced-motion:no-preference){#uc-banner{animation:uc-bob 1.8s ease-in-out infinite}
+  @keyframes uc-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}}
+@media (max-width:760px){#uc-banner{top:10px;right:10px;font-size:.72rem;padding:.4em .7em}}
+</style>
+</head>
+<body>
+<!-- Generated by output-builder 1.0 from corpus: /private/var/folders/xw/2czr5dw570s6ch6fmb3rxllh0000gn/T/tmp.4Ih7Ms1p2U -->
+<a class="skip-link" href="#content">Skip to content</a>
+<button id="navToggle" class="nav-toggle" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">&#9776; Concepts</button>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Concept hierarchy">
+<div class="sidebar-head">
+<p class="brand-kicker">Wiki</p>
+<p class="brand-title">Concepts</p>
+<p class="brand-count">91 concepts</p>
+</div>
+<input id="filter" class="sidebar-filter" type="search" aria-label="Filter concepts by title, tag, or alias" placeholder="Filter concepts…">
+<ul class="tree" id="tree"><li><a href="fhwa-asphalt-pavement-guides.html">FHWA Asphalt Pavement Guides (Sustainability, Recycled Tire Rubber, LTPP Laboratory Testing)</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="sustainable-pavement-materials-and-mixtures.html">Sustainable Pavement Materials and Mixtures</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binders-and-mixtures.html">Asphalt Binders and Mixtures</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-production-and-utilization.html">Asphalt Production and Utilization</a></li><li><a href="binder-content-optimization-in-asphalt-mix-design.html">Binder Content Optimization in Asphalt Mix Design</a></li><li><a href="gtr-modified-asphalt-binder-design.html">GTR Modified Asphalt Binder Design</a></li><li><a href="reclaimed-asphalt-material-utilization-in-mixture-design.html">Reclaimed Asphalt Material Utilization in Mixture Design</a></li><li><a href="warm-mix-asphalt-production-management.html">Warm-Mix Asphalt Production Management</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="warm-mix-asphalt-production-technologies.html">Warm-Mix Asphalt Production Technologies</a></li></ul></details></li></ul></details></li><li><a href="sustainable-aggregate-selection-and-material-processing.html">Sustainable Aggregate Selection and Material Processing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-concrete-aggregate-properties-and-applications.html">Recycled Concrete Aggregate Properties and Applications</a></li></ul></details></li><li><a href="sustainable-concrete-mix-design.html">Sustainable Concrete Mix Design</a></li></ul></details></li><li><a href="sustainable-pavement-construction.html">Sustainable Pavement Construction</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="construction-emissions.html">Construction Emissions</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="construction-traffic-delays-and-emissions.html">Construction Traffic Delays and Emissions</a></li><li><a href="energy-efficiency-in-pavement-construction.html">Energy Efficiency in Pavement Construction</a></li></ul></details></li><li><a href="nondestructive-testing-in-asphalt-pavement-quality-assurance.html">Nondestructive Testing in Asphalt Pavement Quality Assurance</a></li><li><a href="pavement-construction-noise-and-emissions.html">Pavement Construction Noise and Emissions</a></li><li><a href="timely-joint-sawing.html">Timely Joint Sawing</a></li><li><a href="two-lift-paving-environmental-sustainability.html">Two-Lift Paving Environmental Sustainability</a></li></ul></details></li><li><a href="pavement-maintenance-rehabilitation-and-end-of-life.html">Pavement Maintenance, Rehabilitation and End of Life</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-end-of-life-options.html">Concrete Pavement End-of-Life Options</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-reuse.html">Concrete Pavement Reuse</a></li></ul></details></li><li><a href="foamed-asphalt-recycling-technique.html">Foamed Asphalt Recycling Technique</a></li><li><a href="sustainable-pavement-maintenance-practices.html">Sustainable Pavement Maintenance Practices</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-preservation-and-rehabilitation.html">Concrete Pavement Preservation and Rehabilitation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="bonding-quality-in-concrete-overlays.html">Bonding Quality in Concrete Overlays</a></li><li><a href="diamond-grinding-surface-texture-enhancement.html">Diamond Grinding Surface Texture Enhancement</a></li><li><a href="dowel-bar-load-transfer-enhancement.html">Dowel Bar Load Transfer Enhancement</a></li><li><a href="drainable-material-use-in-pavement-maintenance.html">Drainable Material Use in Pavement Maintenance</a></li><li><a href="slab-stabilization-and-repair-techniques.html">Slab Stabilization and Repair Techniques</a></li></ul></details></li><li><a href="asphalt-overlay-environmental-burden.html">Asphalt Overlay Environmental Burden</a></li><li><a href="crack-sealing-and-chip-sealing.html">Crack Sealing and Chip Sealing</a></li><li><a href="environmental-impact-of-preservation-treatments.html">Environmental Impact of Preservation Treatments</a></li><li><a href="hot-in-place-recycling-process.html">Hot In-Place Recycling Process</a></li><li><a href="ultra-thin-bonded-wearing-course-application.html">Ultra-Thin Bonded Wearing Course Application</a></li></ul></details></li></ul></details></li><li><a href="material-testing-methods.html">LTPP Laboratory Test Methods for Pavement Materials</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binder-characterization.html">Laboratory Characterization of Asphalt Binders</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binder-rheological-testing.html">Asphalt Binder Rheological Testing</a></li><li><a href="asphalt-cement-recovery-and-testing.html">Asphalt Cement Recovery and Testing</a></li><li><a href="asphalt-viscosity-measurement.html">Asphalt Viscosity Measurement</a></li></ul></details></li><li><a href="seal-and-sealant-material-testing.html">Seal and Sealant Material Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="emulsified-asphalt-testing-procedures.html">Emulsified Asphalt Testing Procedures</a></li><li><a href="joint-sealant-evaluation-protocol.html">Joint Sealant Evaluation Protocol</a></li><li><a href="slurry-seal-testing-procedures.html">Slurry Seal Testing Procedures</a></li></ul></details></li><li><a href="aggregate-sieve-analysis-and-specific-gravity-testing.html">Aggregate Sieve Analysis and Specific Gravity Testing</a></li><li><a href="environmental-control-in-specimen-testing.html">Environmental Control in Specimen Testing</a></li><li><a href="pavement-material-sampling-and-testing.html">Pavement Material Sampling and Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="aggregate-sample-separation-protocol.html">Aggregate Sample Separation Protocol</a></li><li><a href="ltpp-subgrade-and-base-material-testing.html">LTPP Subgrade and Base Material Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-specimen-dimensional-reporting.html">LTPP Specimen Dimensional Reporting</a></li></ul></details></li><li><a href="mold-usage-in-testing-procedures.html">Mold Usage in Testing Procedures</a></li><li><a href="permeability-testing-of-unbound-granular-layers.html">Permeability Testing of Unbound Granular Layers</a></li></ul></details></li><li><a href="standardized-asphalt-concrete-testing-procedures.html">Standardized Asphalt Concrete Testing Procedures</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="resilient-modulus-testing.html">Resilient Modulus, Creep Compliance and Indirect Tensile Strength Testing of Asphalt Concrete (LTPP P07)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="mechanical-testing-data-organization-and-analysis.html">Mechanical Test Data Files and Deformation Analysis (LTPP P07)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-testing-data-file-standards.html">Asphalt Testing Data File Standards</a></li><li><a href="body-deformation-regression-analysis.html">Body Deformation Regression Analysis</a></li><li><a href="cycle-deformation-normalization.html">Cycle Deformation Normalization</a></li><li><a href="data-averaging-for-deformation-analysis.html">Data Averaging for Deformation Analysis</a></li><li><a href="subscript-convention-for-specimen-and-cycle-numbers.html">Subscript Convention for Specimen and Cycle Numbers</a></li></ul></details></li><li><a href="axial-load-measurement.html">Axial Load Measurement</a></li><li><a href="creep-testing-load-application.html">Creep Testing Load Application</a></li><li><a href="indirect-tensile-strength-calculation.html">Indirect Tensile Strength Calculation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="failure-load-determination.html">Failure Load Determination</a></li></ul></details></li></ul></details></li><li><a href="asphalt-concrete-testing-protocols.html">Asphalt Concrete Testing Protocols</a></li><li><a href="test-specimen-preparation.html" class="active" aria-current="page">Test Specimen Preparation</a></li><li><a href="water-absorption-testing.html">Water Absorption Testing</a></li></ul></details></li><li><a href="standardized-concrete-testing-methods.html">Standardized Concrete Testing Methods</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="portland-cement-testing-protocols.html">Portland Cement Testing Protocols</a></li></ul></details></li></ul></details></li><li><a href="pavement-material-analysis-quality-control.html">Pavement Material Analysis Quality Control</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-test-assignment-and-protocol-usage.html">LTPP Test Assignment and Protocol Usage</a></li><li><a href="ltpp-test-documentation-and-reporting.html">LTPP Test Documentation and Reporting</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-laboratory-data-reporting.html">LTPP Laboratory Data Reporting</a></li><li><a href="sample-identification-and-test-documentation.html">Sample Identification and Test Documentation</a></li><li><a href="si-unit-expression-method.html">SI Unit Expression Method</a></li></ul></details></li><li><a href="pavement-layer-structure-analysis.html">Pavement Layer Structure Analysis</a></li><li><a href="sample-receipt-and-inspection-details.html">Sample Receipt and Inspection Details</a></li></ul></details></li><li><a href="sustainability-in-pavement-design.html">Sustainability in Pavement Design</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-reflectivity-impact-on-thermal-performance.html">Pavement Reflectivity Impact on Thermal Performance</a></li><li><a href="pavement-structural-responsiveness-and-fuel-efficiency.html">Pavement Structural Responsiveness and Fuel Efficiency</a></li><li><a href="permeable-pavement-stormwater-management.html">Permeable Pavement Stormwater Management</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="porous-pavement-structural-advantages.html">Porous Pavement Structural Advantages</a></li></ul></details></li></ul></details></li><li><a href="sustainability-in-pavement-life-cycle.html">Sustainability in Pavement Life Cycle</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-sustainability-practices.html">Pavement Sustainability Practices</a></li><li><a href="sustainability-measurement-and-risk-assessment.html">Sustainability Measurement and Risk Assessment</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-cost-analysis.html">Life-Cycle Cost Analysis</a></li><li><a href="pavement-life-cycle-assessment-frameworks.html">Pavement Life Cycle Assessment Frameworks</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="environmental-impact-allocation-in-pavement-systems.html">Environmental Impact Allocation in Pavement Systems</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-material-benefit-allocation.html">Recycled Material Benefit Allocation</a></li></ul></details></li></ul></details></li><li><a href="sustainable-pavement-life-cycle-analysis.html">Sustainable Pavement Life Cycle Analysis</a></li></ul></details></li></ul></details></li></ul></details></li></ul>
+</nav>
+<main class="content" id="content" tabindex="-1">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">All concepts</a><span class="crumb-sep">›</span><a href="fhwa-asphalt-pavement-guides.html">FHWA Asphalt Pavement Guides (Sustainability, Recycled Tire Rubber, LTPP Laboratory Testing)</a><span class="crumb-sep">›</span><a href="material-testing-methods.html">LTPP Laboratory Test Methods for Pavement Materials</a><span class="crumb-sep">›</span><a href="standardized-asphalt-concrete-testing-procedures.html">Standardized Asphalt Concrete Testing Procedures</a><span class="crumb-sep">›</span><span class="crumb-current">Test Specimen Preparation</span></nav>
+<article><h1>Test Specimen Preparation</h1>
+<div class="meta"><div class="part-of">Part of: <a href="standardized-asphalt-concrete-testing-procedures.html">Standardized Asphalt Concrete Testing Procedures</a> <span class="edge edge-taxonomic" title="Test Specimen Preparation is a topic under Standardized Asphalt Concrete Testing Procedures.">is-subtopic-of</span></div><div class="edge-reading">Test Specimen Preparation is a topic under Standardized Asphalt Concrete Testing Procedures.</div><div><a class="tag" href="index.html?q=test-specimen-preparation">test-specimen-preparation</a><a class="tag" href="index.html?q=specimen-thickness">specimen-thickness</a><a class="tag" href="index.html?q=loading-configuration">loading-configuration</a><a class="tag" href="index.html?q=specimen-alignment">specimen-alignment</a><a class="tag" href="index.html?q=testing-standards">testing-standards</a></div><div>Created 2026-11-23 · Updated 2026-12-01</div></div>
+<p>Test specimen preparation is the systematic conditioning of asphaltic‑concrete cores so that their geometry, density and surface condition faithfully represent a single pavement layer and the subsequent mechanical tests measure true material performance rather than artefacts [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. The process trims each core to a nominal 102 mm diameter and 63.5 mm height, verifies the diameter within a 97.8‑105.4 mm tolerance, controls thickness (minimum 25 mm, maximum 51 mm for resilient‑modulus), compacts to 7 ± 1 % air voids, and inspects vertical faces for smoothness and the absence of cracks [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. Alignment of the loading axis with the traffic‑direction marker, centering of the bonded interface, and confirmation that loading faces are parallel within 0.127 mm and free of gaps longer than 19 mm guarantee uniform stress transfer and repeatable test results [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>].</p>
+
+<nav class="page-toc" aria-label="On this page"><p class="page-toc-title">Contents</p><ul><li><a href="#purpose-and-quality-objectives">Purpose and quality objectives</a></li><li><a href="#scope-and-applicability">Scope and applicability</a></li><li><a href="#test-methods-and-procedures">Test methods and procedures</a></li><li><a href="#sampling-and-testing-frequency">Sampling and testing frequency</a></li><li><a href="#acceptance-criteria-and-tolerances">Acceptance criteria and tolerances</a></li><li><a href="#quality-control-and-process-monitoring">Quality control and process monitoring</a></li><li><a href="#nonconformance-and-corrective-action">Nonconformance and corrective action</a></li><li><a href="#documentation-and-reporting">Documentation and reporting</a></li></ul></nav>
+<details class="sources-toggle"><summary>Sources (1)</summary><div class="sources-body"><a href="#ref-1">Long Term Pavement Performance Project Laboratory Materials Testing And Handling Guide (2007)</a></div></details>
+
+<h2 id="purpose-and-quality-objectives">Purpose and quality objectives</h2>
+<p>Test specimen preparation is used to control the geometric and material uniformity of asphaltic‑concrete cores so that subsequent mechanical testing reflects the true performance of the pavement material.  Each core must be trimmed to a nominal 102 mm diameter and a height of 63.5 mm, with the actual diameter verified at mid‑height in two orthogonal directions, averaged, and kept within the 97.8‑to‑105.4 mm tolerance.  The thickness of the specimen is required to be at least 25 mm for layer‑specific tests and, for resilient‑modulus specimens, no greater than about 51 mm; the final thickness is measured to the nearest 0.25 mm by averaging four perimeter measurements taken a short distance from the edge.  Compaction is performed to achieve an air‑void content of 7 ± 1 percent, and the bulk specific gravity of each core is recorded so that the three specimens with the closest values can be selected, ensuring consistent material density.  Surface integrity is also controlled: vertical surfaces must be smooth and uniform, free of visible cracks, and the top and bottom faces must be true; any projections or depressions that prevent continuous contact with the loading strips over more than 19 mm require the core to be re‑oriented or rejected.  Alignment of the loading axis is established by marking the diametral axis with a loading‑head contact template, keeping the axis parallel to the traffic‑direction indicator, and rotating it if the loading surfaces taper by more than 0.127 mm.  Finally, the bonded interface of the specimen is positioned centrally between the loading block and the loading head and must remain parallel to the head on the overlay concrete, guaranteeing that the applied load is transferred uniformly and that test results are repeatable. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 102–128), App. D (p. 446)</small></p>
+<p>Test specimen preparation is designed to guarantee that each laboratory core faithfully represents a single asphalt‑concrete layer and that the subsequent mechanical tests measure material properties rather than artefacts of the specimen. The procedure requires the core to be cut to a nominal 102 mm diameter and 63.5 mm height, with the diameter verified to the nearest 0.25 mm by averaging orthogonal mid‑height measurements and accepted only if it falls between 97.8 mm and 105.4 mm. Thickness must be uniform, measured to the nearest 0.25 mm by averaging four quarter‑point readings, and limited to 51 mm; when the in‑place layer exceeds 76 mm a mid‑layer core is taken. The compacted mixture is required to achieve 7 ± 1 percent air voids, and the specimen is stored for 72 to 96 hours before testing. Surface quality is controlled by insisting on smooth, uniform vertical faces, rejecting any core that is deformed, cracked, or thinner than 25 mm, and removing surface treatments. The diametral marks on opposite faces must lie in the same vertical plane and be aligned with the traffic‑direction symbol using a loading‑head contact template; the loading axis is rotated if the faces taper more than 0.127 mm or if a gap larger than 19 mm exists between the specimen and the loading strips. Large aggregate particles and surface voids are avoided during loading, and the specimen must be fully seated with load‑strip alignment marks centered. For resilient‑modulus, indirect‑tensile, and creep tests the extensometers must remain stable, with drift limits of 50 µε over 100 seconds for the former two and 10 µε for creep, confirming equilibrium at test temperature. Finally, the bonded interface is secured in the loading block and centered relative to the loading head, which must rest parallel to the interface, ensuring consistent, repeatable stress distribution. By enforcing these dimensional, geometric, and alignment criteria the preparation step eliminates potential problems such as non‑uniform thickness, excessive or uneven voids, misaligned loading axes, size bias, surface irregularities, tapered faces, and unstable measurement conditions that could otherwise distort test results. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 102–128), App. D (p. 446)</small></p>
+<h2 id="scope-and-applicability">Scope and applicability</h2>
+<p>Test Specimen Preparation is intended for asphaltic concrete materials, including asphalt‑treated mixtures, when a single pavement layer is to be evaluated in the laboratory. The protocol covers both laboratory‑produced specimens and field‑extracted cores. For laboratory specimens the mixture is placed in a 60 °C oven for 16 hours, then heated to 135 °C for 2 hours before compacting to an air‑void content of approximately 7 % ± 1 %. The compacted material is molded to a nominal 102 mm diameter and 63.5 mm height, with any aggregate larger than 25.4 mm removed, and the specimens are stored for 72–96 hours before being divided into dry and pre‑conditioned groups. When cores are taken from existing pavement, each core must contain a single AC layer that is at least 25 mm thick; layers thinner than this or thin surface treatments are discarded. If a layer consists of several lifts placed under the same contract specification, the lifts may be treated as a single specimen. The core is sawn with a water‑cooled masonry saw, preserving the traffic‑direction orientation, and the resulting specimen must have smooth, uniform vertical faces without visible cracks. For resilient‑modulus testing the specimen thickness may not exceed 51 mm; if the in‑situ layer is 76 mm or thicker, a 51‑mm specimen is obtained from the middle of the layer. Thickness is measured to the nearest 0.25 mm by averaging four readings taken at quarter‑point locations 13–25 mm from the edge. The diametral axis of the specimen is marked with a loading‑head contact template and aligned with the traffic‑direction symbol; the axis may be rotated to avoid large aggregates, surface voids, or when the loaded faces taper by more than 0.127 mm. Load‑strip alignment marks must be centered and the contact surfaces must be free of gaps longer than about 19 mm; otherwise the axis is rotated or the specimen rejected. The procedure is required whenever the specimen is loaded for resilient‑modulus, indirect‑tensile strength, or creep‑compliance tests at controlled temperatures, and extensometer drift limits of 50 µε over 100 seconds for the first two tests and 10 µε over 100 seconds for creep compliance must be verified. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 102–128)</small></p>
+<p>Test specimen preparation is a mandatory step for every core prior to any mechanical testing, particularly for diametral testing. The procedure begins with a precise determination of the specimen diameter: measurements are taken at mid‑height along two orthogonal axes, each rounded to the nearest 0.25 mm, and the two values are averaged. If the averaged diameter falls outside the allowable interval of 97.8 mm to 105.4 mm, the specimen is deemed unsuitable and must be rejected or re‑cored; thus preparation is required and never optional for out‑of‑tolerance specimens. Following the size verification, the diametral axis to be loaded must be marked using the prescribed loading‑head contact template and aligned parallel to the traffic‑direction symbol (or “T”) applied during field coring. A slight rotation of this marked axis is permissible when it is necessary to keep the loading strips clear of oversized aggregate or surface voids, but this adjustment becomes compulsory if the loading surfaces taper more than 0.127 mm from parallel. In such cases the rotation is required to meet the alignment tolerance, while any other deviation from the prescribed steps renders the preparation inappropriate. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (p. 126)</small></p>
+<h2 id="test-methods-and-procedures">Test methods and procedures</h2>
+<p>Test specimen preparation follows the LTPP protocols P01‑P03 and employs the compaction methods specified in AASHTO T245, T247, or the preferred ASTM D3387. The required apparatus includes compaction equipment, a vacuum container, balance, temperature‑controlled water baths, a freezer, aluminum pans, a forced‑air oven, a loading jack or hydraulic testing machine, steel loading strips, a recording device, a loading‑head contact template, a loading block, mirrors, and horizontal extensometers. Eight cylindrical specimens are produced with a nominal diameter of 102 mm and a height of 63.5 mm; aggregates larger than 25.4 mm are scalped, the mix is placed in an aluminum pan of 485‑645 cm², cooled at room temperature for 2 ± 0.5 h, cured for 16 h at 60 °C, reheated for 2 h at 135 °C, and then compacted to achieve 7 ± 1 % air voids. After extraction the specimens are cooled, diametral lines are scribed with a centering device, and they are stored for 72‑96 h at room temperature. Bulk and maximum specific gravity determinations are performed in accordance with LTPP P02 and P03, thickness is measured as required by LTPP P01, and air‑void content is calculated using AASHTO T269. The specimens are then divided into two subsets with comparable average air voids; one subset is tested dry after a 2‑hour soak at 25 °C, while the other is pre‑conditioned according to the saturation protocol, with additional samples used to adjust vacuum pressure if the target saturation is not reached. Cores that are deformed or exhibit visible cracks are rejected, and the remaining cores must have smooth, uniform vertical surfaces. Individual layers are cut from the core with a water‑cooled masonry saw, the traffic‑direction symbol is marked on each piece, and any layer thinner than 25 mm is discarded. From the pool of candidate specimens the three with the closest bulk specific gravities are selected for testing. For resilient‑modulus testing, specimens are cut to a thickness not exceeding 51 mm; when the asphalt concrete layer is 76 mm or thicker the 51‑mm specimen is taken from the mid‑section. Prior to testing each specimen’s thickness is measured to the nearest 0.25 mm by averaging four readings taken at quarter‑point locations 13 to 25 mm inward from the edge. The specimen diameter is measured at mid‑height along the traffic‑parallel axis and the perpendicular axis, each to the nearest 0.25 mm, and the two values are averaged; acceptable diameters range from 97.8 mm to 105.4 mm, with specimens outside this range rejected or re‑cored. The loading‑head contact template is used to mark the diametral axis, which must be parallel to the traffic‑direction arrow or “T” marked during coring; the axis may be rotated if oversized aggregate or a surface void would be struck, and rotation is mandatory when the loading surfaces taper more than 0.127 mm from parallel. The specimen is then secured in the loading block so that the bonded interface is centered between the block edge and the loading head edge, and the loading head is aligned parallel to the bonded interface on the overlay concrete portion. At the test temperature the specimen is inserted into the loading device, the load‑strip alignment mark is matched to the loading strips, and the front‑face markings are verified as centered on the top and bottom strips, using a mirror to check the rear face if necessary. The contact surface between specimen and loading strips must be free of projections or depressions that create a non‑contact gap longer than 19 mm; when such gaps occur the test axis is rotated or the specimen is rejected, with machinist’s dye employed to verify contact and the condition recorded using Code 39. Finally, the horizontal extensometers are checked for stability, defined as less than 50 microstrain drift over 100 seconds for resilient‑modulus and indirect‑tensile tests (or less than 10 microstrain for creep compliance), before any load is applied. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 102–128), App. D (p. 446)</small></p>
+<p>To obtain valid results from test specimen preparation, the laboratory must maintain strict environmental conditions. The conditioning water bath must be capable of holding a temperature of 60 ± 1 °C (140 ± 1.8 °F), the freezer used for storage must be kept at –18 ± 3 °C (0 ± 5 °F), and the forced‑air draft oven employed for curing must also be controlled at 60 ± 1 °C (140 ± 1.8 °F). All measurement devices, including balances, must conform to the referenced AASHTO and ASTM methods, such as those described in AASHTO T166, although the source does not detail any particular calibration routine. Prior to any temperature‑specific testing, the horizontal extensometers must be verified for stability; their drift must not exceed fifty microstrain over a hundred‑second interval for resilient‑modulus and indirect‑tensile tests, and must remain within ten microstrain over the same period for creep‑compliance tests. The documentation does not prescribe explicit calibration procedures nor does it specify operator qualification requirements, indicating that compliance with the cited standards and the stated environmental tolerances constitutes the primary control framework for valid specimen preparation. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 102–128)</small></p>
+<h2 id="sampling-and-testing-frequency">Sampling and testing frequency</h2>
+<p>To achieve a representative set of test specimens the material must first be identified by a specific location and sample number, and cores are taken from a single, continuous area of the test section—whether from the start, middle, or end—so that all candidates reflect the same construction conditions. After the cores are extracted, any aggregate larger than 25.4 mm is removed and layers thinner than 25 mm, as well as surface treatments, are discarded to ensure that only suitable material remains. The remaining material is then molded into cylindrical specimens of 102 mm diameter and 63.5 mm height, or, when the asphalt‑concrete layer exceeds roughly 76 mm, a 51‑mm thick specimen is sawn from the middle of that layer to capture the bulk properties. Each specimen’s thickness is verified to the nearest 0.25 mm by averaging four measurements taken at quarter‑point locations, and any specimen outside this tolerance is re‑sawed or rejected. The mixture is compacted to achieve an air‑void content of 7 ± 1.0 percent, matching the expected field void level, and the bulk specific‑gravity of all candidate specimens is measured; the three specimens whose bulk specific gravities are closest to one another are retained as the primary representatives. The eight prepared specimens are then divided into two equal subsets of three samples each, with the average air‑void content of the subsets kept approximately equal, while the remaining two specimens are reserved for saturation trials. This systematic selection, sorting, and verification process ensures that the specimens collectively represent the material, the compaction process, and the intended lot of work. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 102–126)</small></p>
+<h2 id="acceptance-criteria-and-tolerances">Acceptance criteria and tolerances</h2>
+<p>Specimens are accepted only when they satisfy a series of dimensional, processing, visual, and statistical requirements. The target geometry is a cylinder nominally 102 mm in diameter and 63.5 mm in height; the measured diameter at mid‑height must be obtained along two orthogonal axes, each to the nearest 0.25 mm, and the averaged value must lie between 97.8 mm and 105.4 mm. Thickness for resilient‑modulus cores may not exceed 51 mm, and when the parent asphalt‑concrete layer is 76 mm or thicker the core must be taken from the centre of that layer. Thickness is recorded to the nearest 0.25 mm by averaging four measurements taken at quarter‑point locations 13 to 25 mm from the edge, and any deviation beyond the 0.25‑mm resolution is rejected. Layers thinner than 25 mm are discarded, and any core that shows deformation, visible cracks, or non‑uniform vertical (curved) surfaces is rejected. After molding, specimens must be cured at 60 °C for 16 h, pre‑compacted after a 135 °C heat for 2 h, and compacted to achieve 7 ± 1.0 % air voids. They are then stored at room temperature for 72 to 96 h; for the dry subset they are soaked in a 25 °C water bath for 2 h before testing. The eight specimens are divided into two groups of three, and the average air‑void content of the two groups must be approximately equal, providing a statistical check on uniformity. Visual inspection requires that diametral scribe lines on the front and back faces pass through the exact centre and lie in the same vertical plane, and that the marked axis be parallel to the traffic‑direction arrow or the “T” mark placed during coring. If the loading faces taper by more than 0.127 mm the axis must be rotated, and any gap longer than 19 mm between the specimen and a loading strip also mandates re‑orientation or rejection. For resilient‑modulus and indirect‑tensile strength tests the horizontal extensometers must not drift more than 50 µε over 100 seconds, while for creep compliance tests the drift limit is 10 µε over the same period. Finally, after all candidate specimens from a given area are gathered, the three specimens whose bulk specific gravities are closest to each other are selected for testing. Meeting all of these numerical limits, statistical checks, and visual standards constitutes acceptance of the test specimen. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 102–128)</small></p>
+<h2 id="quality-control-and-process-monitoring">Quality control and process monitoring</h2>
+<p>To keep test specimens consistent during production and construction, a series of characteristics must be continuously monitored. The basic geometry of each core is verified by measuring its diameter at mid‑height along two orthogonal axes—one parallel to traffic and the other perpendicular—and averaging the readings to the nearest 0.25 mm; acceptable diameters range from 97.8 mm to 105.4 mm. Height is controlled to the nominal 63.5 mm and the overall thickness is limited to 51 mm, with any layer thicker than 76 mm providing a specimen taken from its centre. Thickness is recorded to the nearest 0.25 mm by averaging four quarter‑point measurements taken 13 to 25 mm from the edge. Surface quality is checked for smooth, uniformly vertical faces; any core showing deformation, visible cracks, or surface taper exceeding 0.127 mm is rejected or re‑oriented, and the diametral axis is marked with the loading‑head template and kept parallel to the traffic‑direction arrow. Load‑strip alignment marks on both faces must be centred, and the contact surfaces must be free of projections or depressions that would create a non‑contact gap longer than 19 mm; if such a condition occurs the axis is rotated or the specimen discarded. During compaction the mixture is compacted to achieve an air‑void content of 7 ± 1 percent, and any aggregate larger than 25.4 mm is removed. The cured specimen is subjected to a controlled temperature regime—initially 60 °C for 16 hours followed by a 135 °C bake for 2 hours—before storage for 72 to 96 hours at room temperature and subsequent pre‑conditioning or dry testing. Bulk specific gravity is used as a quality check by assembling all candidate samples from the same area and selecting the three specimens whose bulk specific gravities are closest to one another. Finally, the stability of the extensometers is confirmed: for resilient‑modulus and indirect‑tensile tests the horizontal extensometers must not drift more than 50 microstrain over 100 seconds, and for creep‑compliance tests the limit is 10 microstrain over the same interval. Monitoring these dimensions, surface conditions, material properties, curing parameters, and instrument stability ensures uniform, accurate specimens for mechanical testing. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 102–128)</small></p>
+<p>When preparing test specimens, any indication that the measured air voids deviate from the 7 ± 1.0 percent target, or that the two three‑specimen subsets do not yield approximately equal average voids, requires a revision of the compaction parameters and the production of additional specimens to meet the required void level. Similarly, if the two extra samples used to establish the saturation method fail to achieve an acceptable saturation level, a conditioned specimen must be subjected to a third combination of time and vacuum pressure to verify proper saturation before testing can continue. Cores that exhibit obvious deformation, visible cracking, or irregular surfaces that cannot be trued up are to be rejected, as are any layers thinner than the 25 mm minimum; both conditions mandate the acquisition of new specimens. Once a group of candidate specimens is assembled, the bulk specific‑gravity results are examined, and if the values are not closely matched, the three specimens with the nearest specific gravities are selected, while larger discrepancies trigger further testing or adjustments to the preparation process. During preparation, the loading surfaces must remain parallel within a tolerance of 0.127 mm; any taper exceeding this limit, or the presence of unusually large aggregate particles or surface voids that would be struck by the loading strips, obliges the operator to rotate the diametral test axis to a position that satisfies the alignment criteria. If loss of contact between the specimen and the loading strips extends beyond 19 mm, the test axis must be rotated or the specimen rejected, and if no suitable replacement exists the test proceeds on the designated specimen with full documentation. Finally, stability of the specimen is confirmed by monitoring the horizontal extensometers; drift exceeding 50 microstrain over 100 seconds for resilient‑modulus and indirect‑tensile tests, or exceeding 10 microstrain over the same interval for creep‑compliance tests, signals that the specimen has not stabilized at the test temperature and calls for corrective actions such as re‑stabilization, additional testing, or temperature‑control checks. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 102–128)</small></p>
+<h2 id="nonconformance-and-corrective-action">Nonconformance and corrective action</h2>
+<p>When inspection shows that the specimen‑to‑strip contact surface has projections or depressions that create a non‑contact length exceeding the allowed 19 mm, the procedure requires rotating the test axis to achieve proper contact or rejecting the specimen. If a suitable replacement cannot be found, the test must be performed on the designated specimen and the occurrence recorded with Code 39. Before testing at any temperature, the extensometers must be stable; for resilient modulus and indirect tensile strength the horizontal extensometers may not drift more than 50 µε in 100 seconds, and for creep compliance the limit is 10 µε in 100 seconds, otherwise the specimen is considered not stabilized. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (p. 128)</small></p>
+<h2 id="documentation-and-reporting">Documentation and reporting</h2>
+<p>The preparation file must record a complete visual inspection of each core, confirming that the vertical surfaces are smooth and uniform and noting any core that exhibits obvious deformation or visible cracks, which is then rejected. Thickness measurements are entered for every layer, and any layer measured at less than 25 mm is removed and discarded. A sampling log documents that all candidate specimens from the designated test‑section area are gathered, that bulk specific‑gravity results are reviewed, and that the three specimens whose specific gravities are closest to the target are selected for testing. The record also captures the alignment check that verifies the load‑strip markings are centered on both the top and bottom strips and includes an inspection of the specimen‑to‑strip contact surface; if a projection or depression creates a non‑contact region longer than 19 mm, the specimen is either re‑oriented by rotating the test axis or rejected, and the occurrence is entered using the Code 39 format. Any application of a machinist’s dye to confirm contact is noted. Extensometer stability is logged as a test result, with horizontal extensometer drift required to remain within 50 µε over 100 seconds for resilient‑modulus or indirect‑tensile tests and within 10 µε over 100 seconds for creep‑compliance tests; any drift exceeding these limits is recorded as a corrective action. All corrective steps, such as discarding a defective core, removing a thin layer, re‑orienting a specimen, or applying dye, are documented in the preparation record as part of the evidence of compliance. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 125–128)</small></p>
+<section class="references" aria-labelledby="references-heading">
+<h2 id="references-heading">References</h2>
+<ol>
+<li id="ref-1">A. L. Simpson, P. N. Schmalzer, and G. R. Rada, &quot;Long Term Pavement Performance Project Laboratory Materials Testing And Handling Guide,&quot; MACTEC Engineering and Consulting, Inc., Rep. FHWA-HRT-07-052, 2007.</li>
+</ol>
+</section></article>
+<div id="uc-banner" role="status" title="This page is still being built and may change."><span aria-hidden="true">🚧</span> Under construction</div>
+</main>
+</div>
+<div id="lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="lb-cap"><button class="lb-close" aria-label="Close">×</button><img alt=""><div class="lb-cap" id="lb-cap"></div></div>
+<script>
+(function () {
+  var toggle = document.getElementById('navToggle');
+  var sidebar = document.getElementById('sidebar');
+  var mobile = window.matchMedia('(max-width: 760px)');
+  function setInert() { if (sidebar) { if (mobile.matches && !sidebar.classList.contains('open')) { sidebar.setAttribute('inert', ''); } else { sidebar.removeAttribute('inert'); } } }
+  setInert();
+  if (mobile.addEventListener) mobile.addEventListener('change', setInert);
+  if (toggle && sidebar) {
+    toggle.addEventListener('click', function () {
+      var open = sidebar.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        sidebar.removeAttribute('inert');
+        var first = sidebar.querySelector('input, a, summary');
+        if (first) first.focus();
+      } else {
+        setInert();
+        toggle.focus();
+      }
+    });
+    sidebar.addEventListener('click', function (e) {
+      if (e.target.closest('a') && mobile.matches) {
+        sidebar.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+        setInert();
+      }
+    });
+  }
+  var filter = document.getElementById('filter');
+  var tree = document.getElementById('tree');
+  if (filter && tree) {
+    var snapshot = new Set();
+    tree.querySelectorAll('details').forEach(function (d) { if (d.hasAttribute('open')) snapshot.add(d); });
+    filter.addEventListener('input', function () {
+      var q = filter.value.trim().toLowerCase();
+      var items = tree.querySelectorAll('li');
+      if (!q) {
+        items.forEach(function (li) { li.hidden = false; });
+        tree.querySelectorAll('details').forEach(function (d) { d.open = snapshot.has(d); });
+        return;
+      }
+      items.forEach(function (li) { li.hidden = true; });
+      tree.querySelectorAll('li > a').forEach(function (a) {
+        if (a.textContent.toLowerCase().indexOf(q) === -1) return;
+        var li = a.parentElement;
+        li.hidden = false;
+        var p = li.parentElement;
+        while (p && p !== tree) {
+          if (p.tagName === 'LI') p.hidden = false;
+          if (p.tagName === 'DETAILS') p.open = true;
+          p = p.parentElement;
+        }
+      });
+    });
+  }
+})();
+</script>
+<script>
+(function () {
+  var lb, img, cap, closeBtn, opener;
+  function capFor(el) { var f = el.closest('figure'), fc = f && f.querySelector('figcaption');
+    var p = el.closest('p'), em = p && p.querySelector('em');
+    return (fc ? fc.textContent.trim().replace(/\s*\[\d+\]$/, '') : '')
+      || (em ? em.textContent.trim() : '') || el.getAttribute('alt') || ''; }
+  function openLb(el, btn) { if (!lb) return; opener = btn; img.setAttribute('src', el.getAttribute('src'));
+    var c = capFor(el); img.setAttribute('alt', c); cap.textContent = c;
+    cap.style.display = c ? '' : 'none';
+    lb.classList.add('open'); lb.setAttribute('aria-hidden', 'false'); closeBtn.focus(); }
+  function closeLb() { if (!lb || !lb.classList.contains('open')) return; lb.classList.remove('open');
+    lb.setAttribute('aria-hidden', 'true'); img.removeAttribute('src');
+    if (opener) { opener.focus(); opener = null; } }
+  document.addEventListener('DOMContentLoaded', function () {
+    lb = document.getElementById('lightbox'); if (!lb) return;
+    img = lb.querySelector('img'); cap = lb.querySelector('.lb-cap'); closeBtn = lb.querySelector('.lb-close');
+    lb.addEventListener('click', closeLb);
+    document.querySelectorAll('article img').forEach(function (el) {
+      var c = capFor(el), btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'lb-open'; btn.textContent = 'Enlarge figure';
+      btn.setAttribute('aria-label', c ? 'Enlarge figure: ' + c : 'Enlarge figure');
+      el.insertAdjacentElement('afterend', btn);
+      btn.addEventListener('click', function () { openLb(el, btn); });
+      el.addEventListener('click', function () { openLb(el, btn); });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!lb.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLb();
+      else if (e.key === 'Tab') { e.preventDefault(); closeBtn.focus(); }
+    });
+  });
+})();
+</script>
+</body>
+</html>

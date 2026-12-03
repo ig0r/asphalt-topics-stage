@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reclaimed Asphalt Material Utilization in Mixture Design</title>
+<style>
+:root {
+  --bg: #ffffff;
+  --fg: #1c1c1c;
+  --ink: #1c1c1c;
+  --muted: #5b6472;
+  --sub: #5b6472;
+  --border: #e4e0da;
+  --line: #e4e0da;
+  --table-border: #8a857d;
+  --chip: #f1ede6;
+  --code: #f4f4f0;
+  --accent: #7a4a63;
+  --link: #2456c7;
+  --sidebar-bg: #23222a;
+  --sidebar-ink: #eae7e2;
+  --sidebar-sub: #9d97a8;
+  --sidebar-line: rgba(255, 255, 255, 0.1);
+  --sidebar-active: #c98fa8;
+  --sidebar-width: 300px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; padding: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+/* a11y: focus-visible (light content + dark sidebar) + skip link (FR-OB-14.1) */
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.sidebar :focus-visible { outline: 2px solid var(--sidebar-active); outline-offset: 2px; }
+.skip-link { position: absolute; left: -9999px; top: 0; background: var(--bg);
+  color: var(--link); padding: .5rem 1rem; border: 1px solid var(--border); z-index: 100; }
+.skip-link:focus { left: 0; }
+
+/* layout shell (adapted from example/00_table_of_contents.html) */
+.shell { display: flex; min-height: 100vh; }
+.sidebar { position: sticky; top: 0; align-self: flex-start; width: var(--sidebar-width);
+  flex: 0 0 var(--sidebar-width); height: 100vh; overflow-y: auto; background: var(--sidebar-bg);
+  color: var(--sidebar-ink); padding: 28px 20px 40px;
+  font-family: "Helvetica Neue", Arial, sans-serif; }
+.sidebar-head { margin-bottom: 18px; padding-bottom: 16px;
+  border-bottom: 1px solid var(--sidebar-line); }
+.brand-kicker { margin: 0 0 6px; letter-spacing: .14em; text-transform: uppercase;
+  font-size: .72rem; color: var(--sidebar-active); font-weight: 700; }
+.brand-title { margin: 0 0 8px; font-size: 1.1rem; line-height: 1.3; font-weight: 700;
+  color: var(--sidebar-ink); }
+.brand-count { margin: 0; font-size: .8rem; color: var(--sidebar-sub); }
+.sidebar-filter { width: 100%; padding: .5rem .7rem; margin: 0 0 16px; font: inherit;
+  font-size: .85rem; color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--sidebar-line); border-radius: 6px; }
+.sidebar-filter::placeholder { color: var(--sidebar-sub); }
+.content { flex: 1 1 auto; min-width: 0; padding: 48px 56px 120px; max-width: none; }
+.nav-toggle { display: none; }
+
+/* sidebar hierarchy tree: native <details>, indent capped for 375px (FR-OB-6.4) */
+.tree, .tree ul { list-style: none; margin: 0; padding: 0; }
+.tree li { padding: 1px 0; }
+.tree ul { margin-left: .3rem; padding-left: .6rem; border-left: 1px solid var(--sidebar-line); }
+.tree a { display: inline-block; color: var(--sidebar-sub); text-decoration: none;
+  padding: 3px 6px; border-radius: 5px; overflow-wrap: break-word; word-break: break-word; }
+.tree a:hover { color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06); }
+.tree a.active { color: var(--sidebar-ink); font-weight: 700;
+  border-left: 3px solid var(--sidebar-active); padding-left: 6px;
+  background: rgba(201, 143, 168, 0.16); }
+.tree details { display: inline; }
+.tree summary { list-style: none; cursor: pointer; color: var(--sidebar-sub);
+  user-select: none; padding: 0 4px; display: inline-block; }
+.tree summary::-webkit-details-marker { display: none; }
+.tree details[open] > summary { color: var(--sidebar-ink); }
+.tree li[hidden] { display: none; }
+
+/* content typography */
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+/* WCAG 1.4.1 (FR-OB-14.2, amended 2026-09-29): a link in running text is underlined, not
+   marked by colour alone. `:where` keeps the rule at the weight of `a`, so `sup a` and `.tag`
+   keep their own style; nav (breadcrumb, page TOC, sidebar) is chrome. */
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)) {
+  text-decoration: underline; }
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)):hover {
+  text-decoration-thickness: 2px; }
+h1 { font-size: 1.75rem; line-height: 1.25; margin: .1em 0 .4em;
+  border-bottom: 3px solid var(--accent); padding-bottom: .35em; color: var(--ink); }
+h2 { font-size: 1.25rem; color: var(--accent); margin-top: 2rem; padding-bottom: .3rem;
+  border-bottom: 1px solid var(--border); }
+h3 { font-size: 1.05rem; color: var(--sub); }
+p, li { color: var(--ink); }
+blockquote { margin: 1rem 0; padding: .1rem 1rem; border-left: 3px solid var(--border);
+  color: var(--muted); }
+hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+code { background: var(--code); padding: .1em .35em; border-radius: 4px; font-size: .9em; }
+pre { background: var(--code); padding: .75rem 1rem; border-radius: 6px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+
+/* tables keep display:table; each sits in a focusable, named div.table-scroll region that
+   scrolls instead (FR-OB-5.1, amended 2026-09-28) */
+table { border-collapse: collapse; }
+div.table-scroll { overflow-x: auto; margin: 1rem 0; }
+div.table-scroll:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+th, td { border: 1px solid var(--table-border); padding: .35rem .65rem; text-align: left; }
+th { background: var(--chip); color: var(--fg); }
+caption { text-align: left; font-weight: 600; padding-bottom: .35rem; color: var(--fg); }
+
+/* images capped to the content column (FR-OB-3.4) */
+img { max-width: 100%; height: auto; display: block; margin: 1rem 0;
+  border: 1px solid var(--border); border-radius: 4px; }
+article img { max-width: 100%; height: auto; }
+figure { margin: 1.4em 0; }
+figcaption { font-size: .86rem; color: var(--sub); margin-top: .5em; font-style: italic; }
+
+/* concept-viewer content classes, retuned to the light content palette */
+nav { margin-bottom: 1.5rem; font-size: .9rem; }
+.muted { color: var(--muted); }
+.meta { margin: .25rem 0 1.75rem; padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--border); font-size: .85rem; color: var(--muted); }
+.meta div { margin-top: .2rem; }
+.tag { display: inline-block; background: var(--chip); border: 1px solid var(--border);
+  border-radius: 999px; padding: 0 .6em; font-size: .74rem; color: var(--muted);
+  margin: 0 .15rem .15rem 0; white-space: nowrap; }
+a.tag:hover { text-decoration: none; color: var(--fg); border-color: var(--muted); }
+.src { font-size: .78em; color: var(--muted); }
+a.src { color: var(--link); }
+.missing { color: var(--muted); border-bottom: 1px dotted var(--muted); cursor: help; }
+.breadcrumb { color: var(--muted); }
+.breadcrumb a { color: var(--link); }
+.breadcrumb .crumb-sep { margin: 0 .35em; color: var(--muted); }
+.breadcrumb .crumb-current { color: var(--fg); }
+.part-of { color: var(--muted); }
+.part-of::before { content: "\2193 "; }
+.subconcepts { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts::before { content: "\25b8 "; }
+
+/* citation rules */
+sup a { text-decoration: none; color: var(--link); }
+.references { margin-top: 2.5rem; font-size: .9rem; }
+.references li { margin: .35rem 0; overflow-wrap: anywhere; }
+.references li:target { background: var(--chip); outline: 2px solid var(--accent); }
+.page-toc { border: 1px solid var(--border); border-radius: 6px; padding: .55rem .9rem;
+  margin: 1.25rem 0 1.75rem; background: var(--chip); font-size: .9rem; }
+.page-toc-title { margin: 0 0 .3rem; font-size: .72rem; text-transform: uppercase;
+  letter-spacing: .05em; color: var(--muted); }
+.page-toc ul { margin: 0; padding-left: 1.15rem; }
+.page-toc ul ul { padding-left: 1rem; }
+.page-toc li { margin: .12rem 0; }
+.sources-toggle { margin: .2rem 0; }
+.sources-toggle > summary { cursor: pointer; color: var(--muted); }
+.sources-toggle > summary:hover { color: var(--fg); }
+.sources-body { margin-top: .35rem; }
+.subconcepts-toggle { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts-toggle > summary { cursor: pointer; }
+.subconcepts-body { margin-top: .4rem; }
+
+/* responsive: off-canvas sidebar */
+@media (max-width: 900px) {
+  .content { padding: 40px 24px 100px; max-width: 100%; }
+}
+@media (max-width: 760px) {
+  .nav-toggle { display: block; position: fixed; top: 14px; left: 14px; z-index: 40;
+    background: var(--sidebar-bg); color: var(--sidebar-ink); border: none;
+    border-radius: 20px; padding: 10px 16px; font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: .85rem; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+  .shell { display: block; }
+  .sidebar { position: fixed; top: 0; left: 0; height: 100vh; z-index: 30;
+    transform: translateX(-100%); transition: transform .2s ease;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.3); }
+  .sidebar.open { transform: translateX(0); }
+  .content { padding: 84px 20px 100px; }
+}
+
+/* print */
+@media print {
+  .sidebar, .nav-toggle { display: none; }
+  .shell { display: block; }
+  .content { padding: 0; max-width: 100%; }
+}
+
+/* reduced motion (FR-OB-14.3) */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; animation: none !important; }
+}
+/* figures: neat max size + centered, with its caption; click-to-zoom lightbox overlay.
+   Inert on figure-free pages (no `article img` -> no handlers). Self-contained, no loads. */
+article img { max-width: 100%; max-height: 20rem; width: auto; height: auto;
+  margin: 1.1rem auto; display: block; cursor: zoom-in; border-radius: 6px;
+  border: 1px solid rgba(128,128,128,.28); }
+article p:has(img) { text-align: center; }
+article p:has(img) em { color: var(--sub); font-size: .9rem; line-height: 1.5; }
+#lightbox { position: fixed; inset: 0; z-index: 3000; display: none;
+  flex-direction: column; align-items: center; justify-content: center; gap: 1.1rem;
+  padding: 3rem 1.5rem; background: rgba(0,0,0,.9); cursor: zoom-out; }
+#lightbox.open { display: flex; }
+#lightbox img { max-width: 94vw; max-height: 80vh; width: auto; height: auto;
+  object-fit: contain; border-radius: 4px; box-shadow: 0 8px 44px rgba(0,0,0,.6); }
+#lightbox .lb-cap { color: #f1f1f1; max-width: 58rem; text-align: center;
+  font-size: .95rem; line-height: 1.5; }
+#lightbox .lb-close { position: fixed; top: .6rem; right: 1rem; color: #fff;
+  font: 400 2.2rem/1 system-ui, sans-serif; background: none; border: 0;
+  cursor: pointer; opacity: .85; }
+#lightbox .lb-close:focus-visible { outline: 2px solid #ffffff; }
+/* concept-compliance figures (FR-OB-14.8): the image centred and capped by `article img`; the
+   figcaption styled as the `<p><img><em>` caption line; the long description a native
+   disclosure (ring: :focus-visible). */
+figure.cmp-figure { text-align: center; }
+figure.cmp-figure figcaption { color: var(--sub); font-size: .9rem; line-height: 1.5;
+  font-style: italic; }
+details.cmp-longdesc > summary { cursor: pointer; color: var(--muted); }
+/* the lightbox opener LIGHTBOX_JS puts after each image: a native button, shown while it has
+   keyboard focus (mouse users click the image, as before) */
+.lb-open { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.lb-open:focus-visible { position: static; display: block; width: auto; height: auto;
+  margin: 0 auto 1rem; padding: .2rem .7rem; overflow: visible; clip-path: none;
+  font: inherit; font-size: .85rem; color: var(--link); background: var(--bg);
+  border: 1px solid var(--border); border-radius: 4px; cursor: zoom-in; }
+
+/* FR-MH-5.1: parent_relation typed-edge chip + reading sub-line (md->html reverse builder) */
+.edge { display: inline-block; margin-left: .5em; padding: 0 .55em; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--chip); color: var(--muted);
+  font-size: .72rem; white-space: nowrap; vertical-align: baseline; }
+.edge-taxonomic { border-color: #6b7fd7; color: #4a5fc0; }
+.edge-evaluative { border-color: #d78f6b; color: #b5673f; }
+.edge-attributive { border-color: #6bb2d7; color: #3f86b5; }
+.edge-compositional { border-color: #7ac07a; color: #4a9a4a; }
+.edge-causal { border-color: #c07a9a; color: #a04a72; }
+.edge-reading { font-size: .8rem; color: var(--muted); font-style: italic; margin-top: .15rem; }
+
+/* FR-MH-17: per-page under-construction badge (md->html reverse builder) */
+#uc-banner{position:fixed;top:14px;right:14px;z-index:100000;display:inline-flex;align-items:center;
+  gap:.45em;padding:.5em .9em;background:#ffcf33;color:#1a1a1a;border:2px solid #1a1a1a;border-radius:10px;
+  font:700 .82rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:.03em;
+  text-transform:uppercase;box-shadow:0 3px 12px rgba(0,0,0,.28);pointer-events:none;user-select:none}
+@media (prefers-reduced-motion:no-preference){#uc-banner{animation:uc-bob 1.8s ease-in-out infinite}
+  @keyframes uc-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}}
+@media (max-width:760px){#uc-banner{top:10px;right:10px;font-size:.72rem;padding:.4em .7em}}
+</style>
+</head>
+<body>
+<!-- Generated by output-builder 1.0 from corpus: /private/var/folders/xw/2czr5dw570s6ch6fmb3rxllh0000gn/T/tmp.4Ih7Ms1p2U -->
+<a class="skip-link" href="#content">Skip to content</a>
+<button id="navToggle" class="nav-toggle" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">&#9776; Concepts</button>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Concept hierarchy">
+<div class="sidebar-head">
+<p class="brand-kicker">Wiki</p>
+<p class="brand-title">Concepts</p>
+<p class="brand-count">91 concepts</p>
+</div>
+<input id="filter" class="sidebar-filter" type="search" aria-label="Filter concepts by title, tag, or alias" placeholder="Filter concepts…">
+<ul class="tree" id="tree"><li><a href="fhwa-asphalt-pavement-guides.html">FHWA Asphalt Pavement Guides (Sustainability, Recycled Tire Rubber, LTPP Laboratory Testing)</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="sustainable-pavement-materials-and-mixtures.html">Sustainable Pavement Materials and Mixtures</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binders-and-mixtures.html">Asphalt Binders and Mixtures</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-production-and-utilization.html">Asphalt Production and Utilization</a></li><li><a href="binder-content-optimization-in-asphalt-mix-design.html">Binder Content Optimization in Asphalt Mix Design</a></li><li><a href="gtr-modified-asphalt-binder-design.html">GTR Modified Asphalt Binder Design</a></li><li><a href="reclaimed-asphalt-material-utilization-in-mixture-design.html" class="active" aria-current="page">Reclaimed Asphalt Material Utilization in Mixture Design</a></li><li><a href="warm-mix-asphalt-production-management.html">Warm-Mix Asphalt Production Management</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="warm-mix-asphalt-production-technologies.html">Warm-Mix Asphalt Production Technologies</a></li></ul></details></li></ul></details></li><li><a href="sustainable-aggregate-selection-and-material-processing.html">Sustainable Aggregate Selection and Material Processing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-concrete-aggregate-properties-and-applications.html">Recycled Concrete Aggregate Properties and Applications</a></li></ul></details></li><li><a href="sustainable-concrete-mix-design.html">Sustainable Concrete Mix Design</a></li></ul></details></li><li><a href="sustainable-pavement-construction.html">Sustainable Pavement Construction</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="construction-emissions.html">Construction Emissions</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="construction-traffic-delays-and-emissions.html">Construction Traffic Delays and Emissions</a></li><li><a href="energy-efficiency-in-pavement-construction.html">Energy Efficiency in Pavement Construction</a></li></ul></details></li><li><a href="nondestructive-testing-in-asphalt-pavement-quality-assurance.html">Nondestructive Testing in Asphalt Pavement Quality Assurance</a></li><li><a href="pavement-construction-noise-and-emissions.html">Pavement Construction Noise and Emissions</a></li><li><a href="timely-joint-sawing.html">Timely Joint Sawing</a></li><li><a href="two-lift-paving-environmental-sustainability.html">Two-Lift Paving Environmental Sustainability</a></li></ul></details></li><li><a href="pavement-maintenance-rehabilitation-and-end-of-life.html">Pavement Maintenance, Rehabilitation and End of Life</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-end-of-life-options.html">Concrete Pavement End-of-Life Options</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-reuse.html">Concrete Pavement Reuse</a></li></ul></details></li><li><a href="foamed-asphalt-recycling-technique.html">Foamed Asphalt Recycling Technique</a></li><li><a href="sustainable-pavement-maintenance-practices.html">Sustainable Pavement Maintenance Practices</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-preservation-and-rehabilitation.html">Concrete Pavement Preservation and Rehabilitation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="bonding-quality-in-concrete-overlays.html">Bonding Quality in Concrete Overlays</a></li><li><a href="diamond-grinding-surface-texture-enhancement.html">Diamond Grinding Surface Texture Enhancement</a></li><li><a href="dowel-bar-load-transfer-enhancement.html">Dowel Bar Load Transfer Enhancement</a></li><li><a href="drainable-material-use-in-pavement-maintenance.html">Drainable Material Use in Pavement Maintenance</a></li><li><a href="slab-stabilization-and-repair-techniques.html">Slab Stabilization and Repair Techniques</a></li></ul></details></li><li><a href="asphalt-overlay-environmental-burden.html">Asphalt Overlay Environmental Burden</a></li><li><a href="crack-sealing-and-chip-sealing.html">Crack Sealing and Chip Sealing</a></li><li><a href="environmental-impact-of-preservation-treatments.html">Environmental Impact of Preservation Treatments</a></li><li><a href="hot-in-place-recycling-process.html">Hot In-Place Recycling Process</a></li><li><a href="ultra-thin-bonded-wearing-course-application.html">Ultra-Thin Bonded Wearing Course Application</a></li></ul></details></li></ul></details></li><li><a href="material-testing-methods.html">LTPP Laboratory Test Methods for Pavement Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binder-characterization.html">Laboratory Characterization of Asphalt Binders</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binder-rheological-testing.html">Asphalt Binder Rheological Testing</a></li><li><a href="asphalt-cement-recovery-and-testing.html">Asphalt Cement Recovery and Testing</a></li><li><a href="asphalt-viscosity-measurement.html">Asphalt Viscosity Measurement</a></li></ul></details></li><li><a href="seal-and-sealant-material-testing.html">Seal and Sealant Material Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="emulsified-asphalt-testing-procedures.html">Emulsified Asphalt Testing Procedures</a></li><li><a href="joint-sealant-evaluation-protocol.html">Joint Sealant Evaluation Protocol</a></li><li><a href="slurry-seal-testing-procedures.html">Slurry Seal Testing Procedures</a></li></ul></details></li><li><a href="aggregate-sieve-analysis-and-specific-gravity-testing.html">Aggregate Sieve Analysis and Specific Gravity Testing</a></li><li><a href="environmental-control-in-specimen-testing.html">Environmental Control in Specimen Testing</a></li><li><a href="pavement-material-sampling-and-testing.html">Pavement Material Sampling and Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="aggregate-sample-separation-protocol.html">Aggregate Sample Separation Protocol</a></li><li><a href="ltpp-subgrade-and-base-material-testing.html">LTPP Subgrade and Base Material Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-specimen-dimensional-reporting.html">LTPP Specimen Dimensional Reporting</a></li></ul></details></li><li><a href="mold-usage-in-testing-procedures.html">Mold Usage in Testing Procedures</a></li><li><a href="permeability-testing-of-unbound-granular-layers.html">Permeability Testing of Unbound Granular Layers</a></li></ul></details></li><li><a href="standardized-asphalt-concrete-testing-procedures.html">Standardized Asphalt Concrete Testing Procedures</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="resilient-modulus-testing.html">Resilient Modulus, Creep Compliance and Indirect Tensile Strength Testing of Asphalt Concrete (LTPP P07)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="mechanical-testing-data-organization-and-analysis.html">Mechanical Test Data Files and Deformation Analysis (LTPP P07)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-testing-data-file-standards.html">Asphalt Testing Data File Standards</a></li><li><a href="body-deformation-regression-analysis.html">Body Deformation Regression Analysis</a></li><li><a href="cycle-deformation-normalization.html">Cycle Deformation Normalization</a></li><li><a href="data-averaging-for-deformation-analysis.html">Data Averaging for Deformation Analysis</a></li><li><a href="subscript-convention-for-specimen-and-cycle-numbers.html">Subscript Convention for Specimen and Cycle Numbers</a></li></ul></details></li><li><a href="axial-load-measurement.html">Axial Load Measurement</a></li><li><a href="creep-testing-load-application.html">Creep Testing Load Application</a></li><li><a href="indirect-tensile-strength-calculation.html">Indirect Tensile Strength Calculation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="failure-load-determination.html">Failure Load Determination</a></li></ul></details></li></ul></details></li><li><a href="asphalt-concrete-testing-protocols.html">Asphalt Concrete Testing Protocols</a></li><li><a href="test-specimen-preparation.html">Test Specimen Preparation</a></li><li><a href="water-absorption-testing.html">Water Absorption Testing</a></li></ul></details></li><li><a href="standardized-concrete-testing-methods.html">Standardized Concrete Testing Methods</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="portland-cement-testing-protocols.html">Portland Cement Testing Protocols</a></li></ul></details></li></ul></details></li><li><a href="pavement-material-analysis-quality-control.html">Pavement Material Analysis Quality Control</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-test-assignment-and-protocol-usage.html">LTPP Test Assignment and Protocol Usage</a></li><li><a href="ltpp-test-documentation-and-reporting.html">LTPP Test Documentation and Reporting</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-laboratory-data-reporting.html">LTPP Laboratory Data Reporting</a></li><li><a href="sample-identification-and-test-documentation.html">Sample Identification and Test Documentation</a></li><li><a href="si-unit-expression-method.html">SI Unit Expression Method</a></li></ul></details></li><li><a href="pavement-layer-structure-analysis.html">Pavement Layer Structure Analysis</a></li><li><a href="sample-receipt-and-inspection-details.html">Sample Receipt and Inspection Details</a></li></ul></details></li><li><a href="sustainability-in-pavement-design.html">Sustainability in Pavement Design</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-reflectivity-impact-on-thermal-performance.html">Pavement Reflectivity Impact on Thermal Performance</a></li><li><a href="pavement-structural-responsiveness-and-fuel-efficiency.html">Pavement Structural Responsiveness and Fuel Efficiency</a></li><li><a href="permeable-pavement-stormwater-management.html">Permeable Pavement Stormwater Management</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="porous-pavement-structural-advantages.html">Porous Pavement Structural Advantages</a></li></ul></details></li></ul></details></li><li><a href="sustainability-in-pavement-life-cycle.html">Sustainability in Pavement Life Cycle</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-sustainability-practices.html">Pavement Sustainability Practices</a></li><li><a href="sustainability-measurement-and-risk-assessment.html">Sustainability Measurement and Risk Assessment</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-cost-analysis.html">Life-Cycle Cost Analysis</a></li><li><a href="pavement-life-cycle-assessment-frameworks.html">Pavement Life Cycle Assessment Frameworks</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="environmental-impact-allocation-in-pavement-systems.html">Environmental Impact Allocation in Pavement Systems</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-material-benefit-allocation.html">Recycled Material Benefit Allocation</a></li></ul></details></li></ul></details></li><li><a href="sustainable-pavement-life-cycle-analysis.html">Sustainable Pavement Life Cycle Analysis</a></li></ul></details></li></ul></details></li></ul></details></li></ul>
+</nav>
+<main class="content" id="content" tabindex="-1">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">All concepts</a><span class="crumb-sep">›</span><a href="fhwa-asphalt-pavement-guides.html">FHWA Asphalt Pavement Guides (Sustainability, Recycled Tire Rubber, LTPP Laboratory Testing)</a><span class="crumb-sep">›</span><a href="sustainable-pavement-materials-and-mixtures.html">Sustainable Pavement Materials and Mixtures</a><span class="crumb-sep">›</span><a href="asphalt-binders-and-mixtures.html">Asphalt Binders and Mixtures</a><span class="crumb-sep">›</span><span class="crumb-current">Reclaimed Asphalt Material Utilization in Mixture Design</span></nav>
+<article><h1>Reclaimed Asphalt Material Utilization in Mixture Design</h1>
+<div class="meta"><div class="part-of">Part of: <a href="asphalt-binders-and-mixtures.html">Asphalt Binders and Mixtures</a> <span class="edge edge-taxonomic" title="Reclaimed Asphalt Material Utilization in Mixture Design is a topic under Asphalt Binders and Mixtures.">is-subtopic-of</span></div><div class="edge-reading">Reclaimed Asphalt Material Utilization in Mixture Design is a topic under Asphalt Binders and Mixtures.</div><div><a class="tag" href="index.html?q=asphalt-recycling">asphalt-recycling</a><a class="tag" href="index.html?q=environmental-impact">environmental-impact</a><a class="tag" href="index.html?q=reclaimed-asphalt-pavement">reclaimed-asphalt-pavement</a><a class="tag" href="index.html?q=mixture-design">mixture-design</a><a class="tag" href="index.html?q=sustainable-materials">sustainable-materials</a></div><div>Created 2026-11-23 · Updated 2026-12-02</div></div>
+<p>Reclaimed Asphalt Material (RAP) utilization in mixture design is the practice of incorporating milled, aged pavement—comprising reclaimed aggregate and a residual oxidized binder—into new asphalt concrete blends as a partial substitute for virgin aggregate and binder, thereby providing the load‑bearing skeleton and binding film of the mix [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. The reclaimed material is screened into two or three dry size fractions, stored in moisture‑free stockpiles, and introduced either through hot‑central‑plant recycling, where heat transferred from overheated virgin aggregates softens the aged binder, or through cold‑central‑plant recycling with emulsified asphalt, allowing the stiff residual binder to blend with fresh binder while higher RAP levels demand elevated heating temperatures and careful dust control to meet volumetric targets [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. Because the oxidized binder is considerably stiffer and more brittle than virgin binder, it raises overall mixture stiffness and rutting resistance but also influences cracking susceptibility, making precise control of temperature, mixing time, moisture, and dust essential to achieve the required voids‑in‑mineral‑aggregate and effective‑binder specifications and to realize the environmental benefits of reduced virgin material consumption [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>].</p>
+
+<nav class="page-toc" aria-label="On this page"><p class="page-toc-title">Contents</p><ul><li><a href="#material-purpose-and-applicability">Material purpose and applicability</a></li><li><a href="#composition-and-characteristics">Composition and characteristics</a></li><li><a href="#key-material-properties">Key material properties</a></li><li><a href="#behavior-and-mechanisms">Behavior and mechanisms</a></li><li><a href="#durability-and-deterioration">Durability and deterioration</a></li><li><a href="#material-interactions-and-compatibility">Material interactions and compatibility</a></li><li><a href="#influence-of-production-and-placement">Influence of production and placement</a></li><li><a href="#selection-specification-and-improvement">Selection, specification, and improvement</a></li><li><a href="#performance-evaluation-and-implications">Performance evaluation and implications</a></li></ul></nav>
+<details class="sources-toggle"><summary>Sources (1)</summary><div class="sources-body"><a href="#ref-1">Towards Sustainable Pavement Systems: A Reference Document (2015)</a></div></details>
+
+<h2 id="material-purpose-and-applicability">Material purpose and applicability</h2>
+<p>Reclaimed Asphalt Material (RAP) utilization in mixture design refers to the practice of incorporating the milled, aged pavement—comprising both aggregate and a residual oxidized asphalt binder—into new asphalt concrete blends as a partial substitute for virgin aggregate and binder. The reclaimed aggregate becomes part of the structural skeleton of the mix, while the aged binder blends with fresh binder to provide the binding film that holds the mixture together. By doing so, RAP supplies the load‑bearing aggregate framework and contributes stiffness and rutting resistance, thereby fulfilling the pavement’s structural and durability functions. RAP is typically generated by cold milling, ripping, or crushing existing pavements, then stored in separate, moisture‑free stockpiles and screened into two or three size fractions. At the plant, the fractionated RAP can be introduced through hot central‑plant recycling (HCPR), where heat transferred from overheated virgin aggregates softens the RAP, or through cold central‑plant recycling (CCPR), where RAP is mixed with emulsified asphalt and recycling agents without direct heating. The amount of RAP in each fractionated stockpile, often limited to about 50 % of the total aggregate mass in dense‑graded mixes, determines the achievable replacement level while maintaining target volumetric proportions such as VMA. Proper processing, including dust control, is essential because high RAP contents can increase dust and jeopardize VMA and effective binder requirements. Overall, RAP utilization reduces the consumption of non‑renewable virgin materials, lowers the energy and environmental impacts associated with binder production, and, when managed correctly, yields a uniform mixture that meets performance specifications for surface, base, or sub‑base courses. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 80–360)</small></p>
+<h2 id="composition-and-characteristics">Composition and characteristics</h2>
+<p>Reclaimed asphalt material used in mixture design consists of reclaimed aggregate particles that retain a film of aged binder. The aggregate cores originate from cold‑milled or ripped‑and‑crushed pavement and may contain the original aggregate, any patching material, rubber or polymer inclusions. The residual binder coating is oxidized, making it stiffer and more brittle than virgin binder. In the plant the RAP is stored in separate stockpiles, screened into two or three size fractions, and binned to provide consistent gradations. The fractionated size distribution, together with low moisture content, defines the structure of the RAP blend. When RAP is introduced into a hot central‑plant recycle mix, heat is transferred from the overheated virgin aggregates (heated to 420–500 °F for mixes containing up to about 35 % RAP, compared with 275–330 °F for all‑virgin mixes) to soften the RAP; therefore moisture must be kept low to avoid steam generation. In cold recycling the RAP is blended with an emulsified binder or recycling agent without heating. The combined blend of reclaimed aggregate and residual binder, together with any added virgin aggregate and fresh binder, determines the overall binder content, voids‑in‑mineral‑aggregate and dust levels. High RAP percentages increase dust and can challenge VMA and effective‑binder specifications, often requiring the use of clean or washed virgin aggregate to meet target VMA. The physical characteristics that govern performance are the stiffness of the residual binder, the controlled particle‑size distribution, the moisture level, and the temperature regime applied during mixing. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 80–353)</small></p>
+<p>Variations in the original pavement from which reclaimed asphalt material (RAP) is obtained—such as differences in the quality of the parent aggregate, the age of the pavement, and the presence of patching or other maintenance additives—directly affect the characteristics of both the reclaimed aggregate and the residual binder. Because the residual binder has been oxidized during its service life, it is typically stiffer and more brittle than virgin binder, which tends to increase mixture stiffness, improve rutting resistance, and at the same time raise susceptibility to top‑down cracking. The extent to which this aged binder blends with newly added virgin binder is governed by processing parameters: the temperature and duration of heating, the mixing time, the use of softening agents, and the degree of crushing and sizing. Higher heating temperatures and longer mixing times promote greater diffusion of the residual binder into the virgin binder, thereby moderating the stiffness increase; insufficient heat or short mixing leaves a distinct stiff phase that can dominate the performance.</p>
+<p>Source variability is managed by keeping each RAP source in a dedicated stockpile and by screening the material into two or three size fractions. The fractionation pattern is a function of the parent material and the chosen sieve sizes, and it determines how much of each size can be placed into a new mix. When the RAP is kept dry and fractionated, the initial quality of the mixture is preserved, which extends pavement performance and reduces the extra fuel required for heating. Conversely, high moisture content forces the plant to expend energy vaporizing water rather than softening the RAP, which can offset the environmental and economic benefits. In hot‑central‑plant recycling, the RAP is introduced after the virgin aggregates have been overheated, so the proportion of RAP added at that stage directly controls the additional energy demand. Cold‑central‑plant recycling avoids heating altogether by using emulsified binder or a recycling agent, allowing RAP to be combined with new aggregates without the thermal penalty.</p>
+<p>The proportion of RAP incorporated also exerts a strong influence on mixture properties. Replacement levels up to about 15 % generally produce minimal changes in stiffness and performance, whereas higher percentages increase the overall stiffness of the blend, improve resistance to rutting, but also elevate the risk of cracking and require higher virgin‑aggregate heating temperatures. Elevated RAP contents raise dust generation during plant production, which can jeopardize the achievement of voids‑in‑mixture (VMA) and effective binder specifications; under those conditions the use of clean or washed aggregates becomes increasingly important. Although higher RAP percentages demand careful control of processing, modern design and mix‑design technologies are capable of accommodating them without compromising pavement performance, provided that the blend is engineered to balance the stiff residual binder with appropriate virgin binder, aggregate gradation, and any necessary softening agents. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 80–360)</small></p>
+<h2 id="key-material-properties">Key material properties</h2>
+<p>The performance of mixtures that incorporate reclaimed asphalt pavement is governed by a combination of physical, mechanical, chemical and thermal characteristics. Mechanically, the binder that remains in the reclaimed material is considerably stiffer and more brittle than fresh binder because it has undergone oxidation during its previous service and heating cycles; this increased stiffness contributes to higher rutting resistance but also raises the risk of top‑down thermal cracking in surface layers, while it can diminish bottom‑up cracking in thicker, lower courses by reducing tensile and bending strains. Chemically, the degree of oxidation of the residual binder defines its stiffness and brittleness, and therefore must be accounted for in blend design. Physically, the moisture level of the reclaimed material must be kept to a practical minimum, since excess water absorbs plant heat and generates steam rather than softening the aged binder, and the material must be stored in covered, moisture‑free stockpiles. The reclaimed aggregate is typically screened into two or three size fractions, and accurate fractionation is essential to achieve the target aggregate gradation and design volumetrics, to control dust generation, and to maintain the required voids in the mineral aggregate and effective binder content. Uniformity obtained through processing and fractionating the RAP at the plant improves consistency of the final mix. Thermally, when RAP is used at levels up to about 35 % the virgin aggregates must be heated to substantially higher temperatures—approximately 420 °F to 500 °F rather than the 275 °F to 330 °F used for all‑virgin mixes—to provide enough energy to soften the aged binder without burning it. This higher temperature can be supplied by overheating the virgin aggregates before introducing the reclaimed material, by direct radiation, or by other heat‑transfer methods, and the additional thermal energy requirement must be balanced against fuel consumption. Together, careful control of these properties ensures that RAP‑based mixtures meet the intended performance criteria while delivering environmental benefits. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<!-- concept-tabular:begin key=5d46d7f4 src=fhwa-hif-15-002::tab:8-2 -->
+<p>The table below lists common test methods and their associated specifications for mixture design.</p>
+<div class="table-scroll" role="region" aria-labelledby="ct-reclaimed-asphalt-material-utilization-in-mixture-design-1-cap" tabindex="0"><table class="ct-table" id="ct-reclaimed-asphalt-material-utilization-in-mixture-design-1">
+<caption id="ct-reclaimed-asphalt-material-utilization-in-mixture-design-1-cap">Commonly used test methods in the mixture design of FDR projects.</caption>
+<thead>
+<tr><th scope="col">Test Method</th><th scope="col">Specification</th><th scope="col">Purpose</th></tr>
+</thead>
+<tbody>
+<tr><td>Extraction of Binder Content</td><td>ASTM D2172</td><td>Determine existing binder content in theHMA layers</td></tr>
+<tr><td>Sieve Analysis</td><td>ASTM C136 or AASHTO T27-11</td><td>Determine gradation of pulverizedmaterials</td></tr>
+<tr><td>Plasticity</td><td>ASTM D4318 or AASHTO T90-00</td><td>Suitability for pavement layer andadditive selection</td></tr>
+<tr><td>Fines</td><td>ASTM C117 or AASHTO T11-05</td><td>Determine materials finer than 75 µm inthe granular layer</td></tr>
+<tr><td>Wet and Dry Indirect TensileStrength</td><td>Similar to ASTM D4867 or AASHTOT283-07 (curing time may vary)</td><td>Moisture susceptibility of mixturedesign</td></tr>
+<tr><td>Resilient Modulus</td><td>ASTM D4123 or AASHTO T307</td><td>Resilient modulus for thicknessdetermination</td></tr>
+<tr><td>Thermal Cracking</td><td>AASHTO T322</td><td>Determine critical cracking temperature</td></tr>
+<tr><td>Cohesiometer Test</td><td>ASTM D1560 or AASHTO T246</td><td>Determine early mixture</td></tr>
+<tr><td>Raveling Test</td><td>ASTM D7196</td><td>Determine resistance to raveling</td></tr>
+<tr><td>Confined and UnconfinedTriaxial</td><td>Similar to AASHTO T296</td><td>Determine cohesion and shear strengthparameters</td></tr>
+</tbody>
+</table></div>
+
+<p><em>Source: Towards Sustainable Pavement Systems, Table 8-2.</em> [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<!-- concept-tabular:end -->
+
+<p><small>[1] — Ch. 11 (pp. 80–360)</small></p>
+<p>In mixture design the properties of reclaimed asphalt material are measured and classified through a systematic sequence that begins with source segregation and continues through physical fractionation, moisture control, binder characterization, and performance‑related specifications. RAP from distinct origins is stored in separate stockpiles and screened at the plant into two or three consistent size fractions, a practice that both prevents segregation during mixing and provides the basis for uniformity in the final product. The amount of material allocated to each fraction is a function of the parent RAP and the chosen screen sizes, and the resulting size‑specific stockpiles are used to determine the proportion of RAP that can be incorporated without compromising mix quality. Moisture content is measured and kept to a practical minimum because excess water converts to steam during heating, reducing the effectiveness of softening the reclaimed material. The residual binder in RAP, which has become stiffer and more brittle through oxidation and service exposure, is evaluated by estimating its performance grade using the standard PG system that captures rutting, thermal cracking, and fatigue behavior; this blended‑binder grade is critical for predicting how the aged binder will interact with added virgin binder under prescribed temperature and mixing‑time conditions. In addition to binder stiffness, the mixture is assessed against key volumetric and material specifications, notably the voids‑in‑mineral‑aggregate (VMA) and the dust/effective‑binder content, which are sensitive to the high dust levels that RAP can introduce. By monitoring dust generation and ensuring that VMA and dust/effective‑binder values remain within specification, engineers classify the RAP stockpiles and set limits on the percentage of virgin material replaced, a practice that has been demonstrated for up to 50 percent replacement but is often limited to around 15 percent when only minimal property changes are desired. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 80–353)</small></p>
+<h2 id="behavior-and-mechanisms">Behavior and mechanisms</h2>
+<p>The residual binder in RAP is oxidized, making it stiffer and more brittle than virgin asphalt; this increased stiffness typically raises rutting resistance under traffic loading but can also raise the risk of top‑down thermal cracking in surface layers if the blend is not carefully specified. The same stiffness reduces tensile strains, which can help limit bottom‑up cracking in thicker structural layers. Moisture‑sensitive aggregates and other additives in reclaimed material have not been extensively studied, and RAP must be kept dry in storage to avoid heat loss during mixing, indicating uncertainty in moisture performance. Because the aged binder raises high‑temperature stability while potentially worsening low‑temperature cracking, proper blending with virgin binder and adequate heating are essential to achieve balanced temperature performance. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 80–82)</small></p>
+<p>The performance of reclaimed asphalt pavement in mixture design is governed by an interrelated set of physical, chemical, and mechanical mechanisms. Physically, the stiffness and brittleness of the oxidized residual binder are a function of its prior thermal history, while the degree of moisture in the RAP must be kept to a practical minimum because water absorbs heat as steam, reducing the efficiency of softening and increasing fuel demand. Heat transfer—either by overheating virgin aggregates before RAP entry or by direct radiation—softens the aged material, and the resulting temperature, heating duration, and any added softening agents dictate how much of the residual binder blends with fresh binder. Particle‑size control through crushing, screening, and fractionation into consistent gradations limits segregation, ensures uniform distribution of the aged binder, and directly influences the ability to meet voids‑in‑mixture, VMA, and dust/effective‑binder specifications. Maintaining dry, covered stockpiles prevents moisture uptake that would otherwise degrade performance and adds to the energy efficiency of handling.</p>
+<p>Chemically, the residual binder has undergone oxidation, making it stiffer and more brittle than virgin binder. Its re‑activation occurs during mixing, where the aged binder is blended with new binder or, in cold‑plant recycling, with emulsified asphalt or recycling agents; the extent of this chemical interaction depends on the heating temperature, mixing time, and the presence of softening agents. This blending modifies the overall binder rheology, influencing rutting resistance and cracking potential.</p>
+<p>Mechanically, the processes of crushing, sizing, and re‑blending at the plant homogenize the RAP and control how the aged binder interacts with virgin binder. The degree of screening and the sequence of introducing RAP into the drum or mixer govern the uniformity of the final mixture. Energy consumption is tied to the mechanical work required for processing, fractionating, and managing multiple stockpiles, while dust generation during high‑RAP production must be controlled to satisfy volumetric specifications. Together, these physical, chemical, and mechanical mechanisms set the performance thresholds and required adjustments for RAP‑rich asphalt mixtures. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 80–360)</small></p>
+<h2 id="durability-and-deterioration">Durability and deterioration</h2>
+<p>The durability of reclaimed asphalt pavement (RAP) in mixture design is chiefly challenged by the condition of the residual binder, which, after repeated heating and service exposure, becomes oxidized, stiffer, and more brittle than virgin binder. This increased stiffness can enhance rutting resistance but also raises the susceptibility of surface layers to top‑down thermal cracking if the aged binder is not properly accounted for in the mix specifications. In addition, the quality of the reclaimed aggregate and binder is highly dependent on the original pavement materials, any patching or maintenance layers that are milled together, and the degree of processing such as crushing, sizing, and fractionation. Variability in these inputs can produce inconsistent aggregate gradations and binder characteristics, leading to segregation during mixing and the formation of localized weak zones within the pavement structure. When RAP replacement levels are high, the mix often requires elevated production temperatures and the use of dry stockpiles, which can further age the residual binder and exacerbate long‑term performance concerns. Moisture exposure presents another critical durability issue; wet RAP stockpiles can degrade both the reclaimed binder and the aggregates, undermining the intended volumetric design and compromising pavement longevity. Protecting RAP from moisture through proper covering and managing multiple, fractionated stockpiles helps preserve the intended material properties and supports the achievement of the initial mixture quality needed for extended pavement performance. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 80–360)</small></p>
+<p>The residual binder that remains on reclaimed asphalt material is typically oxidized, which makes it considerably stiffer and more brittle than virgin binder. This condition is especially pronounced when the RAP originates from older pavements, from hot climatic regions, or from surface layers where lighter fractions have volatilized. The resulting stiffness can be beneficial for rutting resistance, yet it also heightens the likelihood of top‑down cracking in surface courses unless the mixture is carefully managed. Susceptibility to such cracking is reduced when the aged binder is effectively blended with virgin asphalt; this requires heating the mix to an appropriate temperature, allowing sufficient mixing time, and, when necessary, incorporating softening agents so that the blended binder approximates the target performance‑grade specifications. Maintaining a controlled RAP particle size and keeping the RAP dry further diminishes cracking potential, and limiting RAP content to roughly fifteen percent in critical surface applications helps keep the overall durability within acceptable limits. In addition, the way RAP is handled after reclamation plays a decisive role. When RAP is fractionated and stored in well‑managed, moisture‑free stockpiles—typically covered to prevent water ingress—the mixture can retain its designed volumetrics and initial quality, which in turn slows the rate of deterioration. Conversely, exposure of RAP to moisture, such as from uncovered piles, imposes extra energy demands for drying and degrades the aggregate‑binder interface, thereby increasing the mixture’s vulnerability to performance loss. Consequently, proper fractionation and protection from moisture are essential material and exposure controls that lower the susceptibility of RAP‑based mixtures to deterioration. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 80–360)</small></p>
+<h2 id="material-interactions-and-compatibility">Material interactions and compatibility</h2>
+<p>The residual binder that remains on reclaimed asphalt particles is already oxidized, making it stiffer and more brittle than the fresh virgin binder. When RAP is introduced into a new mix, this aged binder must be softened and blended with the virgin binder and the virgin aggregates. The degree of blending is governed by the temperature of the virgin aggregate, the mixing time, and any softening agents that may be used. For RAP contents up to roughly 35 % the virgin aggregate must be heated to between 420 °F and 500 °F, a substantial increase over the 275 °F to 330 °F required for an all‑virgin mixture. Because the RAP particles cannot be heated directly without risking further binder degradation, the heat is transferred from the overheated virgin aggregates in hot‑central‑plant recycling; this makes it essential to keep the RAP moisture low, since any water present will vaporize into steam rather than contribute to softening, thereby increasing fuel consumption and eroding the environmental advantage. When a cold‑central‑plant approach is used, the RAP is combined with an emulsified binder or other recycling agent without heat, allowing additional virgin aggregates to be added while avoiding the moisture‑related energy penalty. Higher RAP percentages also affect the aggregate‑binder balance. Processing and fractionating RAP at the plant improves uniformity, but the fine dust generated by the reclaimed material raises the dust content of the mix and can jeopardize the required voids‑in‑mixture (VMA) and effective binder ratios. To restore the targeted VMA, a clean or washed aggregate is often introduced, which offsets the excess dust and adjusts the mixture’s absorption and paste demand. Typical practice limits RAP to about 15 % when minimal changes in stiffness, rutting resistance, and cracking potential are desired, yet blends containing up to 50 % RAP can be achieved if the blending of aged and fresh binders is carefully managed, thereby maximizing the reduction in virgin binder use and the associated environmental benefit. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 80–353)</small></p>
+<h2 id="influence-of-production-and-placement">Influence of production and placement</h2>
+<p>Mixing practices dominate the performance of RAP‑based mixtures. The degree to which the aged binder on RAP particles blends with the virgin binder controls stiffness, rutting resistance, and cracking susceptibility. This blending is governed by the temperature to which the RAP is heated, the length of heating, the mixing time, and the use of any softening agents. Because RAP cannot be heated to the same temperatures as a virgin mix without degrading its residual binder, the virgin aggregate must be heated to 420 °F–500 °F for mixtures containing up to about 35 % RAP, compared with 275 °F–330 °F for all‑virgin mixes. For higher RAP contents the material must be kept dry; covered stockpiles prevent moisture that would otherwise absorb heat and generate steam, reducing the effectiveness of heat transfer and increasing fuel consumption. Uniform particle sizing achieved by fractionating RAP into consistent gradations helps avoid segregation during mixing and promotes a uniform blend. In hot‑recycling plants, heat is transferred from overheated virgin aggregates to the RAP, so maintaining low RAP moisture is essential; excess moisture is converted to steam rather than softening the binder, undermining mix quality and eroding the environmental and economic benefits. Cold‑recycling processes avoid heating altogether by blending RAP with an emulsified binder, which changes the mix‑design requirements but still requires careful control of RAP condition to meet strength and durability targets. The source material does not discuss placement, compaction, finishing, or curing effects on RAP‑based mixtures. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 80–353)</small></p>
+<p>The long‑term behavior of mixtures that incorporate reclaimed asphalt pavement is most strongly governed by construction‑stage variations that disturb the quality and homogeneity of the reclaimed material. The aggregate and binder characteristics inherited from the original pavement, together with any patching or other maintenance materials that become entrained during milling, introduce inherent variability. When the reclaimed material contains moisture‑sensitive aggregates or is exposed to moisture in the stockpiles, the aged binder degrades and additional processing energy is required, eroding the expected performance benefits. Inadequate crushing, sizing, or fractionation of RAP leads to particle‑size segregation and uneven distribution of the stiff, oxidized residual binder, preventing the intended aggregate‑binder balance. Failure to fractionate RAP into multiple, correctly proportioned stockpiles produces uneven RAP content across the blend, compromising volumetric targets such as voids‑in‑mixture and effective binder content. High RAP levels also generate excessive dust, which interferes with meeting VMA and effective binder specifications unless clean or washed aggregates are introduced. Proper control of RAP processing—ensuring consistent gradations, effective dust control, and thorough blending of residual and virgin binders—mitigates these defects and stabilizes the mixture’s long‑term performance. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<!-- concept-tabular:begin key=aff6c5c5 src=fhwa-hif-15-002::tab:8-3 -->
+<p>The table below lists common additives used in full-depth reclamation projects, including their recommended percentages, advantages, and limitations.</p>
+<div class="table-scroll" role="region" aria-labelledby="ct-reclaimed-asphalt-material-utilization-in-mixture-design-2-cap" tabindex="0"><table class="ct-table" id="ct-reclaimed-asphalt-material-utilization-in-mixture-design-2" aria-describedby="ct-reclaimed-asphalt-material-utilization-in-mixture-design-2-sum">
+<caption id="ct-reclaimed-asphalt-material-utilization-in-mixture-design-2-cap">Common additives used in FDR projects (recommended additive percentages from ARRA 2001a).</caption>
+<thead>
+<tr><th scope="col">Additive</th><th scope="col">Advantages</th><th scope="col">Limitations</th></tr>
+</thead>
+<tbody>
+<tr><th scope="row">Liquid calcium chloride(1% by weight)</th><td>Improves freeze-thaw resistance</td><td></td></tr>
+<tr><th scope="row">Portland cement(3 to 6% by weight)</th><td>Increases compressive strength, improvesmoisture resistance</td><td>Works best with soils plasticity index lessthan 10% (Thompson, Garcia, andCarpenter 2009), increases risk ofshrinkage cracking</td></tr>
+<tr><th scope="row">Lime(calcium hydroxide)(2 to 6% by weight)</th><td>Works best with reactive clay (plasticityindex &gt; 8) and fine content &gt; 10% (Mathews2008; Franco et al. 2009); reduces plasticityof base material, improves moistureresistance</td><td>Too much lime can result in shrinkagecracking</td></tr>
+<tr><th scope="row">Quicklime(calcium oxide)</th><td>Improves early strength</td><td>Can result in shrinkage cracking</td></tr>
+<tr><th scope="row">Fly ash(8 to 14% by weight)</th><td>Improves strength and moisture resistance</td><td></td></tr>
+<tr><th scope="row">Asphalt emulsions(1 to 4% by weight)</th><td>Improves strength and soften aged asphaltbinder in RAP, reduce shrinkage cracking</td><td>Less resistance to permanent deformations,vulnerable to moisture related stripping</td></tr>
+<tr><th scope="row">Foamed asphalt(1 to 3% by weight)</th><td>Stockpile material for longer period (up to 1month), deeper road stabilization (up to 14inches), open roads to traffic faster</td><td></td></tr>
+<tr><th scope="row">Lime and cement</th><td>Improves stiffness, moisture resistance, andstrength (Naizi and Jalili 2009)</td><td></td></tr>
+<tr><th scope="row">Fly ash and lime</th><td>Improves strength</td><td>Increased shrinkage cracking</td></tr>
+<tr><th scope="row">Emulsion and limeslurry</th><td>Provides flexibility for low temperaturecracking and shrinkage cracking</td><td></td></tr>
+<tr><th scope="row">Cement and emulsion</th><td>Improves strength, fatigue resistance,moisture resistance, accelerates curing time</td><td></td></tr>
+</tbody>
+</table></div>
+
+<p class="ct-summary" id="ct-reclaimed-asphalt-material-utilization-in-mixture-design-2-sum">Rows list common additives used in FDR projects, columns give their advantages and limitations.</p>
+
+<p><em>Source: Towards Sustainable Pavement Systems, Table 8-3.</em> [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<!-- concept-tabular:end -->
+
+<p><small>[1] — Ch. 11 (pp. 80–360)</small></p>
+<h2 id="selection-specification-and-improvement">Selection, specification, and improvement</h2>
+<p>The selection of reclaimed asphalt material for a mixture begins with a project‑ or region‑specific decision to assign RAP its highest‑value use, which is to replace both virgin binder and virgin aggregate rather than serving only as an aggregate base. Once the intended role is defined, the material must be shown to satisfy the technical performance requirements of the pavement. This assessment starts with a detailed examination of the RAP condition: the aggregate quality, residual binder stiffness, particle‑size distribution, and especially the moisture content, because excess water raises the energy needed for hot‑plant processing. The chosen recycling method further shapes the criteria; hot central‑plant recycling demands low moisture to avoid additional fuel consumption, while cold‑mix approaches blend RAP with emulsified binder or recycling agents in accordance with ASTM D4215. Agency guidelines typically limit RAP content to about 15 % in surface layers and up to 30 % in structural layers, reflecting the balance between environmental benefit and performance risk. The plant’s capability to process and fractionate RAP is another pivotal factor, as fractionation and the management of multiple, well‑controlled stockpiles enable the mix to meet target volumetric proportions and deliver consistent initial quality that underpins long‑term durability. Dust generation, which escalates with higher RAP percentages, must be controlled to meet VMA and dust/effective‑binder limits, often requiring dust‑waste facilities or the inclusion of clean, washed aggregate. Finally, sustainability analyses such as life‑cycle cost analysis, life‑cycle assessment, and rating‑system evaluations are applied to weigh the environmental advantages against the additional energy and processing costs, ensuring that the selected RAP percentage aligns with both performance and sustainability objectives. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 80–360)</small></p>
+<p>Improving the performance of reclaimed‑asphalt‑material (RAP) mixtures hinges on a coordinated set of design adjustments, plant‑level processing, and quality‑control practices. The mix design must be recalibrated to accommodate the stiffer residual binder that remains in RAP, which includes selecting appropriate performance‑grade (PG) binder specifications and, when necessary, incorporating softening agents to mobilize the aged binder. Higher heating temperatures for the virgin aggregate, combined with longer mixing times, promote more effective blending of the reclaimed and virgin binders. Consistent particle‑size control is achieved by sizing, fractionating, and binning RAP into distinct, uniform gradations, thereby reducing segregation during mixing. Maintaining RAP stockpiles in a moisture‑free condition—by covering them to prevent exposure to rain or humidity—avoids heat loss, prevents steam formation that would otherwise reduce heating efficiency, and limits moisture‑related degradation of the aged binder.</p>
+<p>The use of binders modified with crumb‑rubber material from waste tires provides an additional avenue for enhancing mixture performance, while advanced mixture‑design procedures enable higher RAP or reclaimed‑asphalt‑shingles (RAS) contents without compromising required binder content or aggregate gradation. Plant‑recycling strategies that tightly control the proportion of reclaimed binder and aggregate further reduce reliance on virgin resources and help preserve pavement performance.</p>
+<p>Moisture management remains a primary quality‑control focus; excess RAP moisture converts plant heat to steam rather than softening the material, reducing production efficiency. In hot central‑plant recycling, pre‑heating the virgin aggregates allows heat to be transferred to the RAP, a method that can be supplemented with radiant heat to achieve the necessary softening while limiting additional fuel consumption. When heat input is undesirable, cold central‑plant recycling can be employed, using an emulsified asphalt or recycling agent—optionally supplemented with virgin aggregate—to produce surface, base, or sub‑base mixes that meet ASTM D4215 specifications.</p>
+<p>Processing and fractionating RAP at the central plant is a key modification that improves mixture uniformity and yields more consistent RAP‑containing concrete, although it requires handling larger, multiple‑size stockpiles. Because high RAP content can elevate dust levels that jeopardize volumetric specifications, effective dust‑control measures are essential; when dust cannot be adequately managed, substituting a portion of the mix with clean or washed aggregate helps maintain the required voids‑in‑mixture‑asphalt (VMA) and overall performance. Together, these modifications, additives, and quality‑control steps mitigate the brittleness, variability, and energy challenges associated with RAP utilization and enable higher replacement levels while preserving rutting resistance and cracking performance. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 80–360)</small></p>
+<h2 id="performance-evaluation-and-implications">Performance evaluation and implications</h2>
+<p>The residual binder retained in reclaimed asphalt pavement is oxidized, which makes it considerably stiffer and more brittle than virgin binder. When this aged binder is blended into a new mix it raises the overall mixture stiffness, a characteristic that improves rutting resistance but also heightens the susceptibility to top‑down cracking in surface layers unless the blend is carefully specified. Because the aged binder can reduce tensile strains, it can be beneficial in mitigating bottom‑up cracking in thicker structural layers. For these reasons designers typically limit RAP content to levels where the trade‑offs remain acceptable—about 15 % when only minimal property changes are desired and up to 50 % in less critical dense‑graded mixes—while ensuring adequate blending, particle‑size control, and dry stockpiles to avoid segregation. Construction practices must accommodate the higher stiffness by raising the heating temperature of virgin aggregate, generally to a range of 420 °F to 500 °F for RAP contents up to roughly 35 %, which adds energy use but is offset by the reduction in virgin binder consumption. Recent advances in mixture‑design technology enable substantially higher RAP percentages to be incorporated without degrading intended pavement performance, allowing sustainability targets to be met while preserving the durability and service life that guide construction and future maintenance planning. Central‑plant processing and fractionation of RAP further improve product uniformity, producing more consistent asphalt concrete and helping to meet target volumetrics, yet high RAP levels generate elevated dust that can make it difficult to satisfy critical specifications such as voids in mineral aggregate and effective binder content. When dust becomes problematic, the inclusion of clean or washed aggregate becomes important to achieve the required VMA. Effective management of multiple RAP stockpiles, including keeping them moisture‑free and covering them to prevent exposure, reduces the energy required for processing and preserves the initial quality of the mix. This consistent quality translates into longer‑lasting pavement performance, improved durability, and lower maintenance needs for the constructed facility. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 80–360)</small></p>
+<section class="references" aria-labelledby="references-heading">
+<h2 id="references-heading">References</h2>
+<ol>
+<li id="ref-1">T. J. Van Dam, J. T. Harvey, S. T. Muench, K. D. Smith, M. B. Snyder, I. L. Al-Qadi, H. Ozer, J. Meijer, P. V. Ram, J. R. Roesler, and A. Kendall, &quot;Towards Sustainable Pavement Systems: A Reference Document,&quot; Applied Pavement Technology, Inc., Rep. FHWA-HIF-15-002, 2015.</li>
+</ol>
+</section></article>
+<div id="uc-banner" role="status" title="This page is still being built and may change."><span aria-hidden="true">🚧</span> Under construction</div>
+</main>
+</div>
+<div id="lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="lb-cap"><button class="lb-close" aria-label="Close">×</button><img alt=""><div class="lb-cap" id="lb-cap"></div></div>
+<script>
+(function () {
+  var toggle = document.getElementById('navToggle');
+  var sidebar = document.getElementById('sidebar');
+  var mobile = window.matchMedia('(max-width: 760px)');
+  function setInert() { if (sidebar) { if (mobile.matches && !sidebar.classList.contains('open')) { sidebar.setAttribute('inert', ''); } else { sidebar.removeAttribute('inert'); } } }
+  setInert();
+  if (mobile.addEventListener) mobile.addEventListener('change', setInert);
+  if (toggle && sidebar) {
+    toggle.addEventListener('click', function () {
+      var open = sidebar.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        sidebar.removeAttribute('inert');
+        var first = sidebar.querySelector('input, a, summary');
+        if (first) first.focus();
+      } else {
+        setInert();
+        toggle.focus();
+      }
+    });
+    sidebar.addEventListener('click', function (e) {
+      if (e.target.closest('a') && mobile.matches) {
+        sidebar.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+        setInert();
+      }
+    });
+  }
+  var filter = document.getElementById('filter');
+  var tree = document.getElementById('tree');
+  if (filter && tree) {
+    var snapshot = new Set();
+    tree.querySelectorAll('details').forEach(function (d) { if (d.hasAttribute('open')) snapshot.add(d); });
+    filter.addEventListener('input', function () {
+      var q = filter.value.trim().toLowerCase();
+      var items = tree.querySelectorAll('li');
+      if (!q) {
+        items.forEach(function (li) { li.hidden = false; });
+        tree.querySelectorAll('details').forEach(function (d) { d.open = snapshot.has(d); });
+        return;
+      }
+      items.forEach(function (li) { li.hidden = true; });
+      tree.querySelectorAll('li > a').forEach(function (a) {
+        if (a.textContent.toLowerCase().indexOf(q) === -1) return;
+        var li = a.parentElement;
+        li.hidden = false;
+        var p = li.parentElement;
+        while (p && p !== tree) {
+          if (p.tagName === 'LI') p.hidden = false;
+          if (p.tagName === 'DETAILS') p.open = true;
+          p = p.parentElement;
+        }
+      });
+    });
+  }
+})();
+</script>
+<script>
+(function () {
+  var lb, img, cap, closeBtn, opener;
+  function capFor(el) { var f = el.closest('figure'), fc = f && f.querySelector('figcaption');
+    var p = el.closest('p'), em = p && p.querySelector('em');
+    return (fc ? fc.textContent.trim().replace(/\s*\[\d+\]$/, '') : '')
+      || (em ? em.textContent.trim() : '') || el.getAttribute('alt') || ''; }
+  function openLb(el, btn) { if (!lb) return; opener = btn; img.setAttribute('src', el.getAttribute('src'));
+    var c = capFor(el); img.setAttribute('alt', c); cap.textContent = c;
+    cap.style.display = c ? '' : 'none';
+    lb.classList.add('open'); lb.setAttribute('aria-hidden', 'false'); closeBtn.focus(); }
+  function closeLb() { if (!lb || !lb.classList.contains('open')) return; lb.classList.remove('open');
+    lb.setAttribute('aria-hidden', 'true'); img.removeAttribute('src');
+    if (opener) { opener.focus(); opener = null; } }
+  document.addEventListener('DOMContentLoaded', function () {
+    lb = document.getElementById('lightbox'); if (!lb) return;
+    img = lb.querySelector('img'); cap = lb.querySelector('.lb-cap'); closeBtn = lb.querySelector('.lb-close');
+    lb.addEventListener('click', closeLb);
+    document.querySelectorAll('article img').forEach(function (el) {
+      var c = capFor(el), btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'lb-open'; btn.textContent = 'Enlarge figure';
+      btn.setAttribute('aria-label', c ? 'Enlarge figure: ' + c : 'Enlarge figure');
+      el.insertAdjacentElement('afterend', btn);
+      btn.addEventListener('click', function () { openLb(el, btn); });
+      el.addEventListener('click', function () { openLb(el, btn); });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!lb.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLb();
+      else if (e.key === 'Tab') { e.preventDefault(); closeBtn.focus(); }
+    });
+  });
+})();
+</script>
+</body>
+</html>

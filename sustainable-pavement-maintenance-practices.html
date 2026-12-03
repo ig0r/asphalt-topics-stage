@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sustainable Pavement Maintenance Practices</title>
+<style>
+:root {
+  --bg: #ffffff;
+  --fg: #1c1c1c;
+  --ink: #1c1c1c;
+  --muted: #5b6472;
+  --sub: #5b6472;
+  --border: #e4e0da;
+  --line: #e4e0da;
+  --table-border: #8a857d;
+  --chip: #f1ede6;
+  --code: #f4f4f0;
+  --accent: #7a4a63;
+  --link: #2456c7;
+  --sidebar-bg: #23222a;
+  --sidebar-ink: #eae7e2;
+  --sidebar-sub: #9d97a8;
+  --sidebar-line: rgba(255, 255, 255, 0.1);
+  --sidebar-active: #c98fa8;
+  --sidebar-width: 300px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; padding: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+/* a11y: focus-visible (light content + dark sidebar) + skip link (FR-OB-14.1) */
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.sidebar :focus-visible { outline: 2px solid var(--sidebar-active); outline-offset: 2px; }
+.skip-link { position: absolute; left: -9999px; top: 0; background: var(--bg);
+  color: var(--link); padding: .5rem 1rem; border: 1px solid var(--border); z-index: 100; }
+.skip-link:focus { left: 0; }
+
+/* layout shell (adapted from example/00_table_of_contents.html) */
+.shell { display: flex; min-height: 100vh; }
+.sidebar { position: sticky; top: 0; align-self: flex-start; width: var(--sidebar-width);
+  flex: 0 0 var(--sidebar-width); height: 100vh; overflow-y: auto; background: var(--sidebar-bg);
+  color: var(--sidebar-ink); padding: 28px 20px 40px;
+  font-family: "Helvetica Neue", Arial, sans-serif; }
+.sidebar-head { margin-bottom: 18px; padding-bottom: 16px;
+  border-bottom: 1px solid var(--sidebar-line); }
+.brand-kicker { margin: 0 0 6px; letter-spacing: .14em; text-transform: uppercase;
+  font-size: .72rem; color: var(--sidebar-active); font-weight: 700; }
+.brand-title { margin: 0 0 8px; font-size: 1.1rem; line-height: 1.3; font-weight: 700;
+  color: var(--sidebar-ink); }
+.brand-count { margin: 0; font-size: .8rem; color: var(--sidebar-sub); }
+.sidebar-filter { width: 100%; padding: .5rem .7rem; margin: 0 0 16px; font: inherit;
+  font-size: .85rem; color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--sidebar-line); border-radius: 6px; }
+.sidebar-filter::placeholder { color: var(--sidebar-sub); }
+.content { flex: 1 1 auto; min-width: 0; padding: 48px 56px 120px; max-width: none; }
+.nav-toggle { display: none; }
+
+/* sidebar hierarchy tree: native <details>, indent capped for 375px (FR-OB-6.4) */
+.tree, .tree ul { list-style: none; margin: 0; padding: 0; }
+.tree li { padding: 1px 0; }
+.tree ul { margin-left: .3rem; padding-left: .6rem; border-left: 1px solid var(--sidebar-line); }
+.tree a { display: inline-block; color: var(--sidebar-sub); text-decoration: none;
+  padding: 3px 6px; border-radius: 5px; overflow-wrap: break-word; word-break: break-word; }
+.tree a:hover { color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06); }
+.tree a.active { color: var(--sidebar-ink); font-weight: 700;
+  border-left: 3px solid var(--sidebar-active); padding-left: 6px;
+  background: rgba(201, 143, 168, 0.16); }
+.tree details { display: inline; }
+.tree summary { list-style: none; cursor: pointer; color: var(--sidebar-sub);
+  user-select: none; padding: 0 4px; display: inline-block; }
+.tree summary::-webkit-details-marker { display: none; }
+.tree details[open] > summary { color: var(--sidebar-ink); }
+.tree li[hidden] { display: none; }
+
+/* content typography */
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+/* WCAG 1.4.1 (FR-OB-14.2, amended 2026-09-29): a link in running text is underlined, not
+   marked by colour alone. `:where` keeps the rule at the weight of `a`, so `sup a` and `.tag`
+   keep their own style; nav (breadcrumb, page TOC, sidebar) is chrome. */
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)) {
+  text-decoration: underline; }
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)):hover {
+  text-decoration-thickness: 2px; }
+h1 { font-size: 1.75rem; line-height: 1.25; margin: .1em 0 .4em;
+  border-bottom: 3px solid var(--accent); padding-bottom: .35em; color: var(--ink); }
+h2 { font-size: 1.25rem; color: var(--accent); margin-top: 2rem; padding-bottom: .3rem;
+  border-bottom: 1px solid var(--border); }
+h3 { font-size: 1.05rem; color: var(--sub); }
+p, li { color: var(--ink); }
+blockquote { margin: 1rem 0; padding: .1rem 1rem; border-left: 3px solid var(--border);
+  color: var(--muted); }
+hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+code { background: var(--code); padding: .1em .35em; border-radius: 4px; font-size: .9em; }
+pre { background: var(--code); padding: .75rem 1rem; border-radius: 6px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+
+/* tables keep display:table; each sits in a focusable, named div.table-scroll region that
+   scrolls instead (FR-OB-5.1, amended 2026-09-28) */
+table { border-collapse: collapse; }
+div.table-scroll { overflow-x: auto; margin: 1rem 0; }
+div.table-scroll:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+th, td { border: 1px solid var(--table-border); padding: .35rem .65rem; text-align: left; }
+th { background: var(--chip); color: var(--fg); }
+caption { text-align: left; font-weight: 600; padding-bottom: .35rem; color: var(--fg); }
+
+/* images capped to the content column (FR-OB-3.4) */
+img { max-width: 100%; height: auto; display: block; margin: 1rem 0;
+  border: 1px solid var(--border); border-radius: 4px; }
+article img { max-width: 100%; height: auto; }
+figure { margin: 1.4em 0; }
+figcaption { font-size: .86rem; color: var(--sub); margin-top: .5em; font-style: italic; }
+
+/* concept-viewer content classes, retuned to the light content palette */
+nav { margin-bottom: 1.5rem; font-size: .9rem; }
+.muted { color: var(--muted); }
+.meta { margin: .25rem 0 1.75rem; padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--border); font-size: .85rem; color: var(--muted); }
+.meta div { margin-top: .2rem; }
+.tag { display: inline-block; background: var(--chip); border: 1px solid var(--border);
+  border-radius: 999px; padding: 0 .6em; font-size: .74rem; color: var(--muted);
+  margin: 0 .15rem .15rem 0; white-space: nowrap; }
+a.tag:hover { text-decoration: none; color: var(--fg); border-color: var(--muted); }
+.src { font-size: .78em; color: var(--muted); }
+a.src { color: var(--link); }
+.missing { color: var(--muted); border-bottom: 1px dotted var(--muted); cursor: help; }
+.breadcrumb { color: var(--muted); }
+.breadcrumb a { color: var(--link); }
+.breadcrumb .crumb-sep { margin: 0 .35em; color: var(--muted); }
+.breadcrumb .crumb-current { color: var(--fg); }
+.part-of { color: var(--muted); }
+.part-of::before { content: "\2193 "; }
+.subconcepts { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts::before { content: "\25b8 "; }
+
+/* citation rules */
+sup a { text-decoration: none; color: var(--link); }
+.references { margin-top: 2.5rem; font-size: .9rem; }
+.references li { margin: .35rem 0; overflow-wrap: anywhere; }
+.references li:target { background: var(--chip); outline: 2px solid var(--accent); }
+.page-toc { border: 1px solid var(--border); border-radius: 6px; padding: .55rem .9rem;
+  margin: 1.25rem 0 1.75rem; background: var(--chip); font-size: .9rem; }
+.page-toc-title { margin: 0 0 .3rem; font-size: .72rem; text-transform: uppercase;
+  letter-spacing: .05em; color: var(--muted); }
+.page-toc ul { margin: 0; padding-left: 1.15rem; }
+.page-toc ul ul { padding-left: 1rem; }
+.page-toc li { margin: .12rem 0; }
+.sources-toggle { margin: .2rem 0; }
+.sources-toggle > summary { cursor: pointer; color: var(--muted); }
+.sources-toggle > summary:hover { color: var(--fg); }
+.sources-body { margin-top: .35rem; }
+.subconcepts-toggle { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts-toggle > summary { cursor: pointer; }
+.subconcepts-body { margin-top: .4rem; }
+
+/* responsive: off-canvas sidebar */
+@media (max-width: 900px) {
+  .content { padding: 40px 24px 100px; max-width: 100%; }
+}
+@media (max-width: 760px) {
+  .nav-toggle { display: block; position: fixed; top: 14px; left: 14px; z-index: 40;
+    background: var(--sidebar-bg); color: var(--sidebar-ink); border: none;
+    border-radius: 20px; padding: 10px 16px; font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: .85rem; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+  .shell { display: block; }
+  .sidebar { position: fixed; top: 0; left: 0; height: 100vh; z-index: 30;
+    transform: translateX(-100%); transition: transform .2s ease;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.3); }
+  .sidebar.open { transform: translateX(0); }
+  .content { padding: 84px 20px 100px; }
+}
+
+/* print */
+@media print {
+  .sidebar, .nav-toggle { display: none; }
+  .shell { display: block; }
+  .content { padding: 0; max-width: 100%; }
+}
+
+/* reduced motion (FR-OB-14.3) */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; animation: none !important; }
+}
+/* figures: neat max size + centered, with its caption; click-to-zoom lightbox overlay.
+   Inert on figure-free pages (no `article img` -> no handlers). Self-contained, no loads. */
+article img { max-width: 100%; max-height: 20rem; width: auto; height: auto;
+  margin: 1.1rem auto; display: block; cursor: zoom-in; border-radius: 6px;
+  border: 1px solid rgba(128,128,128,.28); }
+article p:has(img) { text-align: center; }
+article p:has(img) em { color: var(--sub); font-size: .9rem; line-height: 1.5; }
+#lightbox { position: fixed; inset: 0; z-index: 3000; display: none;
+  flex-direction: column; align-items: center; justify-content: center; gap: 1.1rem;
+  padding: 3rem 1.5rem; background: rgba(0,0,0,.9); cursor: zoom-out; }
+#lightbox.open { display: flex; }
+#lightbox img { max-width: 94vw; max-height: 80vh; width: auto; height: auto;
+  object-fit: contain; border-radius: 4px; box-shadow: 0 8px 44px rgba(0,0,0,.6); }
+#lightbox .lb-cap { color: #f1f1f1; max-width: 58rem; text-align: center;
+  font-size: .95rem; line-height: 1.5; }
+#lightbox .lb-close { position: fixed; top: .6rem; right: 1rem; color: #fff;
+  font: 400 2.2rem/1 system-ui, sans-serif; background: none; border: 0;
+  cursor: pointer; opacity: .85; }
+#lightbox .lb-close:focus-visible { outline: 2px solid #ffffff; }
+/* concept-compliance figures (FR-OB-14.8): the image centred and capped by `article img`; the
+   figcaption styled as the `<p><img><em>` caption line; the long description a native
+   disclosure (ring: :focus-visible). */
+figure.cmp-figure { text-align: center; }
+figure.cmp-figure figcaption { color: var(--sub); font-size: .9rem; line-height: 1.5;
+  font-style: italic; }
+details.cmp-longdesc > summary { cursor: pointer; color: var(--muted); }
+/* the lightbox opener LIGHTBOX_JS puts after each image: a native button, shown while it has
+   keyboard focus (mouse users click the image, as before) */
+.lb-open { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.lb-open:focus-visible { position: static; display: block; width: auto; height: auto;
+  margin: 0 auto 1rem; padding: .2rem .7rem; overflow: visible; clip-path: none;
+  font: inherit; font-size: .85rem; color: var(--link); background: var(--bg);
+  border: 1px solid var(--border); border-radius: 4px; cursor: zoom-in; }
+
+/* FR-MH-5.1: parent_relation typed-edge chip + reading sub-line (md->html reverse builder) */
+.edge { display: inline-block; margin-left: .5em; padding: 0 .55em; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--chip); color: var(--muted);
+  font-size: .72rem; white-space: nowrap; vertical-align: baseline; }
+.edge-taxonomic { border-color: #6b7fd7; color: #4a5fc0; }
+.edge-evaluative { border-color: #d78f6b; color: #b5673f; }
+.edge-attributive { border-color: #6bb2d7; color: #3f86b5; }
+.edge-compositional { border-color: #7ac07a; color: #4a9a4a; }
+.edge-causal { border-color: #c07a9a; color: #a04a72; }
+.edge-reading { font-size: .8rem; color: var(--muted); font-style: italic; margin-top: .15rem; }
+
+/* FR-MH-17: per-page under-construction badge (md->html reverse builder) */
+#uc-banner{position:fixed;top:14px;right:14px;z-index:100000;display:inline-flex;align-items:center;
+  gap:.45em;padding:.5em .9em;background:#ffcf33;color:#1a1a1a;border:2px solid #1a1a1a;border-radius:10px;
+  font:700 .82rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:.03em;
+  text-transform:uppercase;box-shadow:0 3px 12px rgba(0,0,0,.28);pointer-events:none;user-select:none}
+@media (prefers-reduced-motion:no-preference){#uc-banner{animation:uc-bob 1.8s ease-in-out infinite}
+  @keyframes uc-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}}
+@media (max-width:760px){#uc-banner{top:10px;right:10px;font-size:.72rem;padding:.4em .7em}}
+</style>
+</head>
+<body>
+<!-- Generated by output-builder 1.0 from corpus: /private/var/folders/xw/2czr5dw570s6ch6fmb3rxllh0000gn/T/tmp.4Ih7Ms1p2U -->
+<a class="skip-link" href="#content">Skip to content</a>
+<button id="navToggle" class="nav-toggle" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">&#9776; Concepts</button>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Concept hierarchy">
+<div class="sidebar-head">
+<p class="brand-kicker">Wiki</p>
+<p class="brand-title">Concepts</p>
+<p class="brand-count">91 concepts</p>
+</div>
+<input id="filter" class="sidebar-filter" type="search" aria-label="Filter concepts by title, tag, or alias" placeholder="Filter concepts…">
+<ul class="tree" id="tree"><li><a href="fhwa-asphalt-pavement-guides.html">FHWA Asphalt Pavement Guides (Sustainability, Recycled Tire Rubber, LTPP Laboratory Testing)</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="sustainable-pavement-materials-and-mixtures.html">Sustainable Pavement Materials and Mixtures</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binders-and-mixtures.html">Asphalt Binders and Mixtures</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-production-and-utilization.html">Asphalt Production and Utilization</a></li><li><a href="binder-content-optimization-in-asphalt-mix-design.html">Binder Content Optimization in Asphalt Mix Design</a></li><li><a href="gtr-modified-asphalt-binder-design.html">GTR Modified Asphalt Binder Design</a></li><li><a href="reclaimed-asphalt-material-utilization-in-mixture-design.html">Reclaimed Asphalt Material Utilization in Mixture Design</a></li><li><a href="warm-mix-asphalt-production-management.html">Warm-Mix Asphalt Production Management</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="warm-mix-asphalt-production-technologies.html">Warm-Mix Asphalt Production Technologies</a></li></ul></details></li></ul></details></li><li><a href="sustainable-aggregate-selection-and-material-processing.html">Sustainable Aggregate Selection and Material Processing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-concrete-aggregate-properties-and-applications.html">Recycled Concrete Aggregate Properties and Applications</a></li></ul></details></li><li><a href="sustainable-concrete-mix-design.html">Sustainable Concrete Mix Design</a></li></ul></details></li><li><a href="sustainable-pavement-construction.html">Sustainable Pavement Construction</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="construction-emissions.html">Construction Emissions</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="construction-traffic-delays-and-emissions.html">Construction Traffic Delays and Emissions</a></li><li><a href="energy-efficiency-in-pavement-construction.html">Energy Efficiency in Pavement Construction</a></li></ul></details></li><li><a href="nondestructive-testing-in-asphalt-pavement-quality-assurance.html">Nondestructive Testing in Asphalt Pavement Quality Assurance</a></li><li><a href="pavement-construction-noise-and-emissions.html">Pavement Construction Noise and Emissions</a></li><li><a href="timely-joint-sawing.html">Timely Joint Sawing</a></li><li><a href="two-lift-paving-environmental-sustainability.html">Two-Lift Paving Environmental Sustainability</a></li></ul></details></li><li><a href="pavement-maintenance-rehabilitation-and-end-of-life.html">Pavement Maintenance, Rehabilitation and End of Life</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-end-of-life-options.html">Concrete Pavement End-of-Life Options</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-reuse.html">Concrete Pavement Reuse</a></li></ul></details></li><li><a href="foamed-asphalt-recycling-technique.html">Foamed Asphalt Recycling Technique</a></li><li><a href="sustainable-pavement-maintenance-practices.html" class="active" aria-current="page">Sustainable Pavement Maintenance Practices</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-preservation-and-rehabilitation.html">Concrete Pavement Preservation and Rehabilitation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="bonding-quality-in-concrete-overlays.html">Bonding Quality in Concrete Overlays</a></li><li><a href="diamond-grinding-surface-texture-enhancement.html">Diamond Grinding Surface Texture Enhancement</a></li><li><a href="dowel-bar-load-transfer-enhancement.html">Dowel Bar Load Transfer Enhancement</a></li><li><a href="drainable-material-use-in-pavement-maintenance.html">Drainable Material Use in Pavement Maintenance</a></li><li><a href="slab-stabilization-and-repair-techniques.html">Slab Stabilization and Repair Techniques</a></li></ul></details></li><li><a href="asphalt-overlay-environmental-burden.html">Asphalt Overlay Environmental Burden</a></li><li><a href="crack-sealing-and-chip-sealing.html">Crack Sealing and Chip Sealing</a></li><li><a href="environmental-impact-of-preservation-treatments.html">Environmental Impact of Preservation Treatments</a></li><li><a href="hot-in-place-recycling-process.html">Hot In-Place Recycling Process</a></li><li><a href="ultra-thin-bonded-wearing-course-application.html">Ultra-Thin Bonded Wearing Course Application</a></li></ul></details></li></ul></details></li><li><a href="material-testing-methods.html">LTPP Laboratory Test Methods for Pavement Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binder-characterization.html">Laboratory Characterization of Asphalt Binders</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binder-rheological-testing.html">Asphalt Binder Rheological Testing</a></li><li><a href="asphalt-cement-recovery-and-testing.html">Asphalt Cement Recovery and Testing</a></li><li><a href="asphalt-viscosity-measurement.html">Asphalt Viscosity Measurement</a></li></ul></details></li><li><a href="seal-and-sealant-material-testing.html">Seal and Sealant Material Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="emulsified-asphalt-testing-procedures.html">Emulsified Asphalt Testing Procedures</a></li><li><a href="joint-sealant-evaluation-protocol.html">Joint Sealant Evaluation Protocol</a></li><li><a href="slurry-seal-testing-procedures.html">Slurry Seal Testing Procedures</a></li></ul></details></li><li><a href="aggregate-sieve-analysis-and-specific-gravity-testing.html">Aggregate Sieve Analysis and Specific Gravity Testing</a></li><li><a href="environmental-control-in-specimen-testing.html">Environmental Control in Specimen Testing</a></li><li><a href="pavement-material-sampling-and-testing.html">Pavement Material Sampling and Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="aggregate-sample-separation-protocol.html">Aggregate Sample Separation Protocol</a></li><li><a href="ltpp-subgrade-and-base-material-testing.html">LTPP Subgrade and Base Material Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-specimen-dimensional-reporting.html">LTPP Specimen Dimensional Reporting</a></li></ul></details></li><li><a href="mold-usage-in-testing-procedures.html">Mold Usage in Testing Procedures</a></li><li><a href="permeability-testing-of-unbound-granular-layers.html">Permeability Testing of Unbound Granular Layers</a></li></ul></details></li><li><a href="standardized-asphalt-concrete-testing-procedures.html">Standardized Asphalt Concrete Testing Procedures</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="resilient-modulus-testing.html">Resilient Modulus, Creep Compliance and Indirect Tensile Strength Testing of Asphalt Concrete (LTPP P07)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="mechanical-testing-data-organization-and-analysis.html">Mechanical Test Data Files and Deformation Analysis (LTPP P07)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-testing-data-file-standards.html">Asphalt Testing Data File Standards</a></li><li><a href="body-deformation-regression-analysis.html">Body Deformation Regression Analysis</a></li><li><a href="cycle-deformation-normalization.html">Cycle Deformation Normalization</a></li><li><a href="data-averaging-for-deformation-analysis.html">Data Averaging for Deformation Analysis</a></li><li><a href="subscript-convention-for-specimen-and-cycle-numbers.html">Subscript Convention for Specimen and Cycle Numbers</a></li></ul></details></li><li><a href="axial-load-measurement.html">Axial Load Measurement</a></li><li><a href="creep-testing-load-application.html">Creep Testing Load Application</a></li><li><a href="indirect-tensile-strength-calculation.html">Indirect Tensile Strength Calculation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="failure-load-determination.html">Failure Load Determination</a></li></ul></details></li></ul></details></li><li><a href="asphalt-concrete-testing-protocols.html">Asphalt Concrete Testing Protocols</a></li><li><a href="test-specimen-preparation.html">Test Specimen Preparation</a></li><li><a href="water-absorption-testing.html">Water Absorption Testing</a></li></ul></details></li><li><a href="standardized-concrete-testing-methods.html">Standardized Concrete Testing Methods</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="portland-cement-testing-protocols.html">Portland Cement Testing Protocols</a></li></ul></details></li></ul></details></li><li><a href="pavement-material-analysis-quality-control.html">Pavement Material Analysis Quality Control</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-test-assignment-and-protocol-usage.html">LTPP Test Assignment and Protocol Usage</a></li><li><a href="ltpp-test-documentation-and-reporting.html">LTPP Test Documentation and Reporting</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-laboratory-data-reporting.html">LTPP Laboratory Data Reporting</a></li><li><a href="sample-identification-and-test-documentation.html">Sample Identification and Test Documentation</a></li><li><a href="si-unit-expression-method.html">SI Unit Expression Method</a></li></ul></details></li><li><a href="pavement-layer-structure-analysis.html">Pavement Layer Structure Analysis</a></li><li><a href="sample-receipt-and-inspection-details.html">Sample Receipt and Inspection Details</a></li></ul></details></li><li><a href="sustainability-in-pavement-design.html">Sustainability in Pavement Design</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-reflectivity-impact-on-thermal-performance.html">Pavement Reflectivity Impact on Thermal Performance</a></li><li><a href="pavement-structural-responsiveness-and-fuel-efficiency.html">Pavement Structural Responsiveness and Fuel Efficiency</a></li><li><a href="permeable-pavement-stormwater-management.html">Permeable Pavement Stormwater Management</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="porous-pavement-structural-advantages.html">Porous Pavement Structural Advantages</a></li></ul></details></li></ul></details></li><li><a href="sustainability-in-pavement-life-cycle.html">Sustainability in Pavement Life Cycle</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-sustainability-practices.html">Pavement Sustainability Practices</a></li><li><a href="sustainability-measurement-and-risk-assessment.html">Sustainability Measurement and Risk Assessment</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-cost-analysis.html">Life-Cycle Cost Analysis</a></li><li><a href="pavement-life-cycle-assessment-frameworks.html">Pavement Life Cycle Assessment Frameworks</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="environmental-impact-allocation-in-pavement-systems.html">Environmental Impact Allocation in Pavement Systems</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-material-benefit-allocation.html">Recycled Material Benefit Allocation</a></li></ul></details></li></ul></details></li><li><a href="sustainable-pavement-life-cycle-analysis.html">Sustainable Pavement Life Cycle Analysis</a></li></ul></details></li></ul></details></li></ul></details></li></ul>
+</nav>
+<main class="content" id="content" tabindex="-1">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">All concepts</a><span class="crumb-sep">›</span><a href="fhwa-asphalt-pavement-guides.html">FHWA Asphalt Pavement Guides (Sustainability, Recycled Tire Rubber, LTPP Laboratory Testing)</a><span class="crumb-sep">›</span><a href="pavement-maintenance-rehabilitation-and-end-of-life.html">Pavement Maintenance, Rehabilitation and End of Life</a><span class="crumb-sep">›</span><span class="crumb-current">Sustainable Pavement Maintenance Practices</span></nav>
+<article><h1>Sustainable Pavement Maintenance Practices</h1>
+<div class="meta"><div class="part-of">Part of: <a href="pavement-maintenance-rehabilitation-and-end-of-life.html">Pavement Maintenance, Rehabilitation and End of Life</a> <span class="edge edge-taxonomic" title="Sustainable Pavement Maintenance Practices is a topic under Pavement Maintenance, Rehabilitation and End of Life.">is-subtopic-of</span></div><div class="edge-reading">Sustainable Pavement Maintenance Practices is a topic under Pavement Maintenance, Rehabilitation and End of Life.</div><div><a class="tag" href="index.html?q=pavement-sustainability">pavement-sustainability</a><a class="tag" href="index.html?q=maintenance-practices">maintenance-practices</a><a class="tag" href="index.html?q=treatment-selection">treatment-selection</a><a class="tag" href="index.html?q=materials-considerations">materials-considerations</a><a class="tag" href="index.html?q=asset-management-integration">asset-management-integration</a></div><div>Created 2026-11-23 · Updated 2026-12-01</div></div>
+<p>Sustainable Pavement Maintenance Practices is a decision‑support framework that enables transportation agencies to choose and schedule preservation or preventive‑maintenance treatments for specific pavement segments, aiming to extend service life while minimizing environmental impact [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. It operates by evaluating alternative thin‑section preservation actions against performance history, required functional condition, construction constraints, life‑cycle cost, life‑cycle assessment of energy use and greenhouse‑gas emissions, and material‑use metrics within asset‑management tools such as AASHTOWare ME and multi‑criteria or Pareto‑optimal analyses [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. The approach prioritizes the least‑material, longest‑lasting solutions that preserve smoothness, reduce vehicle‑operation emissions, and are applied at optimal points in the pavement’s service life to lower life‑cycle costs, traffic disruption, and overall environmental burden [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>].</p>
+<!-- HIER-DIAGRAM:START -->
+<p><a href="https://highways.dot.gov">FHWA</a> asphalt pavement guides covering <strong>“Sustainable Pavement Maintenance Practices”</strong> also include the following subtopics: <a href="concrete-pavement-preservation-and-rehabilitation.html">Concrete Pavement Preservation and Rehabilitation</a>, <a href="asphalt-overlay-environmental-burden.html">Asphalt Overlay Environmental Burden</a>, <a href="crack-sealing-and-chip-sealing.html">Crack Sealing and Chip Sealing</a>, <a href="environmental-impact-of-preservation-treatments.html">Environmental Impact of Preservation Treatments</a>, <a href="hot-in-place-recycling-process.html">Hot In-Place Recycling Process</a>, and <a href="ultra-thin-bonded-wearing-course-application.html">Ultra-Thin Bonded Wearing Course Application</a>.</p>
+<figure class="hier-diagram">
+  <svg class="hd" viewBox="0 0 1062 210" width="1062" height="210" role="group" aria-label="Concept map: Sustainable Pavement Maintenance Practices and its subtopics" xmlns="http://www.w3.org/2000/svg">
+    <g class="hd-hub"><rect x="426" y="16" width="210" height="48" rx="6"/><text class="hd-hub-label" text-anchor="middle" dominant-baseline="central" font-size="14"><tspan x="531" y="32">Sustainable Pavement</tspan> <tspan x="531" y="48">Maintenance Practices</tspan></text></g>
+    <path class="hd-edge" d="M531 64 V 96 H 91 V 128"/>
+    <path class="hd-edge" d="M531 64 V 96 H 267 V 128"/>
+    <path class="hd-edge" d="M531 64 V 96 H 443 V 128"/>
+    <path class="hd-edge" d="M531 64 V 96 H 619 V 128"/>
+    <path class="hd-edge" d="M531 64 V 96 H 795 V 128"/>
+    <path class="hd-edge" d="M531 64 V 96 H 971 V 128"/>
+    <g class="hd-child" data-slug="concrete-pavement-preservation-and-rehabilitation" data-desc="Treatments that restore the ride, load transfer, support and drainage of an existing concrete pavement, or bond a new concrete layer to it."><title>Treatments that restore the ride, load transfer, support and drainage of an existing concrete pavement, or bond a new concrete layer to it.</title><a href="concrete-pavement-preservation-and-rehabilitation.html"><rect x="16" y="128" width="150" height="48" rx="6"/><text class="hd-child-label" text-anchor="middle" dominant-baseline="central" font-size="13"><tspan x="91" y="144">Concrete Pavement</tspan> <tspan x="91" y="160">Preservation and…</tspan></text></a></g>
+    <g class="hd-child" data-slug="asphalt-overlay-environmental-burden" data-desc="The Asphalt Overlay Environmental Burden concept is a decision‑support framework that evaluates which structural overlay—type, thickness, and placement—to apply to an existing pavement, balancing…"><title>The Asphalt Overlay Environmental Burden concept is a decision‑support framework that evaluates which structural overlay—type, thickness, and placement—to apply to an existing pavement, balancing…</title><a href="asphalt-overlay-environmental-burden.html"><rect x="192" y="128" width="150" height="48" rx="6"/><text class="hd-child-label" text-anchor="middle" dominant-baseline="central" font-size="13"><tspan x="267" y="144">Asphalt Overlay</tspan> <tspan x="267" y="160">Environmental…</tspan></text></a></g>
+    <g class="hd-child" data-slug="crack-sealing-and-chip-sealing" data-desc="Crack sealing and chip sealing are pavement preservation treatments that form a watertight barrier against water and incompressible particles, thereby slowing moisture‑related distress and extending…"><title>Crack sealing and chip sealing are pavement preservation treatments that form a watertight barrier against water and incompressible particles, thereby slowing moisture‑related distress and extending…</title><a href="crack-sealing-and-chip-sealing.html"><rect x="368" y="128" width="150" height="48" rx="6"/><text class="hd-child-label" text-anchor="middle" dominant-baseline="central" font-size="13"><tspan x="443" y="144">Crack Sealing and</tspan> <tspan x="443" y="160">Chip Sealing</tspan></text></a></g>
+    <g class="hd-child" data-slug="environmental-impact-of-preservation-treatments" data-desc="The Environmental Impact of Preservation Treatments is a life‑cycle assessment framework used to compare pavement preservation options—such as microsurfacing, polymer‑modified chip seals, or thin…"><title>The Environmental Impact of Preservation Treatments is a life‑cycle assessment framework used to compare pavement preservation options—such as microsurfacing, polymer‑modified chip seals, or thin…</title><a href="environmental-impact-of-preservation-treatments.html"><rect x="544" y="128" width="150" height="48" rx="6"/><text class="hd-child-label" text-anchor="middle" dominant-baseline="central" font-size="13"><tspan x="619" y="144">Environmental</tspan> <tspan x="619" y="160">Impact of…</tspan></text></a></g>
+    <g class="hd-child" data-slug="hot-in-place-recycling-process" data-desc="Hot In‑Place Recycling (HIR) is a pavement preservation technique that restores the functional condition of an existing asphalt wearing surface whose distress is confined to the upper two inches (≈51…"><title>Hot In‑Place Recycling (HIR) is a pavement preservation technique that restores the functional condition of an existing asphalt wearing surface whose distress is confined to the upper two inches (≈51…</title><a href="hot-in-place-recycling-process.html"><rect x="720" y="128" width="150" height="48" rx="6"/><text class="hd-child-label" text-anchor="middle" dominant-baseline="central" font-size="13"><tspan x="795" y="144">Hot In-Place</tspan> <tspan x="795" y="160">Recycling Process</tspan></text></a></g>
+    <g class="hd-child" data-slug="ultra-thin-bonded-wearing-course-application" data-desc="The Ultra‑Thin Bonded Wearing Course is a polymer‑modified (or rubber‑modified) asphalt overlay, typically 0.4 to 0.8 inches (10–20 mm) thick and placed over a thick tack coat on concrete pavements."><title>The Ultra‑Thin Bonded Wearing Course is a polymer‑modified (or rubber‑modified) asphalt overlay, typically 0.4 to 0.8 inches (10–20 mm) thick and placed over a thick tack coat on concrete pavements.</title><a href="ultra-thin-bonded-wearing-course-application.html"><rect x="896" y="128" width="150" height="48" rx="6"/><text class="hd-child-label" text-anchor="middle" dominant-baseline="central" font-size="13"><tspan x="971" y="144">Ultra-Thin Bonded</tspan> <tspan x="971" y="160">Wearing Course…</tspan></text></a></g>
+    <path class="hd-stub" d="M91 176 V 194"/>
+  </svg>
+</figure>
+<!-- HIER-DIAGRAM:END -->
+
+<p>Sustainable Pavement Maintenance Practices incorporates the <a href="asphalt-overlay-environmental-burden.html">Asphalt Overlay Environmental Burden</a> and <a href="environmental-impact-of-preservation-treatments.html">Environmental Impact of Preservation Treatments</a> as decision-support frameworks to evaluate structural and functional alternatives against life-cycle energy and emission metrics. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>] The framework applies the <a href="hot-in-place-recycling-process.html">Hot In-Place Recycling Process</a> and <a href="ultra-thin-bonded-wearing-course-application.html">Ultra-Thin Bonded Wearing Course Application</a> as specialized preservation techniques that restore surface friction and texture while minimizing new material use. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>] It further utilizes <a href="concrete-pavement-preservation-and-rehabilitation.html">Concrete Pavement Preservation and Rehabilitation</a> and <a href="crack-sealing-and-chip-sealing.html">Crack Sealing and Chip Sealing</a> to address specific distress types, ensuring watertight barriers and structural support are maintained through targeted material applications. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+
+<nav class="page-toc" aria-label="On this page"><p class="page-toc-title">Contents</p><ul><li><a href="#purpose-and-decision-context">Purpose and decision context</a></li><li><a href="#scope-and-applicability">Scope and applicability</a></li><li><a href="#information-needs">Information needs</a></li><li><a href="#alternatives">Alternatives</a></li><li><a href="#decision-criteria">Decision criteria</a></li><li><a href="#analysis-methods-and-tools">Analysis methods and tools</a></li><li><a href="#stakeholders-and-constraints">Stakeholders and constraints</a></li><li><a href="#timing-and-implementation">Timing and implementation</a></li><li><a href="#outcomes-and-follow-up">Outcomes and follow-up</a></li><li><a href="#related-concepts">Related Concepts</a></li></ul></nav>
+<details class="sources-toggle"><summary>Sources (1)</summary><div class="sources-body"><a href="#ref-1">Towards Sustainable Pavement Systems: A Reference Document (2015)</a></div></details>
+<details class="subconcepts-toggle"><summary>Sub-concepts (6)</summary><div class="subconcepts-body"><a href="concrete-pavement-preservation-and-rehabilitation.html">Concrete Pavement Preservation and Rehabilitation</a> · <a href="asphalt-overlay-environmental-burden.html">Asphalt Overlay Environmental Burden</a> · <a href="crack-sealing-and-chip-sealing.html">Crack Sealing and Chip Sealing</a> · <a href="environmental-impact-of-preservation-treatments.html">Environmental Impact of Preservation Treatments</a> · <a href="hot-in-place-recycling-process.html">Hot In-Place Recycling Process</a> · <a href="ultra-thin-bonded-wearing-course-application.html">Ultra-Thin Bonded Wearing Course Application</a></div></details>
+<h2 id="purpose-and-decision-context">Purpose and decision context</h2>
+<p>Sustainable Pavement Maintenance Practices is intended to support an agency’s decision about which preservation or maintenance treatment to apply to a specific pavement segment and the optimal timing and sequencing of that treatment.  The decision framework evaluates alternative treatments by comparing their performance history, the functional performance required, construction constraints, life‑cycle cost and life‑cycle assessment, and by quantifying material use, energy consumption and greenhouse‑gas emissions.  By embedding scheduled treatments such as chip seals, thin overlays, diamond grinding, partial‑depth repairs, microsurfacing, warm‑mix applications, or low‑material, longer‑lasting mixes into pavement management tools like AASHTOWare ME, agencies can conduct a sequential evaluation that accounts for pavement type, distress level, climate, traffic loading, lane‑closure duration, contractor availability, time of year of placement, expected service life, material quality, noise and friction.  Multi‑criteria decision‑making tools, including Pareto‑optimal analysis, allow agencies to plot life‑cycle cost against life‑cycle CO₂ emissions and select alternatives that lie on the Pareto‑optimal frontier, thereby balancing cost thresholds with reduced vehicle‑operation emissions.  The approach emphasizes treatments that use the least material—such as thinner cross‑section overlays, locally sourced aggregates, or tack‑coat placement immediately ahead of hot‑mix laydown—and that maintain smoothness for the longest period, because smoother surfaces reduce energy use and emissions.  Timing and sequencing are optimized so that preservation actions are applied when they can extend service life the most, avoid major structural damage, minimize traffic disruption, improve safety and mobility, and reduce congestion.  The integrated asset‑management analysis captures the benefits of each treatment, including annualized energy and emission values derived from tables of unit‑area material quantities and life‑extension factors, ensuring that the selected treatment delivers the greatest environmental and financial sustainability. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 7 (pp. 27–28), Ch. 11 (pp. 298–342)</small></p>
+<p>Sustainable pavement maintenance practices are designed to confront the persistent problem of premature pavement deterioration that imposes high economic and environmental costs on transportation agencies. Conventional “worst‑first” rehabilitation, in which pavements are allowed to reach a highly distressed condition before major reconstruction, is increasingly untenable given shrinking budgets and the growing recognition of life‑cycle cost and greenhouse‑gas benefits associated with preservation. The need, therefore, is to develop a systematic approach that reduces energy use, emissions, and material consumption while extending service life, preserving ride quality, surface friction, high albedo, and smoothness—especially on high‑volume corridors where use‑phase impacts dominate. To meet this performance goal, agencies must integrate preservation actions into pavement and asset‑management systems, employing updated data collection, performance models, and optimization analyses that identify the optimal timing and sequencing of thin‑section treatments such as chip seal, thin overlay, diamond grinding, or partial‑depth repair. The strategy emphasizes selecting the minimum‑thickness treatment, using locally sourced or in‑place materials, and, where appropriate, substituting lower‑impact binders (for example, CSA mixtures instead of traditional Type III cement). High‑quality construction practices—including precise tack‑coat placement ahead of hot‑mix laying and warm‑mix compaction—further reduce the environmental burden. Advanced management tools equipped with proactive leading indicators enable the generation of alternate future scenarios under different budget or policy options, supporting Pareto‑type analyses that balance life‑cycle cost against emissions. By applying the right treatment to the right pavement at the right time, the overall objective is to keep the pavement surface smooth for the longest possible period, lower agency life‑cycle costs, diminish vehicle‑operated emissions, reduce congestion, and ultimately deliver safer, more mobile, and lower‑impact highway infrastructure. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 7 (pp. 27–28), Ch. 11 (pp. 298–342)</small></p>
+<h2 id="scope-and-applicability">Scope and applicability</h2>
+<p>Sustainable pavement maintenance practices are appropriate for preservation or preventive‑maintenance projects on both asphalt and concrete pavements. They are suitable for routine treatments such as chip seals, microsurfacing, thin hot‑mix overlays, hot‑in‑place recycling, diamond grinding, early‑opening full‑depth repairs, and for coordinated concrete‑pavement‑restoration strategies that combine several of these treatments. The approach is most effective when the pavement remains structurally sound but exhibits early‑to‑moderate distress, which can be identified through functional‑condition thresholds such as roughness measured by the International Roughness Index (IRI) or other performance indicators. It is appropriate across the traffic‑volume spectrum: on low‑traffic routes the emphasis is on minimizing material thickness and the number of construction cycles to reduce life‑cycle cost, while on high‑traffic routes the environmental benefits of a smoother surface—improved fuel economy and lower vehicle‑use emissions—can outweigh the higher agency cost of more frequent interventions. Implementation begins in the planning and design phase, where agencies evaluate treatment selection, material choices, and timing against performance history, life‑cycle cost analysis, life‑cycle assessment, and greenhouse‑gas emissions using tools such as AASHTOWare Pavement ME Design and multi‑criteria or Pareto decision‑making analyses. The selected treatments are then applied during the early‑to‑mid service stage of an existing pavement, executing scheduled preservation actions at key points in the pavement’s life to extend service life, lower energy consumption, and reduce emissions while avoiding major rehabilitation. For concrete‑surfaced pavements—including jointed plain concrete, continuously reinforced concrete, and older jointed reinforced concrete—the practices are applied during the maintenance‑preservation phase, often as part of a concrete‑pavement‑restoration plan that evaluates environmental and social impacts before implementation. In these concrete projects the emphasis is on limited use of new material, thinner cross‑sectional designs, and high construction quality, especially when the asset carries high traffic volumes where maintaining a smooth riding surface is critical. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 7 (pp. 27–28), Ch. 11 (pp. 298–340)</small></p>
+<p>Sustainable pavement maintenance is less suitable when the conditions that normally give it an environmental advantage are absent or are outweighed by other performance or cost considerations. On very high‑volume routes, the emissions generated by vehicle operation dominate the life‑cycle impacts, so attempts to minimize material thickness or extend treatment intervals can raise agency life‑cycle costs without delivering net greenhouse‑gas benefits. In such cases a strategy that emphasizes ride quality, higher structural capacity, or more frequent user‑focused interventions may be preferable, especially if the interval that minimizes agency‑generated emissions would result in a roughness level that could offset those gains. Likewise, when a proposed treatment falls off the Pareto‑optimal frontier—meaning a higher life‑cycle cost does not achieve a corresponding reduction in emissions—or when agency‑specific cost or sustainability constraints exclude the frontier options, a lower‑cost alternative that attains the same emissions level should be chosen. The lack of readily available analysis tools can also make a sustainability‑focused approach impractical. Treatments that do not provide a clear reduction in annualized energy use or greenhouse‑gas emissions relative to new construction, such as thin hot‑mix‑asphalt overlays or hot in‑place recycling, are also less appropriate; if the material intensity is high and the life‑extension modest, the environmental advantage disappears and the added traffic disruptions of a short‑lived fix can outweigh any benefit, making a more conventional rehabilitation preferable. Project‑specific factors, most notably high traffic volumes and the associated use‑phase burdens, can render typical sustainability strategies—thinner cross sections, use of local or in‑place materials, and pursuit of high smoothness—insufficient to meet performance needs, prompting a shift toward more durable or higher‑capacity solutions. When the treatment relies on proprietary materials whose environmental impacts have not been quantified, the uncertainty creates a constraint that favors well‑characterized conventional materials or alternative preservation strategies. Finally, on low‑traffic concrete segments the energy and emissions savings may take so long to materialize that they are not realized before the treatment expires, and if a preservation or repair cannot deliver a smooth riding surface that remains smooth for an extended period, the expected life‑cycle benefits are greatly diminished. In these situations the decision should be based on traffic volume, projected treatment life, and the ability of the chosen material or method to achieve and maintain smoothness, rather than applying a standard sustainable practice by default. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 300–325)</small></p>
+<h2 id="information-needs">Information needs</h2>
+<p>Sustainable pavement maintenance decisions depend on a comprehensive set of inputs that span condition, site, cost, traffic, environmental, and stakeholder dimensions. Condition data must capture the existing pavement type, the type and extent of distress, and quantitative performance indices such as ride‑quality (IRI) or functional roughness levels that define the trigger for an overlay or preservation treatment. Site information includes the climate region, the seasonal timing of application, pavement thickness, and the material composition of the preservation layer, together with any construction constraints that limit feasible treatment options. Cost inputs are drawn from agency life‑cycle cost analyses that consider material quantities, construction expenses, end‑of‑life costs, the availability and cost of qualified contractors, expected lane‑closure duration, and any agency‑defined cost or sustainability constraints that reflect stakeholder priorities. Traffic data must record average daily traffic volume, loading levels, vehicle operating impacts, and use‑phase effects such as congestion, fuel consumption, and the environmental burden associated with the traffic that will travel over the treated surface. Environmental information required for life‑cycle assessment includes energy use, greenhouse‑gas emissions and other pollutant outputs per unit area of treatment, material quantities, solid‑waste generation, noise, particulate matter, and the anticipated fuel‑efficiency gains from smoother rides. Stakeholder considerations encompass social impact metrics, contractor availability, and agency‑specified sustainability targets that guide the selection and timing of treatments. In addition, mixture‑specific details are essential; for example, a Type III concrete mix may contain 801 lb/yd³ (475 kg/m³) cement compared with 657 lb/yd³ (380 kg/m³) for a CSA mix, and may employ a high accelerator dosage of 63 lb/yd³ (37 kg/m³). These data streams are integrated through multi‑criteria decision‑making or Pareto analyses, allowing agencies to balance life‑cycle cost against emissions and performance outcomes and to determine optimal treatment frequency and timing. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 7 (pp. 27–28), Ch. 11 (pp. 300–340)</small></p>
+<h2 id="alternatives">Alternatives</h2>
+<p>Agencies seeking to improve the sustainability of pavement maintenance should compare a broad suite of preservation and rehabilitation alternatives. The set of treatments includes low‑cost, low‑environmental‑impact options such as chip seals, thin overlays, diamond grinding, and partial‑depth repair, as well as other surface‑treatment and milling approaches that can be scheduled into the design. For asphalt‑based pavements, the timing of overlay placement is a critical variable; overlay intervals of 10, 22, and 30 years each generate different cumulative agency greenhouse‑gas emissions, with emissions decreasing as the interval lengthens and the net minimum occurring at a 22‑year interval. These intervals are linked to trigger roughness levels, for example a roughness threshold of 137 in/mi for intervals shorter than 15 years, which are identified as non‑optimal in a Pareto analysis that simultaneously plots life‑cycle cost against emissions. In addition to overlay timing, agencies should evaluate thin hot‑mix‑asphalt (HMA) overlays, hot‑in‑place recycling, and microsurfacing, noting that microsurfacing delivers the lowest annualized energy consumption and emissions when results are annualized over the service‑life extension of each treatment. Structural design choices such as adopting thinner cross‑sections, using locally sourced or in‑place aggregates, targeting higher surface smoothness, and emphasizing higher construction quality also constitute feasible options that affect both environmental impact and use‑phase performance. For concrete‑surfaced pavements, the comparison set expands to full‑depth patching, bonded or unbonded concrete overlays, and other concrete pavement restoration (CPR) techniques, each evaluated for preventive and restorative benefits, life expectancy, cost, and associated environmental and social impacts. Material‑specific alternatives, such as a high‑cementitious full‑depth repair using AASHTO M 85 Type III cement with a high accelerator dose versus a calcium‑sulfo‑aluminate (CSA) cement mixture, should be compared on the basis of life‑cycle energy use and greenhouse‑gas emissions, recognizing that the Type III mixture carries a significantly higher impact. Diamond‑grinding treatments that achieve different post‑construction smoothness levels further illustrate the importance of as‑constructed smoothness on use‑phase emissions. All of these alternatives are to be assessed with multi‑criteria decision‑making tools and Pareto‑optimal frontier analysis, balancing agency‑related emissions from material production and construction against user‑related emissions driven by ride quality, while respecting constraints such as traffic volume, climate region, and acceptable emission thresholds. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p>The following figure illustrates the Pareto-optimal frontier analysis that balances life-cycle costs against greenhouse gas emissions for these sustainable pavement maintenance alternatives.</p>
+<!-- concept-compliance:begin fig=f5db7d87 n=1 -->
+<figure class="cmp-figure" id="cmp-sustainable-pavement-maintenance-practices-1">
+<img src="assets/sustainable-pavement-maintenance-practices/f5db7d87fd150e0856ffc2d7fd7086cf2117971d9c32af02a976a1026928468d.jpg" alt="Line chart showing CO2e emissions versus overlay interval for different pavement maintenance strategies." aria-describedby="cmp-sustainable-pavement-maintenance-practices-1-ld">
+<figcaption>CO2e emissions versus overlay interval for different pavement maintenance strategies. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</figcaption>
+</figure>
+<div id="cmp-sustainable-pavement-maintenance-practices-1-ld" hidden>
+<p>Line chart plotting CO2e Emissions in tonnes per year per kilometer on the y-axis against Overlay Interval in years on the x-axis. Three series are shown: Total Emissions (blue line with diamond markers), Agency Emissions (red line with square markers), and User Emissions (green line with triangle markers). A vertical line marks 22 years, where Total Emissions are at their lowest. Annotations indicate that at 10 years the IRI is 2.2, at 22 years it is 3.4, and at 30 years it is 4.4.</p>
+</div>
+<details class="cmp-longdesc">
+<summary>Text description of this figure</summary>
+<p>Line chart plotting CO2e Emissions in tonnes per year per kilometer on the y-axis against Overlay Interval in years on the x-axis. Three series are shown: Total Emissions (blue line with diamond markers), Agency Emissions (red line with square markers), and User Emissions (green line with triangle markers). A vertical line marks 22 years, where Total Emissions are at their lowest. Annotations indicate that at 10 years the IRI is 2.2, at 22 years it is 3.4, and at 30 years it is 4.4.</p>
+</details>
+<!-- concept-compliance:end -->
+
+<p>The figure plots CO2e emissions against the overlay interval in years, distinguishing between total emissions, agency emissions, and user emissions.</p>
+<p><small>[1] — Ch. 11 (pp. 298–340)</small></p>
+<h2 id="decision-criteria">Decision criteria</h2>
+<p>Agency decisions on sustainable pavement maintenance should be anchored in a set of primary criteria that together balance economic and environmental objectives while preserving the functional condition of the pavement. The dominant controls are the life‑cycle cost of the treatment and its life‑cycle environmental impact, typically quantified through life‑cycle cost analysis and life‑cycle assessment of CO₂ emissions and other burdens. These cost‑environment trade‑offs are evaluated against the required pavement performance, most often expressed by smoothness indices such as IRI, ride‑quality, surface friction and durability, because a smoother surface reduces vehicle fuel use, emissions and crash risk. Sustainability, understood as minimizing the amount of new material, using thinner cross‑sections, and selecting treatments that maintain smoothness for the longest possible period, reinforces the environmental dimension and therefore ranks alongside cost and performance as a controlling factor. Durability—the ability of a treatment to extend service life through high construction quality and low material thickness—further supports sustainability by lowering the frequency of interventions and the associated energy and emissions. Schedule, specifically the timing of treatment application and the duration of lane closures, is also a controlling element because well‑timed interventions preserve pavement condition and avoid premature reconstruction, thereby enhancing both cost and environmental outcomes. Safety, accessibility and broader public‑impact considerations remain important but are treated as constraints that must be satisfied rather than as primary decision drivers. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 7 (pp. 27–28), Ch. 11 (pp. 298–342)</small></p>
+<p>When determining how to weight competing sustainability criteria for pavement maintenance, the first distinction is the traffic volume of the roadway.  On low‑volume routes the agency should give the greatest weight to minimizing the quantity of material used and the number of construction cycles, because these actions directly lower life‑cycle cost and the associated environmental burden.  On high‑volume routes the emphasis shifts toward preserving a smooth riding surface for as long as possible, since smoother pavements reduce vehicle fuel consumption and thus use‑phase greenhouse‑gas emissions.  In all cases the treatment that delivers the longest period of smoothness while using the least material is preferred, because material‑efficiency and longevity together provide the strongest sustainability benefit.</p>
+<p>Both life‑cycle cost analysis (LCCA) and life‑cycle assessment (LCA) are applied to capture economic and environmental impacts, and they are often highly correlated; lower life‑cycle costs usually coincide with lower emissions.  The agency should evaluate these two criteria together using a Pareto analysis, plotting each alternative’s cost against its emissions and selecting a point on the Pareto‑optimal frontier that reflects the agency’s relative preference for cost versus greenhouse‑gas reductions, subject to any project‑specific constraints.  Multi‑criteria decision‑making tools can formalize this trade‑off and ensure that the chosen treatment meets performance requirements, construction constraints, and timing considerations.</p>
+<p>Materials selection follows the same hierarchy.  Treatments that employ thinner cross sections, locally sourced aggregates, and binders with lower embodied energy—such as calcium‑sulfo‑aluminate (CSA) cement or reduced accelerator dosages—receive secondary weight after smoothness durability.  Differences in cement content alone have a modest effect compared with the impact of maintaining smoothness over the treatment’s service life, especially on heavily traveled routes.</p>
+<p>Social impacts, ride‑quality attributes (e.g., IRI, surface friction, high albedo), and construction quality are integrated with economic and environmental factors rather than ranked separately.  High construction quality extends service life, further reducing life‑cycle impacts.  Timing of the intervention is also critical; applying the right treatment at the optimal point in the pavement’s life‑cycle improves sustainability for both low‑ and high‑traffic corridors.</p>
+<p>In summary, the weighting scheme progresses from a primary focus on material minimization and cost for low‑traffic roads to a primary focus on smoothness durability and user‑phase emissions for high‑traffic roads, with life‑cycle cost, emissions, material efficiency, and performance criteria balanced through Pareto‑based or other multi‑criteria decision frameworks. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 7 (pp. 27–28), Ch. 11 (pp. 300–342)</small></p>
+<h2 id="analysis-methods-and-tools">Analysis methods and tools</h2>
+<p>Sustainable pavement maintenance relies on a suite of quantitative evaluation tools to guide treatment selection and timing. Agencies begin by reviewing the performance history of candidate treatments, the required performance levels, and any construction constraints, and then apply life‑cycle cost analysis (LCCA) together with life‑cycle assessment (LCA) to compare economic and environmental outcomes. To integrate these dimensions more systematically, multi‑criteria decision‑making approaches are employed, allowing the simultaneous consideration of agency economic life‑cycle cost and user‑phase emissions. Within this framework, ride quality, expressed as the International Roughness Index (IRI), is optimized to achieve the lowest possible CO₂ emissions while still meeting serviceability goals. A further analytical layer involves plotting alternatives on a cost‑versus‑emissions graph and conducting a Pareto analysis; options that lie on the Pareto optimal frontier are identified as the most efficient trade‑offs between higher cost and lower emissions. Although dedicated software for this Pareto‑based analysis is still emerging, the method provides a clear, quantitative pathway for agencies to balance cost and environmental criteria in their maintenance decisions. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 7 (pp. 27–28), Ch. 11 (pp. 300–304)</small></p>
+<p>The sustainability assessment of pavement maintenance is built on a set of interrelated assumptions that shape the projected outcomes. It presumes that a pavement can be designed with scheduled preservation treatments—such as chip seals, thin overlays, diamond grinding, or partial‑depth repairs—and that these interventions will be applied at the intended times, thereby extending service life, reducing traffic disruption, and lowering energy and material consumption. A core premise is that using the smallest amount of material over the longest possible period maximizes sustainability, which in turn assumes that all preservation treatments employ similar mixes of aggregate, water, cement, and asphalt and that the equipment used for placement runs on internal‑combustion engines, making the environmental impact roughly proportional to treatment thickness. Life‑cycle cost and greenhouse‑gas emissions are treated as the primary criteria, with agency weighting of these factors determining the position of alternatives on a Pareto‑optimal frontier. Each treatment is assumed to be assignable relative values for life expectancy, cost, and environmental and social impacts, even though these values are broadly defined. The analysis further assumes that thinner cross‑sections, the use of local or in‑place materials, high smoothness, and high construction quality will reduce the overall environmental burden. Simplifying calculations estimate energy use and emissions per unit pavement area using typical raw‑material quantities and agency‑only costs, which are then annualized by dividing by assumed service‑life extensions. The framework also assumes that newer, lower‑material or longer‑lasting maintenance materials, more sophisticated pavement management systems with proactive performance indicators, and advanced construction techniques such as pre‑placed tack coats and warm‑mix compaction will improve treatment selection and timing, and that lower life‑cycle cost serves as a proxy for lower environmental impact.</p>
+<p>These assumptions are tempered by substantial uncertainties. Quantitative data on the sustainability of many maintenance and preservation treatments are limited, making much of the current analysis subjective and conjectural. Life‑cycle assessment information for numerous treatments is insufficient, and detailed material and construction data are often lacking, introducing ambiguity into projected outcomes. The performance of overlays, the traffic volumes encountered, and the emissions associated with material production, construction, end‑of‑life handling, and vehicle operation can vary widely, potentially shifting the optimal treatment interval; for example, net emissions are minimized at an overlay interval of 22 years, yet the resulting International Roughness Index of 211 in/mi (3.4 m/km) could offset greenhouse‑gas benefits due to increased roughness. The influence of treatment type, placement frequency, and functional condition levels—especially roughness—on environmental impacts is not fully addressed, and simple Pareto‑analysis tools to quantify these trade‑offs are not yet widely available. Moreover, the analysis excludes broader boundary conditions such as traffic delays, fuel‑efficiency gains, solid‑waste generation, noise, safety, and particulate‑matter impacts, and it assumes that all treatments provide comparable benefits over their entire lifespan. Project‑specific characteristics, including climate region, site conditions, and especially traffic volumes and associated use‑phase emissions, can cause substantial variation in sustainability outcomes. Many emerging maintenance materials are proprietary, leaving their constituent environmental impacts unknown, and the performance gains from advanced construction techniques remain unproven. The use of generic life‑cycle inventory values, typical crew productivity estimates, and agency‑experience‑based treatment life further adds uncertainty, as does the limited replacement of existing slabs—about three percent in the case studies—making it difficult to capture the true energy and emissions differences attributable to material choices. Consequently, the reliability of the estimated benefits depends on how well these unknown impacts and performance risks can be captured and incorporated into decision‑making. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 7 (pp. 27–28), Ch. 11 (pp. 298–342)</small></p>
+<h2 id="stakeholders-and-constraints">Stakeholders and constraints</h2>
+<p>The transportation agency that operates the pavement management system is the primary source of both input and authority for sustainable pavement maintenance. It draws condition data and life‑cycle predictions from the system, while also providing the field‑data collection needed to keep the system current. With that information the agency determines the relative weighting of life‑cycle cost versus greenhouse‑gas emissions, applies any cost or sustainability constraints, and updates the performance‑modeling approaches that underpin program development. Using these inputs it selects the preferred overlay frequency from the Pareto‑optimal set of alternatives and issues the final approval for the maintenance decision. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 298–304)</small></p>
+<p>The selection of sustainable pavement maintenance and preservation treatments is principally bounded by design‑related criteria that agencies must satisfy. These include the pavement’s overall performance requirements, construction constraints, and the need to meet life‑cycle cost analysis and life‑cycle assessment mandates. In addition, existing material specifications impose concrete limits on the mixtures that can be used; for example, agency‑specified standards such as AASHTO M 85 Type III cement and the Caltrans‑specified calcium‑sulfo‑aluminate (CSA) cement dictate allowable cement content and accelerator dosages, thereby narrowing the pool of acceptable treatments. Design requirements that call for a smooth, long‑lasting surface further restrict choices because the environmental benefits of a repair are closely tied to the achieved smoothness. Apart from these design and material specifications, the chapter does not reference any additional permits, policies, funding rules, or other regulatory constraints that would further limit treatment selection. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 7 (pp. 27–28), Ch. 11 (pp. 338–340)</small></p>
+<h2 id="timing-and-implementation">Timing and implementation</h2>
+<p>The timing of the decision on sustainable pavement maintenance is built into the project lifecycle. It begins in the design phase, where preservation actions are embedded in the pavement’s life‑cycle plan so that the appropriate treatment can be applied once the pavement enters service. After the design, the decision is refined within the pavement management system; agencies must first update their data‑collection and performance‑modeling inputs, after which the system can identify the need for a preservation treatment and determine the optimal moment for its application, allowing the resulting benefits to be captured in the optimization analysis. The final selection is made when the existing pavement condition is evaluated, before any major structural damage occurs, ensuring that the chosen treatment matches current conditions and minimizes material use, construction cycles, and life‑cycle costs. At this point a Pareto analysis that plots life‑cycle cost against greenhouse‑gas emissions is performed, and the alternative that lies on the &ldquo;Pareto optimal frontier&rdquo; and aligns with the agency’s weighting of cost versus emissions is selected, establishing the appropriate treatment frequency and timing. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 298–304)</small></p>
+<p>Action to preserve pavement sustainability is initiated when specific condition and timing thresholds are crossed. For high‑volume routes, the trade‑off between agency‑generated greenhouse‑gas emissions from a new treatment and user‑generated emissions from a rough ride becomes unfavorable once the ride‑quality index reaches the level associated with a 22‑year overlay interval—approximately an IRI of 211 inches per mile—where net emissions are minimized. Earlier intervals, such as a 10‑year overlay at an IRI near 136 in/mi, and later intervals, such as a 30‑year overlay at an IRI around 273 in/mi, each produce distinct emission profiles, and the 22‑year point marks the optimal balance. For low‑volume routes, the trigger is the point at which postponing treatment would likely cause significant structural damage, making the timing of the appropriate treatment the decisive factor. In addition, any situation where the projected overlay interval drops below fifteen years or the measured roughness exceeds roughly 137 in/mi pushes the pavement option off the Pareto‑optimal frontier, signaling that the existing maintenance plan no longer aligns life‑cycle cost with greenhouse‑gas objectives and therefore requires reassessment. Likewise, agency‑imposed constraints—such as a new CO₂‑emission limit or a budget ceiling—that force the preferred solution outside the frontier act as explicit triggers to modify treatment type, frequency, or condition thresholds. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 300–302)</small></p>
+<p>The sustainable maintenance option is executed using the conventional preservation mix composed of aggregate, water, cement and asphalt. The mix is placed, removed and transported with standard construction equipment that runs on internal‑combustion engines, and because the environmental impact grows roughly in proportion to the thickness of the applied layer, the design limits the layer to the minimum thickness required for performance. Technical support is supplied through the National Concrete Pavement Technology Center’s web‑based training series (NHI Course 131126) and a suite of treatment‑specific guidance documents from the American Concrete Pavement Association, FHWA and other agencies, which together provide the condition‑assessment criteria, construction procedures and cost‑effectiveness data needed to select and apply the treatment. For low‑volume routes the schedule emphasizes applying the preservation treatment at the point when the pavement begins to show distress, thereby reducing material use and the number of construction cycles over the service life. For high‑volume corridors the analysis indicates that an overlay interval of roughly twenty‑two years achieves the best balance between agency greenhouse‑gas emissions and user fuel‑economy impacts. The referenced technical publications do not prescribe exact project milestones, so the timing of each intervention must be derived from the agency’s asset‑management model using the recommended 22‑year overlay interval for major routes and condition‑based triggers for lower‑traffic roads. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 300–328)</small></p>
+<h2 id="outcomes-and-follow-up">Outcomes and follow-up</h2>
+<p>Success is realized when the pavement management system continuously identifies the most appropriate preservation treatment for each segment, applies it at the optimal point in its service life, and thereby maintains the network in good condition while deferring costly major rehabilitation. The program must embody the right‑treatment‑right‑pavement‑right‑time principle, selecting low‑cost, low‑environmental‑impact options whose thickness is kept to the minimum because emissions rise roughly linearly with treatment thickness. Treatments that use less material, employ thinner cross‑sections, and incorporate high‑albedo or CSA cement further reduce embodied carbon. By preserving smooth ride quality, surface friction and albedo, the pavement reduces vehicle fuel consumption, crash risk and community noise, delivering higher fuel efficiency and lower user‑generated CO₂‑e emissions. Success is measured through an integrated set of condition‑based and life‑cycle indicators. Condition ratings and the frequency of preservation versus reconstruction recorded in the management system provide the primary performance signal. Alternate future‑condition scenarios generated for different budget or management alternatives demonstrate improved overall network condition. Life‑cycle cost and greenhouse‑gas emissions are plotted together to locate the portfolio on the Pareto optimal frontier, where any increase in cost is justified by a proportional reduction in emissions, or vice versa. Cumulative agency and user CO₂‑e emissions, together with IRI forecasts, identify the overlay interval that minimizes net emissions—approximately 22 years for the studied routes. Annualized energy consumption and GHG emissions are calculated per unit area of treatment and divided by the projected service‑life extension, producing a per‑year impact metric. Monitoring of material consumption, cross‑section thickness, smoothness performance metrics and construction‑quality assessments provides leading indicators that feed back into treatment selection and timing. Life‑cycle inventories track total energy use and quantified GHG emissions, while comparisons against defined cost‑and‑impact thresholds confirm that lower life‑cycle costs are tightly correlated with reduced environmental burden. When these combined metrics show lower life‑cycle energy and emissions than new construction, extended pavement service life, acceptable durability, smoothness, friction and albedo, and reduced traffic disruption through methods such as precast elements, the sustainable pavement maintenance program is deemed successful. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 298–342)</small></p>
+<p>Results from each preservation or maintenance treatment should be systematically captured in the agency’s pavement management system as a detailed performance history. The record must include the quantities of materials used, the life‑cycle cost and life‑cycle assessment information, and the timing of the application, together with measured outcomes such as smoothness, durability, and any observed environmental impacts. Agencies should regularly revisit their data‑collection routines, updating the performance models that translate field observations into quantitative metrics. By entering the documented outcomes into the system’s optimization and decision‑analysis modules, the quantified benefits of the treatment are reflected in future selection criteria. This feedback loop enables analysts to compare actual performance against the sustainability thresholds established in the life‑cycle cost and environmental impact analyses, to refine treatment‑selection factors, adjust timing thresholds, and prioritize more sustainable alternatives in subsequent maintenance cycles. Continuous monitoring and documentation therefore feed directly into the integrated asset‑management workflow, ensuring that each cycle of maintenance improves the sustainability of the pavement network. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 7 (pp. 27–28), Ch. 11 (p. 299)</small></p>
+<h2 id="related-concepts">Related Concepts</h2>
+<ul>
+<li><a href="concrete-pavement-preservation-and-rehabilitation.html">Concrete Pavement Preservation and Rehabilitation</a></li>
+<li><a href="asphalt-overlay-environmental-burden.html">Asphalt Overlay Environmental Burden</a></li>
+<li><a href="crack-sealing-and-chip-sealing.html">Crack Sealing and Chip Sealing</a></li>
+<li><a href="environmental-impact-of-preservation-treatments.html">Environmental Impact of Preservation Treatments</a></li>
+<li><a href="hot-in-place-recycling-process.html">Hot In-Place Recycling Process</a></li>
+<li><a href="ultra-thin-bonded-wearing-course-application.html">Ultra-Thin Bonded Wearing Course Application</a></li>
+</ul>
+<section class="references" aria-labelledby="references-heading">
+<h2 id="references-heading">References</h2>
+<ol>
+<li id="ref-1">T. J. Van Dam, J. T. Harvey, S. T. Muench, K. D. Smith, M. B. Snyder, I. L. Al-Qadi, H. Ozer, J. Meijer, P. V. Ram, J. R. Roesler, and A. Kendall, &quot;Towards Sustainable Pavement Systems: A Reference Document,&quot; Applied Pavement Technology, Inc., Rep. FHWA-HIF-15-002, 2015.</li>
+</ol>
+</section></article>
+<style>
+/* FR-MH-D.3: hierarchy concept-map diagram (md->html reverse builder; per-page inject) */
+figure.hier-diagram { overflow-x: auto; margin: 1.5rem 0; }
+svg.hd { max-width: 100%; height: auto; display: block; margin-inline: auto;
+  font: 500 13px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+svg.hd text { text-anchor: middle; dominant-baseline: middle; }
+svg.hd .hd-hub rect { fill: var(--accent); stroke: var(--accent); }
+svg.hd .hd-hub text { fill: var(--bg); }
+svg.hd .hd-child rect { fill: var(--chip); stroke: var(--border); stroke-width: 1; }
+svg.hd .hd-child text { fill: var(--fg); }
+svg.hd .hd-edge { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+svg.hd .hd-stub { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 3 3; }
+svg.hd .hd-child { cursor: pointer; }
+svg.hd .hd-child a rect { transition: fill .12s ease, stroke .12s ease; }
+svg.hd .hd-child:hover rect,
+svg.hd .hd-child a:focus rect,
+svg.hd .hd-child a:focus-visible rect { fill: var(--chip); stroke: var(--link); stroke-width: 2; }
+.hd-tooltip { position: fixed; z-index: 10000; max-width: 22rem; padding: .45rem .7rem;
+  background: var(--fg); color: var(--bg); border: 1px solid var(--border); border-radius: 6px;
+  font-size: .8rem; line-height: 1.4; pointer-events: none; opacity: 0; visibility: hidden;
+  transition: opacity .12s ease; box-shadow: 0 3px 12px rgba(0, 0, 0, .28); }
+.hd-tooltip.hd-tooltip-show { opacity: 1; visibility: visible; }
+</style>
+<script>
+(function () {
+  var tip = null;
+  function ensureTip() {
+    if (!tip) {
+      tip = document.createElement("div");
+      tip.className = "hd-tooltip";
+      tip.setAttribute("role", "tooltip");
+      document.body.appendChild(tip);
+    }
+    return tip;
+  }
+  function show(node) {
+    var desc = node.getAttribute("data-desc");
+    if (!desc) return;
+    var t = ensureTip();
+    t.textContent = desc;
+    var r = node.getBoundingClientRect();
+    t.style.left = Math.max(8, Math.round(r.left)) + "px";
+    t.style.top = Math.round(r.bottom + 8) + "px";
+    t.classList.add("hd-tooltip-show");
+  }
+  function hide() { if (tip) tip.classList.remove("hd-tooltip-show"); }
+  var nodes = document.querySelectorAll(".hd-child");
+  for (var i = 0; i < nodes.length; i++) {
+    (function (node) {
+      node.addEventListener("mouseenter", function () { show(node); });
+      node.addEventListener("mouseleave", hide);
+      var focusTarget = node.querySelector("a") || node;
+      focusTarget.addEventListener("focus", function () { show(node); });
+      focusTarget.addEventListener("blur", hide);
+    })(nodes[i]);
+  }
+})();
+</script>
+<div id="uc-banner" role="status" title="This page is still being built and may change."><span aria-hidden="true">🚧</span> Under construction</div>
+</main>
+</div>
+<div id="lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="lb-cap"><button class="lb-close" aria-label="Close">×</button><img alt=""><div class="lb-cap" id="lb-cap"></div></div>
+<script>
+(function () {
+  var toggle = document.getElementById('navToggle');
+  var sidebar = document.getElementById('sidebar');
+  var mobile = window.matchMedia('(max-width: 760px)');
+  function setInert() { if (sidebar) { if (mobile.matches && !sidebar.classList.contains('open')) { sidebar.setAttribute('inert', ''); } else { sidebar.removeAttribute('inert'); } } }
+  setInert();
+  if (mobile.addEventListener) mobile.addEventListener('change', setInert);
+  if (toggle && sidebar) {
+    toggle.addEventListener('click', function () {
+      var open = sidebar.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        sidebar.removeAttribute('inert');
+        var first = sidebar.querySelector('input, a, summary');
+        if (first) first.focus();
+      } else {
+        setInert();
+        toggle.focus();
+      }
+    });
+    sidebar.addEventListener('click', function (e) {
+      if (e.target.closest('a') && mobile.matches) {
+        sidebar.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+        setInert();
+      }
+    });
+  }
+  var filter = document.getElementById('filter');
+  var tree = document.getElementById('tree');
+  if (filter && tree) {
+    var snapshot = new Set();
+    tree.querySelectorAll('details').forEach(function (d) { if (d.hasAttribute('open')) snapshot.add(d); });
+    filter.addEventListener('input', function () {
+      var q = filter.value.trim().toLowerCase();
+      var items = tree.querySelectorAll('li');
+      if (!q) {
+        items.forEach(function (li) { li.hidden = false; });
+        tree.querySelectorAll('details').forEach(function (d) { d.open = snapshot.has(d); });
+        return;
+      }
+      items.forEach(function (li) { li.hidden = true; });
+      tree.querySelectorAll('li > a').forEach(function (a) {
+        if (a.textContent.toLowerCase().indexOf(q) === -1) return;
+        var li = a.parentElement;
+        li.hidden = false;
+        var p = li.parentElement;
+        while (p && p !== tree) {
+          if (p.tagName === 'LI') p.hidden = false;
+          if (p.tagName === 'DETAILS') p.open = true;
+          p = p.parentElement;
+        }
+      });
+    });
+  }
+})();
+</script>
+<script>
+(function () {
+  var lb, img, cap, closeBtn, opener;
+  function capFor(el) { var f = el.closest('figure'), fc = f && f.querySelector('figcaption');
+    var p = el.closest('p'), em = p && p.querySelector('em');
+    return (fc ? fc.textContent.trim().replace(/\s*\[\d+\]$/, '') : '')
+      || (em ? em.textContent.trim() : '') || el.getAttribute('alt') || ''; }
+  function openLb(el, btn) { if (!lb) return; opener = btn; img.setAttribute('src', el.getAttribute('src'));
+    var c = capFor(el); img.setAttribute('alt', c); cap.textContent = c;
+    cap.style.display = c ? '' : 'none';
+    lb.classList.add('open'); lb.setAttribute('aria-hidden', 'false'); closeBtn.focus(); }
+  function closeLb() { if (!lb || !lb.classList.contains('open')) return; lb.classList.remove('open');
+    lb.setAttribute('aria-hidden', 'true'); img.removeAttribute('src');
+    if (opener) { opener.focus(); opener = null; } }
+  document.addEventListener('DOMContentLoaded', function () {
+    lb = document.getElementById('lightbox'); if (!lb) return;
+    img = lb.querySelector('img'); cap = lb.querySelector('.lb-cap'); closeBtn = lb.querySelector('.lb-close');
+    lb.addEventListener('click', closeLb);
+    document.querySelectorAll('article img').forEach(function (el) {
+      var c = capFor(el), btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'lb-open'; btn.textContent = 'Enlarge figure';
+      btn.setAttribute('aria-label', c ? 'Enlarge figure: ' + c : 'Enlarge figure');
+      el.insertAdjacentElement('afterend', btn);
+      btn.addEventListener('click', function () { openLb(el, btn); });
+      el.addEventListener('click', function () { openLb(el, btn); });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!lb.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLb();
+      else if (e.key === 'Tab') { e.preventDefault(); closeBtn.focus(); }
+    });
+  });
+})();
+</script>
+</body>
+</html>

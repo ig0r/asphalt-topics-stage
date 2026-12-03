@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GTR Modified Asphalt Binder Design</title>
+<style>
+:root {
+  --bg: #ffffff;
+  --fg: #1c1c1c;
+  --ink: #1c1c1c;
+  --muted: #5b6472;
+  --sub: #5b6472;
+  --border: #e4e0da;
+  --line: #e4e0da;
+  --table-border: #8a857d;
+  --chip: #f1ede6;
+  --code: #f4f4f0;
+  --accent: #7a4a63;
+  --link: #2456c7;
+  --sidebar-bg: #23222a;
+  --sidebar-ink: #eae7e2;
+  --sidebar-sub: #9d97a8;
+  --sidebar-line: rgba(255, 255, 255, 0.1);
+  --sidebar-active: #c98fa8;
+  --sidebar-width: 300px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; padding: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+/* a11y: focus-visible (light content + dark sidebar) + skip link (FR-OB-14.1) */
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.sidebar :focus-visible { outline: 2px solid var(--sidebar-active); outline-offset: 2px; }
+.skip-link { position: absolute; left: -9999px; top: 0; background: var(--bg);
+  color: var(--link); padding: .5rem 1rem; border: 1px solid var(--border); z-index: 100; }
+.skip-link:focus { left: 0; }
+
+/* layout shell (adapted from example/00_table_of_contents.html) */
+.shell { display: flex; min-height: 100vh; }
+.sidebar { position: sticky; top: 0; align-self: flex-start; width: var(--sidebar-width);
+  flex: 0 0 var(--sidebar-width); height: 100vh; overflow-y: auto; background: var(--sidebar-bg);
+  color: var(--sidebar-ink); padding: 28px 20px 40px;
+  font-family: "Helvetica Neue", Arial, sans-serif; }
+.sidebar-head { margin-bottom: 18px; padding-bottom: 16px;
+  border-bottom: 1px solid var(--sidebar-line); }
+.brand-kicker { margin: 0 0 6px; letter-spacing: .14em; text-transform: uppercase;
+  font-size: .72rem; color: var(--sidebar-active); font-weight: 700; }
+.brand-title { margin: 0 0 8px; font-size: 1.1rem; line-height: 1.3; font-weight: 700;
+  color: var(--sidebar-ink); }
+.brand-count { margin: 0; font-size: .8rem; color: var(--sidebar-sub); }
+.sidebar-filter { width: 100%; padding: .5rem .7rem; margin: 0 0 16px; font: inherit;
+  font-size: .85rem; color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--sidebar-line); border-radius: 6px; }
+.sidebar-filter::placeholder { color: var(--sidebar-sub); }
+.content { flex: 1 1 auto; min-width: 0; padding: 48px 56px 120px; max-width: none; }
+.nav-toggle { display: none; }
+
+/* sidebar hierarchy tree: native <details>, indent capped for 375px (FR-OB-6.4) */
+.tree, .tree ul { list-style: none; margin: 0; padding: 0; }
+.tree li { padding: 1px 0; }
+.tree ul { margin-left: .3rem; padding-left: .6rem; border-left: 1px solid var(--sidebar-line); }
+.tree a { display: inline-block; color: var(--sidebar-sub); text-decoration: none;
+  padding: 3px 6px; border-radius: 5px; overflow-wrap: break-word; word-break: break-word; }
+.tree a:hover { color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06); }
+.tree a.active { color: var(--sidebar-ink); font-weight: 700;
+  border-left: 3px solid var(--sidebar-active); padding-left: 6px;
+  background: rgba(201, 143, 168, 0.16); }
+.tree details { display: inline; }
+.tree summary { list-style: none; cursor: pointer; color: var(--sidebar-sub);
+  user-select: none; padding: 0 4px; display: inline-block; }
+.tree summary::-webkit-details-marker { display: none; }
+.tree details[open] > summary { color: var(--sidebar-ink); }
+.tree li[hidden] { display: none; }
+
+/* content typography */
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+/* WCAG 1.4.1 (FR-OB-14.2, amended 2026-09-29): a link in running text is underlined, not
+   marked by colour alone. `:where` keeps the rule at the weight of `a`, so `sup a` and `.tag`
+   keep their own style; nav (breadcrumb, page TOC, sidebar) is chrome. */
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)) {
+  text-decoration: underline; }
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)):hover {
+  text-decoration-thickness: 2px; }
+h1 { font-size: 1.75rem; line-height: 1.25; margin: .1em 0 .4em;
+  border-bottom: 3px solid var(--accent); padding-bottom: .35em; color: var(--ink); }
+h2 { font-size: 1.25rem; color: var(--accent); margin-top: 2rem; padding-bottom: .3rem;
+  border-bottom: 1px solid var(--border); }
+h3 { font-size: 1.05rem; color: var(--sub); }
+p, li { color: var(--ink); }
+blockquote { margin: 1rem 0; padding: .1rem 1rem; border-left: 3px solid var(--border);
+  color: var(--muted); }
+hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+code { background: var(--code); padding: .1em .35em; border-radius: 4px; font-size: .9em; }
+pre { background: var(--code); padding: .75rem 1rem; border-radius: 6px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+
+/* tables keep display:table; each sits in a focusable, named div.table-scroll region that
+   scrolls instead (FR-OB-5.1, amended 2026-09-28) */
+table { border-collapse: collapse; }
+div.table-scroll { overflow-x: auto; margin: 1rem 0; }
+div.table-scroll:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+th, td { border: 1px solid var(--table-border); padding: .35rem .65rem; text-align: left; }
+th { background: var(--chip); color: var(--fg); }
+caption { text-align: left; font-weight: 600; padding-bottom: .35rem; color: var(--fg); }
+
+/* images capped to the content column (FR-OB-3.4) */
+img { max-width: 100%; height: auto; display: block; margin: 1rem 0;
+  border: 1px solid var(--border); border-radius: 4px; }
+article img { max-width: 100%; height: auto; }
+figure { margin: 1.4em 0; }
+figcaption { font-size: .86rem; color: var(--sub); margin-top: .5em; font-style: italic; }
+
+/* concept-viewer content classes, retuned to the light content palette */
+nav { margin-bottom: 1.5rem; font-size: .9rem; }
+.muted { color: var(--muted); }
+.meta { margin: .25rem 0 1.75rem; padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--border); font-size: .85rem; color: var(--muted); }
+.meta div { margin-top: .2rem; }
+.tag { display: inline-block; background: var(--chip); border: 1px solid var(--border);
+  border-radius: 999px; padding: 0 .6em; font-size: .74rem; color: var(--muted);
+  margin: 0 .15rem .15rem 0; white-space: nowrap; }
+a.tag:hover { text-decoration: none; color: var(--fg); border-color: var(--muted); }
+.src { font-size: .78em; color: var(--muted); }
+a.src { color: var(--link); }
+.missing { color: var(--muted); border-bottom: 1px dotted var(--muted); cursor: help; }
+.breadcrumb { color: var(--muted); }
+.breadcrumb a { color: var(--link); }
+.breadcrumb .crumb-sep { margin: 0 .35em; color: var(--muted); }
+.breadcrumb .crumb-current { color: var(--fg); }
+.part-of { color: var(--muted); }
+.part-of::before { content: "\2193 "; }
+.subconcepts { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts::before { content: "\25b8 "; }
+
+/* citation rules */
+sup a { text-decoration: none; color: var(--link); }
+.references { margin-top: 2.5rem; font-size: .9rem; }
+.references li { margin: .35rem 0; overflow-wrap: anywhere; }
+.references li:target { background: var(--chip); outline: 2px solid var(--accent); }
+.page-toc { border: 1px solid var(--border); border-radius: 6px; padding: .55rem .9rem;
+  margin: 1.25rem 0 1.75rem; background: var(--chip); font-size: .9rem; }
+.page-toc-title { margin: 0 0 .3rem; font-size: .72rem; text-transform: uppercase;
+  letter-spacing: .05em; color: var(--muted); }
+.page-toc ul { margin: 0; padding-left: 1.15rem; }
+.page-toc ul ul { padding-left: 1rem; }
+.page-toc li { margin: .12rem 0; }
+.sources-toggle { margin: .2rem 0; }
+.sources-toggle > summary { cursor: pointer; color: var(--muted); }
+.sources-toggle > summary:hover { color: var(--fg); }
+.sources-body { margin-top: .35rem; }
+.subconcepts-toggle { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts-toggle > summary { cursor: pointer; }
+.subconcepts-body { margin-top: .4rem; }
+
+/* responsive: off-canvas sidebar */
+@media (max-width: 900px) {
+  .content { padding: 40px 24px 100px; max-width: 100%; }
+}
+@media (max-width: 760px) {
+  .nav-toggle { display: block; position: fixed; top: 14px; left: 14px; z-index: 40;
+    background: var(--sidebar-bg); color: var(--sidebar-ink); border: none;
+    border-radius: 20px; padding: 10px 16px; font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: .85rem; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+  .shell { display: block; }
+  .sidebar { position: fixed; top: 0; left: 0; height: 100vh; z-index: 30;
+    transform: translateX(-100%); transition: transform .2s ease;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.3); }
+  .sidebar.open { transform: translateX(0); }
+  .content { padding: 84px 20px 100px; }
+}
+
+/* print */
+@media print {
+  .sidebar, .nav-toggle { display: none; }
+  .shell { display: block; }
+  .content { padding: 0; max-width: 100%; }
+}
+
+/* reduced motion (FR-OB-14.3) */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; animation: none !important; }
+}
+/* figures: neat max size + centered, with its caption; click-to-zoom lightbox overlay.
+   Inert on figure-free pages (no `article img` -> no handlers). Self-contained, no loads. */
+article img { max-width: 100%; max-height: 20rem; width: auto; height: auto;
+  margin: 1.1rem auto; display: block; cursor: zoom-in; border-radius: 6px;
+  border: 1px solid rgba(128,128,128,.28); }
+article p:has(img) { text-align: center; }
+article p:has(img) em { color: var(--sub); font-size: .9rem; line-height: 1.5; }
+#lightbox { position: fixed; inset: 0; z-index: 3000; display: none;
+  flex-direction: column; align-items: center; justify-content: center; gap: 1.1rem;
+  padding: 3rem 1.5rem; background: rgba(0,0,0,.9); cursor: zoom-out; }
+#lightbox.open { display: flex; }
+#lightbox img { max-width: 94vw; max-height: 80vh; width: auto; height: auto;
+  object-fit: contain; border-radius: 4px; box-shadow: 0 8px 44px rgba(0,0,0,.6); }
+#lightbox .lb-cap { color: #f1f1f1; max-width: 58rem; text-align: center;
+  font-size: .95rem; line-height: 1.5; }
+#lightbox .lb-close { position: fixed; top: .6rem; right: 1rem; color: #fff;
+  font: 400 2.2rem/1 system-ui, sans-serif; background: none; border: 0;
+  cursor: pointer; opacity: .85; }
+#lightbox .lb-close:focus-visible { outline: 2px solid #ffffff; }
+/* concept-compliance figures (FR-OB-14.8): the image centred and capped by `article img`; the
+   figcaption styled as the `<p><img><em>` caption line; the long description a native
+   disclosure (ring: :focus-visible). */
+figure.cmp-figure { text-align: center; }
+figure.cmp-figure figcaption { color: var(--sub); font-size: .9rem; line-height: 1.5;
+  font-style: italic; }
+details.cmp-longdesc > summary { cursor: pointer; color: var(--muted); }
+/* the lightbox opener LIGHTBOX_JS puts after each image: a native button, shown while it has
+   keyboard focus (mouse users click the image, as before) */
+.lb-open { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.lb-open:focus-visible { position: static; display: block; width: auto; height: auto;
+  margin: 0 auto 1rem; padding: .2rem .7rem; overflow: visible; clip-path: none;
+  font: inherit; font-size: .85rem; color: var(--link); background: var(--bg);
+  border: 1px solid var(--border); border-radius: 4px; cursor: zoom-in; }
+
+/* FR-MH-5.1: parent_relation typed-edge chip + reading sub-line (md->html reverse builder) */
+.edge { display: inline-block; margin-left: .5em; padding: 0 .55em; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--chip); color: var(--muted);
+  font-size: .72rem; white-space: nowrap; vertical-align: baseline; }
+.edge-taxonomic { border-color: #6b7fd7; color: #4a5fc0; }
+.edge-evaluative { border-color: #d78f6b; color: #b5673f; }
+.edge-attributive { border-color: #6bb2d7; color: #3f86b5; }
+.edge-compositional { border-color: #7ac07a; color: #4a9a4a; }
+.edge-causal { border-color: #c07a9a; color: #a04a72; }
+.edge-reading { font-size: .8rem; color: var(--muted); font-style: italic; margin-top: .15rem; }
+
+/* FR-MH-17: per-page under-construction badge (md->html reverse builder) */
+#uc-banner{position:fixed;top:14px;right:14px;z-index:100000;display:inline-flex;align-items:center;
+  gap:.45em;padding:.5em .9em;background:#ffcf33;color:#1a1a1a;border:2px solid #1a1a1a;border-radius:10px;
+  font:700 .82rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:.03em;
+  text-transform:uppercase;box-shadow:0 3px 12px rgba(0,0,0,.28);pointer-events:none;user-select:none}
+@media (prefers-reduced-motion:no-preference){#uc-banner{animation:uc-bob 1.8s ease-in-out infinite}
+  @keyframes uc-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}}
+@media (max-width:760px){#uc-banner{top:10px;right:10px;font-size:.72rem;padding:.4em .7em}}
+</style>
+</head>
+<body>
+<!-- Generated by output-builder 1.0 from corpus: /private/var/folders/xw/2czr5dw570s6ch6fmb3rxllh0000gn/T/tmp.4Ih7Ms1p2U -->
+<a class="skip-link" href="#content">Skip to content</a>
+<button id="navToggle" class="nav-toggle" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">&#9776; Concepts</button>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Concept hierarchy">
+<div class="sidebar-head">
+<p class="brand-kicker">Wiki</p>
+<p class="brand-title">Concepts</p>
+<p class="brand-count">91 concepts</p>
+</div>
+<input id="filter" class="sidebar-filter" type="search" aria-label="Filter concepts by title, tag, or alias" placeholder="Filter concepts…">
+<ul class="tree" id="tree"><li><a href="fhwa-asphalt-pavement-guides.html">FHWA Asphalt Pavement Guides (Sustainability, Recycled Tire Rubber, LTPP Laboratory Testing)</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="sustainable-pavement-materials-and-mixtures.html">Sustainable Pavement Materials and Mixtures</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binders-and-mixtures.html">Asphalt Binders and Mixtures</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-production-and-utilization.html">Asphalt Production and Utilization</a></li><li><a href="binder-content-optimization-in-asphalt-mix-design.html">Binder Content Optimization in Asphalt Mix Design</a></li><li><a href="gtr-modified-asphalt-binder-design.html" class="active" aria-current="page">GTR Modified Asphalt Binder Design</a></li><li><a href="reclaimed-asphalt-material-utilization-in-mixture-design.html">Reclaimed Asphalt Material Utilization in Mixture Design</a></li><li><a href="warm-mix-asphalt-production-management.html">Warm-Mix Asphalt Production Management</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="warm-mix-asphalt-production-technologies.html">Warm-Mix Asphalt Production Technologies</a></li></ul></details></li></ul></details></li><li><a href="sustainable-aggregate-selection-and-material-processing.html">Sustainable Aggregate Selection and Material Processing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-concrete-aggregate-properties-and-applications.html">Recycled Concrete Aggregate Properties and Applications</a></li></ul></details></li><li><a href="sustainable-concrete-mix-design.html">Sustainable Concrete Mix Design</a></li></ul></details></li><li><a href="sustainable-pavement-construction.html">Sustainable Pavement Construction</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="construction-emissions.html">Construction Emissions</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="construction-traffic-delays-and-emissions.html">Construction Traffic Delays and Emissions</a></li><li><a href="energy-efficiency-in-pavement-construction.html">Energy Efficiency in Pavement Construction</a></li></ul></details></li><li><a href="nondestructive-testing-in-asphalt-pavement-quality-assurance.html">Nondestructive Testing in Asphalt Pavement Quality Assurance</a></li><li><a href="pavement-construction-noise-and-emissions.html">Pavement Construction Noise and Emissions</a></li><li><a href="timely-joint-sawing.html">Timely Joint Sawing</a></li><li><a href="two-lift-paving-environmental-sustainability.html">Two-Lift Paving Environmental Sustainability</a></li></ul></details></li><li><a href="pavement-maintenance-rehabilitation-and-end-of-life.html">Pavement Maintenance, Rehabilitation and End of Life</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-end-of-life-options.html">Concrete Pavement End-of-Life Options</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-reuse.html">Concrete Pavement Reuse</a></li></ul></details></li><li><a href="foamed-asphalt-recycling-technique.html">Foamed Asphalt Recycling Technique</a></li><li><a href="sustainable-pavement-maintenance-practices.html">Sustainable Pavement Maintenance Practices</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-preservation-and-rehabilitation.html">Concrete Pavement Preservation and Rehabilitation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="bonding-quality-in-concrete-overlays.html">Bonding Quality in Concrete Overlays</a></li><li><a href="diamond-grinding-surface-texture-enhancement.html">Diamond Grinding Surface Texture Enhancement</a></li><li><a href="dowel-bar-load-transfer-enhancement.html">Dowel Bar Load Transfer Enhancement</a></li><li><a href="drainable-material-use-in-pavement-maintenance.html">Drainable Material Use in Pavement Maintenance</a></li><li><a href="slab-stabilization-and-repair-techniques.html">Slab Stabilization and Repair Techniques</a></li></ul></details></li><li><a href="asphalt-overlay-environmental-burden.html">Asphalt Overlay Environmental Burden</a></li><li><a href="crack-sealing-and-chip-sealing.html">Crack Sealing and Chip Sealing</a></li><li><a href="environmental-impact-of-preservation-treatments.html">Environmental Impact of Preservation Treatments</a></li><li><a href="hot-in-place-recycling-process.html">Hot In-Place Recycling Process</a></li><li><a href="ultra-thin-bonded-wearing-course-application.html">Ultra-Thin Bonded Wearing Course Application</a></li></ul></details></li></ul></details></li><li><a href="material-testing-methods.html">LTPP Laboratory Test Methods for Pavement Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binder-characterization.html">Laboratory Characterization of Asphalt Binders</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binder-rheological-testing.html">Asphalt Binder Rheological Testing</a></li><li><a href="asphalt-cement-recovery-and-testing.html">Asphalt Cement Recovery and Testing</a></li><li><a href="asphalt-viscosity-measurement.html">Asphalt Viscosity Measurement</a></li></ul></details></li><li><a href="seal-and-sealant-material-testing.html">Seal and Sealant Material Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="emulsified-asphalt-testing-procedures.html">Emulsified Asphalt Testing Procedures</a></li><li><a href="joint-sealant-evaluation-protocol.html">Joint Sealant Evaluation Protocol</a></li><li><a href="slurry-seal-testing-procedures.html">Slurry Seal Testing Procedures</a></li></ul></details></li><li><a href="aggregate-sieve-analysis-and-specific-gravity-testing.html">Aggregate Sieve Analysis and Specific Gravity Testing</a></li><li><a href="environmental-control-in-specimen-testing.html">Environmental Control in Specimen Testing</a></li><li><a href="pavement-material-sampling-and-testing.html">Pavement Material Sampling and Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="aggregate-sample-separation-protocol.html">Aggregate Sample Separation Protocol</a></li><li><a href="ltpp-subgrade-and-base-material-testing.html">LTPP Subgrade and Base Material Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-specimen-dimensional-reporting.html">LTPP Specimen Dimensional Reporting</a></li></ul></details></li><li><a href="mold-usage-in-testing-procedures.html">Mold Usage in Testing Procedures</a></li><li><a href="permeability-testing-of-unbound-granular-layers.html">Permeability Testing of Unbound Granular Layers</a></li></ul></details></li><li><a href="standardized-asphalt-concrete-testing-procedures.html">Standardized Asphalt Concrete Testing Procedures</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="resilient-modulus-testing.html">Resilient Modulus, Creep Compliance and Indirect Tensile Strength Testing of Asphalt Concrete (LTPP P07)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="mechanical-testing-data-organization-and-analysis.html">Mechanical Test Data Files and Deformation Analysis (LTPP P07)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-testing-data-file-standards.html">Asphalt Testing Data File Standards</a></li><li><a href="body-deformation-regression-analysis.html">Body Deformation Regression Analysis</a></li><li><a href="cycle-deformation-normalization.html">Cycle Deformation Normalization</a></li><li><a href="data-averaging-for-deformation-analysis.html">Data Averaging for Deformation Analysis</a></li><li><a href="subscript-convention-for-specimen-and-cycle-numbers.html">Subscript Convention for Specimen and Cycle Numbers</a></li></ul></details></li><li><a href="axial-load-measurement.html">Axial Load Measurement</a></li><li><a href="creep-testing-load-application.html">Creep Testing Load Application</a></li><li><a href="indirect-tensile-strength-calculation.html">Indirect Tensile Strength Calculation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="failure-load-determination.html">Failure Load Determination</a></li></ul></details></li></ul></details></li><li><a href="asphalt-concrete-testing-protocols.html">Asphalt Concrete Testing Protocols</a></li><li><a href="test-specimen-preparation.html">Test Specimen Preparation</a></li><li><a href="water-absorption-testing.html">Water Absorption Testing</a></li></ul></details></li><li><a href="standardized-concrete-testing-methods.html">Standardized Concrete Testing Methods</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="portland-cement-testing-protocols.html">Portland Cement Testing Protocols</a></li></ul></details></li></ul></details></li><li><a href="pavement-material-analysis-quality-control.html">Pavement Material Analysis Quality Control</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-test-assignment-and-protocol-usage.html">LTPP Test Assignment and Protocol Usage</a></li><li><a href="ltpp-test-documentation-and-reporting.html">LTPP Test Documentation and Reporting</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-laboratory-data-reporting.html">LTPP Laboratory Data Reporting</a></li><li><a href="sample-identification-and-test-documentation.html">Sample Identification and Test Documentation</a></li><li><a href="si-unit-expression-method.html">SI Unit Expression Method</a></li></ul></details></li><li><a href="pavement-layer-structure-analysis.html">Pavement Layer Structure Analysis</a></li><li><a href="sample-receipt-and-inspection-details.html">Sample Receipt and Inspection Details</a></li></ul></details></li><li><a href="sustainability-in-pavement-design.html">Sustainability in Pavement Design</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-reflectivity-impact-on-thermal-performance.html">Pavement Reflectivity Impact on Thermal Performance</a></li><li><a href="pavement-structural-responsiveness-and-fuel-efficiency.html">Pavement Structural Responsiveness and Fuel Efficiency</a></li><li><a href="permeable-pavement-stormwater-management.html">Permeable Pavement Stormwater Management</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="porous-pavement-structural-advantages.html">Porous Pavement Structural Advantages</a></li></ul></details></li></ul></details></li><li><a href="sustainability-in-pavement-life-cycle.html">Sustainability in Pavement Life Cycle</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-sustainability-practices.html">Pavement Sustainability Practices</a></li><li><a href="sustainability-measurement-and-risk-assessment.html">Sustainability Measurement and Risk Assessment</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-cost-analysis.html">Life-Cycle Cost Analysis</a></li><li><a href="pavement-life-cycle-assessment-frameworks.html">Pavement Life Cycle Assessment Frameworks</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="environmental-impact-allocation-in-pavement-systems.html">Environmental Impact Allocation in Pavement Systems</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-material-benefit-allocation.html">Recycled Material Benefit Allocation</a></li></ul></details></li></ul></details></li><li><a href="sustainable-pavement-life-cycle-analysis.html">Sustainable Pavement Life Cycle Analysis</a></li></ul></details></li></ul></details></li></ul></details></li></ul>
+</nav>
+<main class="content" id="content" tabindex="-1">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">All concepts</a><span class="crumb-sep">›</span><a href="fhwa-asphalt-pavement-guides.html">FHWA Asphalt Pavement Guides (Sustainability, Recycled Tire Rubber, LTPP Laboratory Testing)</a><span class="crumb-sep">›</span><a href="sustainable-pavement-materials-and-mixtures.html">Sustainable Pavement Materials and Mixtures</a><span class="crumb-sep">›</span><a href="asphalt-binders-and-mixtures.html">Asphalt Binders and Mixtures</a><span class="crumb-sep">›</span><span class="crumb-current">GTR Modified Asphalt Binder Design</span></nav>
+<article><h1>GTR Modified Asphalt Binder Design</h1>
+<div class="meta"><div class="part-of">Part of: <a href="asphalt-binders-and-mixtures.html">Asphalt Binders and Mixtures</a> <span class="edge edge-taxonomic" title="GTR Modified Asphalt Binder Design is a topic under Asphalt Binders and Mixtures.">is-subtopic-of</span></div><div class="edge-reading">GTR Modified Asphalt Binder Design is a topic under Asphalt Binders and Mixtures.</div><div><a class="tag" href="index.html?q=gtr-modified-asphalt">gtr-modified-asphalt</a><a class="tag" href="index.html?q=asphalt-binder-design">asphalt-binder-design</a><a class="tag" href="index.html?q=mixing-temperatures">mixing-temperatures</a><a class="tag" href="index.html?q=rutting-performance">rutting-performance</a><a class="tag" href="index.html?q=hwtt-testing">hwtt-testing</a></div><div>Created 2026-11-23 · Updated 2026-12-02</div></div>
+<p>GTR Modified Asphalt Binder Design is the systematic formulation of the binder portion of an asphalt mixture to incorporate ground‑tire‑rubber (GTR) particles—often together with a modest amount of SBS polymer—through asphalt‑rubber, rubberized‑modified, or hybrid technologies. The design selects the GTR dosage, typically a 30‑mesh size, and processing conditions so that the polymer fraction of the rubber dissolves or disperses into the hot binder while the inert filler occupies volume, which raises binder viscosity, causes the particles to swell up to five times their original size, and therefore requires a modest increase (≈0.2–0.3 %) in optimum binder content and often a coarser aggregate gradation to preserve effective binder volume. By blending a performance‑graded base binder (e.g., PG64‑22) with 5–15 % GTR—or with 3–8 % GTR plus 1–2 % SBS in hybrid systems—the high‑temperature grade is elevated, rutting resistance and low‑temperature stiffness relaxation are improved, and the mixture can be placed in any gradation category while supporting sustainability, provided mixing and compaction are performed at elevated temperatures (≈145‑175 °C mixing, ≥135 °C compaction) [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>].</p>
+
+<nav class="page-toc" aria-label="On this page"><p class="page-toc-title">Contents</p><ul><li><a href="#material-purpose-and-applicability">Material purpose and applicability</a></li><li><a href="#composition-and-characteristics">Composition and characteristics</a></li><li><a href="#key-material-properties">Key material properties</a></li><li><a href="#behavior-and-mechanisms">Behavior and mechanisms</a></li><li><a href="#durability-and-deterioration">Durability and deterioration</a></li><li><a href="#material-interactions-and-compatibility">Material interactions and compatibility</a></li><li><a href="#influence-of-production-and-placement">Influence of production and placement</a></li><li><a href="#selection-specification-and-improvement">Selection, specification, and improvement</a></li><li><a href="#performance-evaluation-and-implications">Performance evaluation and implications</a></li></ul></nav>
+<details class="sources-toggle"><summary>Sources (1)</summary><div class="sources-body"><a href="#ref-1">Recycled Tire Rubber – Hybrid GTR Binders and Dry Added GTR How to use them in Asphalt Pavement Mixtures (2021)</a></div></details>
+
+<h2 id="material-purpose-and-applicability">Material purpose and applicability</h2>
+<p>GTR Modified Asphalt Binder Design is the systematic formulation of the binder portion of an asphalt mixture to incorporate ground‑tire‑rubber (GTR) particles, often together with a small amount of SBS polymer, using technologies such as asphalt rubber, rubberized‑modified binder, or hybrid systems. The design selects the amount, particle size (commonly 30 mesh), and processing conditions so that the polymer fraction of the GTR is dispersed into the binder while the inert filler occupies volume. Because GTR particles increase binder viscosity—often to levels higher than conventional polymer‑modified binders—the mixture design must accommodate a higher optimum binder content, typically by adding 0.2 percent to 0.3 percent extra binder, and may require a gradation shifted toward the coarse side of the density band to preserve effective binder volume (V_be). The swollen rubber particles can expand up to five times their original size, which contributes to improved rutting resistance and low‑temperature stiffness relaxation when the binder is properly designed. Selecting a performance‑graded base binder such as PG64‑22 and blending it with 5 percent to 15 percent GTR (or 3 percent to 8 percent GTR with 1 percent to 2 percent SBS in hybrid binders) raises the high‑temperature performance grade, allowing placement in any gradation category, including dense‑graded mixtures, while providing a more sustainable pavement by recycling tire material. The presence of GTR also raises the required mixing and compaction temperatures, generally between 145 °C and 175 °C for mixing and a minimum of 135 °C for compaction, and designing the laboratory mix at these field‑type temperatures yields performance results that better reflect in‑service behavior. Overall, GTR Modified Asphalt Binder Design serves to increase the binder’s resistance to permanent deformation, improve rutting performance, and enhance the durability of the pavement system. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — BMD Example and Considerations (pp. 22–29), Binder specific design conside… (p. 17), Dense-Graded (p. 12), Hybrid GTR Binders (p. 19), Volumetric Properties (pp. 14–17)</small></p>
+<h2 id="composition-and-characteristics">Composition and characteristics</h2>
+<p>A GTR‑modified asphalt binder is built on a conventional performance‑grade binder, such as PG 64‑22, to which ground‑tire‑rubber particles are added. The rubber is most often supplied as a dry, 30‑mesh fraction and is incorporated at weight percentages ranging from five to fifteen percent; when the particle size is reduced to 30 mesh the loading is limited to ten percent, while larger 15‑mesh particles may be used at higher loadings only if the aggregate gradation provides additional void space. The rubber behaves as a two‑component system: on a mass basis roughly forty to fifty‑five percent is a functional polymer that can dissolve or disperse into the binder, and the remainder acts as an inert filler. For volumetric estimates the polymer and filler are assumed to occupy about equal volumes, and the material’s specific gravity lies between 1.1 and 1.2 g/cm³, making it less dense than typical aggregates and requiring explicit accounting in VMA and V_be calculations. Upon blending the particles swell up to five times their original size, which dramatically raises the binder’s viscosity and reduces the volume of binder that can be absorbed by the aggregates. Consequently, mix designs must increase the total binder content by roughly two‑to‑three‑tenths of a percent to maintain adequate effective binder and avoid a lean mixture, and the mixing temperature at the plant is typically raised to between 145 °C and 175 °C with compaction temperatures no lower than 135 °C, although laboratory mixes using dry GTR can be produced at lower temperatures. Hybrid GTR‑modified binders combine a modest GTR dosage of three to eight percent with one to two percent of SBS polymer; this low rubber content allows the binder to behave much like a conventional polymer‑modified binder while still delivering higher high‑temperature grades and permitting use in any mixture gradation, including fine‑graded dense‑graded asphalt, 6SMA, and OGFC mixes, albeit with higher mixing energy requirements. The overall structure of the GTR‑modified binder is therefore a composite of conventional bitumen and swollen rubber particles that act as a non‑bituminous filler, imparting increased viscosity, altered rutting resistance, and modified low‑temperature stiffness that are directly linked to the rubber content, particle size, and processing conditions. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — BMD Example and Considerations (pp. 22–29), Binder specific design conside… (p. 17), Dense-Graded (p. 12), Hybrid GTR Binders (p. 19), Volumetric Properties (pp. 14–17)</small></p>
+<p>Variations in the type of reclaimed tire rubber (AR, rubber-modified binder (RMB), or hybrid blends) and in the particle size of the rubber have a pronounced effect on binder viscosity and the volumetric balance of a mixture. Larger rubber particles, especially when incorporated at loadings greater than ten percent, generate markedly higher viscosities that impede aggregate packing; designers therefore often open the aggregate gradation or increase the voids in the mineral aggregate by removing fines to provide the necessary space. By contrast, using smaller particles at loadings around ten percent keeps the viscosity within a manageable range and permits the modified binder to replace conventional binder in dense‑graded mixes.</p>
+<p>The composition of the reclaimed rubber also governs the effective binder contribution. On a mass basis the material contains roughly forty to fifty‑five percent functional polymer, the remainder acting as inert filler, and its specific gravity lies between 1.1 and 1.2 g/cm³. Because only the polymer fraction behaves as binder, a higher polymer content yields a larger usable binder fraction and reduces the loss of voids in the mineral aggregate. To offset the filler portion, designers typically raise the total binder content by about 0.2 to 0.3 percent, a practice that helps mitigate early‑age cracking in lean mixtures.</p>
+<p>Processing conditions further modulate performance. Smaller rubber particles that are mixed at elevated temperatures for longer periods under higher shear promote deeper polymer dispersion and solvation, thereby enhancing the rheological properties of the modified binder.</p>
+<p>The proportion of rubber added also influences high‑temperature rutting and low‑temperature stiffness. Increasing the rubber loading from five to ten or fifteen percent (using 30‑mesh particles) reduces the volume of effective binder and degrades high‑temperature water‑stability rut resistance unless the aggregate gradation is adjusted or the extra binder is added. Laboratory results show that a five‑percent loading outperforms both ten‑ and fifteen‑percent loadings. When the loading is held constant at ten percent, finer particles (30‑mesh or 80‑mesh) improve adaptability to fine‑graded dense mixes and lessen the loss of stiffness and relaxation at low temperatures, whereas coarser 20‑mesh particles lead to greater stiffness loss.</p>
+<p>Hybrid binders that combine 1‑2 percent styrene‑butadiene‑styrene (SBS) with 3‑8 percent reclaimed rubber raise the high‑temperature grade sufficiently to allow use across all mixture gradation categories, including fine‑graded dense‑graded asphalt. Although the rubber dosage in such hybrids remains relatively low, the associated mixing costs are high. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — BMD Example and Considerations (pp. 22–29), Dense-Graded (p. 12), Hybrid GTR Binders (p. 19), Volumetric Properties (pp. 14–17)</small></p>
+<h2 id="key-material-properties">Key material properties</h2>
+<p>The performance of a GTR‑modified asphalt binder is controlled by a set of interrelated physical, chemical, thermal and mechanical properties. Physically, the binder viscosity rises with the size of the rubber particles and with loadings above ten percent; larger particles such as 15‑mesh GTR at greater than ten percent loading impede close aggregate packing and therefore require a higher optimum binder content to achieve the target air voids. Using finer GTR, typically 30‑mesh, at or below ten percent loading reduces the viscosity increase and allows the modified binder to replace conventional binder in dense‑graded mixtures. The rubber particles are capable of swelling up to five times their original size, which can bridge aggregate contacts and hinder compaction unless the mix provides sufficient voids in the mineral aggregate (VMA), for example by reducing fine aggregate. The specific gravity of the GTR, generally between 1.1 and 1.2 g/cm³, together with the fact that only about 40 to 55 percent of the GTR mass is functional polymer, means that roughly half of the GTR volume behaves as polymer and the remainder acts as inert filler; this partition must be accounted for in volumetric calculations to avoid over‑estimating the effective binder volume (V_be). Chemically, the polymer fraction supplies the elastomeric contribution that raises the high‑temperature grade of the binder, while the filler portion influences the overall binder density and the amount of binder that remains unabsorbed by the aggregates. Thermally, GTR‑modified mixtures require higher processing temperatures, typically 145 °C to 175 °C for mixing and a minimum of 135 °C for compaction, and laboratory designs performed at these temperatures better reflect field performance. Mechanically, the ability of the binder to resist permanent deformation is evaluated by the high‑temperature wheel‑track test (HWTT), which is sensitive to the presence of non‑bituminous rubber particles and to the amount of effective binder (V_be). Low‑temperature performance is captured by the bending beam rheometer (BBR) stiffness and m‑value, which decline as temperature drops. Durability against raveling and moisture damage is assessed with the Cantabro mass‑loss test and the Hamburg wheel‑track test, both of which demonstrate the improved resistance to rutting and cracking that results from the combined SBS and GTR modifications. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — BMD Example and Considerations (pp. 22–29), Binder specific design conside… (p. 17), Dense-Graded (p. 12), Hybrid GTR Binders (p. 19), Volumetric Properties (pp. 14–17)</small></p>
+<p>The properties of a GTR‑modified asphalt binder are quantified through a sequence of conventional, volumetric, and performance‑based evaluations that together define its classification and expected behavior in dense‑graded mixtures. First, standard binder tests such as viscosity measurement, determination of the optimum asphalt binder content, and laboratory stability testing are performed; these tests consistently reveal that GTR‑modified binders exhibit higher viscosities than typical polymer‑modified binders, a tendency to raise the optimum binder content, and a reduction in stability indices because the rubber particles impede close aggregate packing. Compatibility and performance are further distinguished by the GTR particle size and loading level, with smaller particles and lower percentages (generally 5 % to 15 % by mass) allowing substitution for conventional binders, whereas larger particles or higher loadings necessitate an increase in voids‑in‑mineral‑aggregate (VMA) to accommodate rubber that can swell up to five times its original size.</p>
+<p>Volumetric analysis treats the reclaimed tire rubber as a two‑component system composed of functional polymer and inert filler. The total GTR volume (V_GTR) is partitioned into V_GTR‑Polymer, which contributes to the effective binder volume, and V_GTR‑Inert, which is excluded from the VMA calculation. Designers employ the specific gravity of the GTR, typically between 1.1 and 1.2 g/cm³, to convert mass to volume and often increase the nominal binder content by a small percentage to offset the filler’s volume loss. When available, thermo‑gravimetric analysis provides a more precise polymer fraction—about 40 % by mass for many sources—allowing a refined allocation of the polymer and inert portions.</p>
+<p>Performance‑based laboratory tests complement the volumetric data. The Cantabro mass‑loss test gauges resistance to raveling, while the AASHTO T324 Hamburg Wheel‑Track test evaluates rutting resistance and moisture susceptibility, supplying data that can be used to fine‑tune mixture proportions and high‑temperature grading. Low‑temperature cracking potential is assessed with mixture‑beam Bending Beam Rheometer (BBR) tests that record stiffness and the m‑value at –16 °C and –22 °C, providing insight into deformation resistance at service‑critical temperatures.</p>
+<p>Finally, the binder is classified according to the standard AASHTO M 320 and M 332 grading procedures, with typical grades such as PG64‑22 or PG67‑22. Classification also records the GTR content (5 %–15 %) and mesh size (20, 30, or 80), and the volume of binder not absorbed by aggregates (V_be) is evaluated to ensure sufficient effective binder for deformation resistance. Together, these measurement, characterization, and classification steps define the design and performance expectations for GTR‑modified asphalt binders. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<!-- concept-tabular:begin key=35c944be src=fhwa-hif-22-011::tab:2 -->
+<p>The table below lists the AASHTO M 320 and M 332 grades for PG 64-22 base binder and GTR modified binders at 5, 10, and 15 percent dosage.</p>
+<div class="table-scroll" role="region" aria-labelledby="ct-gtr-modified-asphalt-binder-design-1-cap" tabindex="0"><table class="ct-table" id="ct-gtr-modified-asphalt-binder-design-1" aria-describedby="ct-gtr-modified-asphalt-binder-design-1-sum">
+<caption id="ct-gtr-modified-asphalt-binder-design-1-cap">Binder grades for RMB modified asphalt binders.</caption>
+<thead>
+<tr><th scope="col">Binder</th><th scope="col">AASHTO M 320 Grade</th><th scope="col">AASHTO M 332 Grade</th></tr>
+</thead>
+<tbody>
+<tr><th scope="row">PG 64-22</th><td>PG 64-22</td><td>PG 64S-22</td></tr>
+<tr><th scope="row">5 percent GTR (30 mesh)</th><td>PG 70-22</td><td>PG 64H-22</td></tr>
+<tr><th scope="row">10 percent GTR (30 mesh)</th><td>PG 76-22</td><td>PG 70E-22</td></tr>
+<tr><th scope="row">15 percent GTR (30 mesh)</th><td>PG76-22</td><td>PG 70E-22</td></tr>
+</tbody>
+</table></div>
+
+<p class="ct-summary" id="ct-gtr-modified-asphalt-binder-design-1-sum">Rows list binder compositions, columns give corresponding AASHTO grades for modified asphalt binders.</p>
+<p class="ct-notes">Notes: Source: Paragon Technical Services, Inc.</p>
+
+<p><em>Source: Recycled Tire Rubber – Hybrid GTR Binders and Dry Added GTR – How to use them in Asphalt Pavement Mixtures, Table 2.</em> [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<!-- concept-tabular:end -->
+
+<p><small>[1] — BMD Example and Considerations (pp. 22–29), Dense-Graded (p. 12), Hybrid GTR Binders (p. 19), Volumetric Properties (pp. 14–17)</small></p>
+<h2 id="behavior-and-mechanisms">Behavior and mechanisms</h2>
+<p>Under repeated wheel loading, GTR‑modified binders can influence rut resistance; in the HWTT test the PG‑64‑22 dense mix without rubber rutted the most, while a mix with 5 % 30‑mesh GTR showed less rutting than those with 10 % or 15 % GTR, and after adjusting the aggregate gradation to provide additional effective binder volume the rutting performance of all GTR levels aligned with their binder grades. At low temperatures the BBR beam results reveal that the 5 % GTR binder slightly increases stiffness and reduces the m‑value, whereas the 10 % and 15 % GTR binders decrease stiffness and also lower the m‑value, indicating a greater risk of low‑temperature cracking as GTR content rises. The excerpt does not discuss moisture susceptibility or chemical exposure, so their effects are not addressed. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p>The following figure illustrates the HWTT results for the Design Blend RMB modified asphalt binders.</p>
+<!-- concept-compliance:begin fig=c83d8666 n=1 -->
+<figure class="cmp-figure" id="cmp-gtr-modified-asphalt-binder-design-1">
+<img src="assets/gtr-modified-asphalt-binder-design/c83d8666e625e6777c390b00e11fe05f7b547eff9005eab78c9cbf0820a2525d.jpg" alt="Bar chart of rut depth versus passes for four GTR binder blends, showing rut depth increases with passes and 5% GTR performs best." aria-describedby="cmp-gtr-modified-asphalt-binder-design-1-ld">
+<figcaption>HWTT rutting results for Design Blend RMB (30 mesh GTR) modified asphalt binders. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</figcaption>
+</figure>
+<div id="cmp-gtr-modified-asphalt-binder-design-1-ld" hidden>
+<p>This bar chart plots Rut Depth in millimeters on the vertical axis against the number of Passes on the horizontal axis. The vertical axis ranges from 0 to 24 mm. The horizontal axis displays data points at 5000, 10000, 15000, and 20000 passes. Four series are represented by bars with distinct patterns: 0% GTR (horizontal stripes), 5% GTR (checkerboard), 10% GTR (cross-hatch), and 15% GTR (vertical stripes). A dashed horizontal line indicates a Failure Limit of 12.5 mm, and an arrow points to the top of the chart labeled Machine Termination. The 0% GTR mixture consistently shows the highest rut depth, exceeding the failure limit at 10000 passes. The 5% GTR mixture shows the lowest rut depth across all intervals, remaining below the failure limit throughout the test.</p>
+</div>
+<details class="cmp-longdesc">
+<summary>Text description of this figure</summary>
+<p>This bar chart plots Rut Depth in millimeters on the vertical axis against the number of Passes on the horizontal axis. The vertical axis ranges from 0 to 24 mm. The horizontal axis displays data points at 5000, 10000, 15000, and 20000 passes. Four series are represented by bars with distinct patterns: 0% GTR (horizontal stripes), 5% GTR (checkerboard), 10% GTR (cross-hatch), and 15% GTR (vertical stripes). A dashed horizontal line indicates a Failure Limit of 12.5 mm, and an arrow points to the top of the chart labeled Machine Termination. The 0% GTR mixture consistently shows the highest rut depth, exceeding the failure limit at 10000 passes. The 5% GTR mixture shows the lowest rut depth across all intervals, remaining below the failure limit throughout the test.</p>
+</details>
+<!-- concept-compliance:end -->
+
+<p>The results show that the mixture containing 5 percent GTR modified binder performed better than both the mixture containing 10 percent and the mixture containing 15 percent GTR modified binder.</p>
+<p><small>[1] — BMD Example and Considerations (pp. 22–29)</small></p>
+<p>The performance of a GTR‑modified asphalt binder is dictated by an interplay of physical, chemical, and mechanical mechanisms. Physically, the rubber particles act as a high‑viscosity additive that raises the binder’s resistance to flow, which in turn limits the ability of aggregates to achieve close packing and forces an increase in the optimum binder content. The particles also swell dramatically—up to five times their original size—creating soft, swollen inclusions that bridge aggregate contacts and impede compaction. Because the rubber includes a non‑bituminous filler fraction, the effective binder volume (Vbe) is reduced, often leaving the mixture lean; this volumetric deficit is typically compensated by adding roughly 0.2 % to 0.3 % extra binder or by adjusting the aggregate gradation, for example by removing fines to increase the voids‑in‑mineral‑aggregate (VMA).</p>
+<p>Chemically, the functional polymer component of the reclaimed tire rubber (VGTR‑Polymer) can be solubilized into the hot asphalt matrix when the mixture is processed at elevated temperatures, for extended mixing times, and under high shear rates. Smaller GTR particles enhance this solvation, allowing the polymer to act as a true binder modifier, while the inert filler portion (VGTR‑Inert) remains as a volumetric filler. The amount of GTR introduced is the primary variable that can be accounted for with volumetric principles during mixture design, and its particle‑size distribution directly influences the degree of polymer incorporation.</p>
+<p>Mechanically, the combined effects of increased viscosity, swollen particles, and reduced effective binder volume manifest as lower laboratory stability and altered rutting resistance. Finer GTR (30 mesh and 80 mesh) tends to preserve mixture stiffness and relaxation characteristics, whereas coarser particles (20 mesh) can diminish stiffness and raise the risk of cracking. These physical‑volumetric changes are reflected in high‑wheel‑track‑temperature (HWTT) rut depths and low‑temperature bending‑beam rheometer (BBR) stiffness trends, with mixtures containing 5 %, 10 %, and 15 % reclaimed-modified binder exhibiting the performance patterns expected for their respective binder grades. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — BMD Example and Considerations (pp. 22–29), Dense-Graded (p. 12), Volumetric Properties (pp. 14–17)</small></p>
+<h2 id="durability-and-deterioration">Durability and deterioration</h2>
+<p>Because GTR‑modified binders such as AR, RMB and hybrid systems are markedly more viscous than conventional binders, dense‑graded mixtures typically require a higher optimum binder content to achieve the target air‑void level. The increased viscosity also depresses laboratory stability values, which can erode long‑term durability. In fine‑graded dense mixes the rubber particles can swell up to five times their original size; when these swollen particles bridge aggregate contacts they impede aggregate packing and make compaction difficult, especially when the mineral aggregate skeleton does not provide sufficient voids to accommodate the expanded particles. Consequently, insufficient VMA or the use of GTR loadings greater than ten percent often results in inadequate air‑void control, premature rutting and other performance losses.</p>
+<p>Durability is further compromised when the volumetric balance is upset. Excessive GTR or overly large particles consume binder volume without contributing effective polymer, lowering VMA and producing a lean mix that is prone to early‑age cracking. Mis‑counting the inert filler portion of GTR as part of the binder volume reduces the effective binder content even more, aggravating the same deficiencies. Inadequate processing—insufficient temperature, time, or shear—limits the degree of GTR incorporation, leaving a mixture with the same volumetric shortcomings. Designers therefore must limit GTR loading, control particle size, and apply higher temperatures, longer mixing times and higher shear rates to achieve proper incorporation; when necessary a modest increase of binder content, typically 0.2 % to 0.3 %, is used to restore VMA and mitigate early‑age cracking.</p>
+<p>A low effective binder volume (low Vbe) also diminishes resistance to permanent deformation, promoting rutting under traffic loading. At low temperatures the modified binders can lose stiffness and exhibit reduced relaxation, making the mixture more vulnerable to low‑temperature cracking. These low‑temperature durability concerns are addressed by adjusting aggregate gradation and, if needed, modestly raising binder content to recover adequate Vbe and improve low‑temperature performance. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — BMD Example and Considerations (pp. 22–29), Dense-Graded (p. 12), Volumetric Properties (pp. 14–17)</small></p>
+<p>The susceptibility of a GTR‑modified binder to deterioration is primarily controlled by how effectively the reclaimed tire rubber becomes an active component of the binder matrix. High GTR loading combined with relatively coarse particles, low processing temperature, short mixing time, or insufficient shear leaves a larger portion of the rubber inert, which consumes volume that could otherwise contribute to the effective voids‑in‑mixture (VMA). This reduction in VMA lowers the effective binder volume (V_be), making the mixture lean, less resistant to permanent deformation, and prone to early‑age cracking, especially at low temperatures such as –22 °C. In contrast, using finer GTR—typically 30 mesh or 80 mesh—together with higher temperatures, longer mixing durations, and higher shear rates promotes greater polymer dispersion, increases usable VMA, raises V_be, and preserves stiffness and relaxation properties. These actions reduce the risk of rutting and low‑temperature cracking. Designers can further offset any VMA loss caused by residual inert filler by modestly increasing total binder content, usually by about 0.2–0.3 percent, which restores the approximately 0.5 percent VMA deficit observed with coarser GTR. Adjusting the aggregate gradation toward the coarse side of the density line also helps to increase V_be. Consequently, high GTR loading, coarse particle size, low temperature, short mixing, and insufficient shear increase susceptibility to deterioration, whereas finer GTR, higher temperature, extended mixing, greater shear, appropriate gradation, and a modest binder increase reduce that susceptibility. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — BMD Example and Considerations (pp. 22–29), Volumetric Properties (pp. 14–17)</small></p>
+<h2 id="material-interactions-and-compatibility">Material interactions and compatibility</h2>
+<p>The interaction of GTR‑modified binders with the mineral aggregate skeleton is dominated by the increase in binder viscosity and the presence of non‑bituminous rubber particles. When GTR is introduced, the polymer fraction behaves as additional binder, while the inert filler portion occupies volume that does not contribute to the voids‑in‑mineral‑aggregate (VMA). Consequently the effective binder volume is reduced and the mixture requires a modest increase in asphalt content—typically 0.2 % to 0.3 %—to restore the lost VMA and to satisfy aggregate absorption (V_be) and paste demand. The magnitude of this adjustment depends on GTR particle size and loading. Coarse GTR (15 mesh) used above about ten percent loading raises viscosity to a level that prevents close packing of aggregates; in dense‑graded gradations the void space is insufficient, so the gradation must be opened, often by removing a portion of the fine aggregate to increase VMA, allowing the swollen rubber particles to be accommodated without compromising compaction. With finer GTR (30 mesh) and loadings up to ten percent, the binder can substitute for conventional binder, but the mixture still benefits from the extra 0.2–0.3 % binder to offset the higher viscosity. Hybrid binders that contain a low GTR content (3 %–8 %) and a small amount of SBS (1 %–2 %) behave much like conventional binders; they can be placed in any standard gradation, including fine‑graded dense‑graded, 6SMA, or OGFC mixes, and the higher viscosity is managed with the usual mixing energy. In all cases designers may keep the dense‑graded gradation on the coarse side of the band to provide sufficient space for the non‑bituminous rubber particles, thereby ensuring adequate effective paste coating and rut resistance. The interaction is therefore governed by GTR particle size, loading level, mixing temperature, shear and time, which together control polymer dispersion and the integration of the filler with the aggregate skeleton. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — BMD Example and Considerations (pp. 22–29), Dense-Graded (p. 12), Hybrid GTR Binders (p. 19), Volumetric Properties (pp. 14–17)</small></p>
+<h2 id="influence-of-production-and-placement">Influence of production and placement</h2>
+<p>The elevated viscosity of AR, RMB, and hybrid GTR binders necessitates higher production temperatures and a greater binder dosage to reach the specified air‑void content after compaction. Plant mixing is therefore typically performed between 145 °C and 175 °C, with compaction carried out at no less than 135 °C. Because the swollen rubber particles can bridge aggregate contacts when the dense‑graded aggregate structure does not provide sufficient void space, the volumetric mix design must be adjusted; increasing the VMA—often by removing a portion of the fine aggregate—creates the extra void space needed to accommodate the swollen particles and restores workability and performance. The effectiveness of the GTR modification also depends on the mixing conditions themselves. Smaller GTR particles, higher mixing temperatures, longer mixing times, and higher shear rates promote deeper polymer dispersion, thereby enhancing the mixture’s performance characteristics regardless of the design method employed. Consequently, strict adherence to the handling, storage, and temperature recommendations supplied by the binder manufacturer is essential throughout mixing, placement, compaction, finishing, and curing. While the source does not detail placement, finishing, or curing practices, maintaining the prescribed temperature regime through these stages is implied to be critical for achieving the intended stiffness, rutting resistance, and high‑temperature performance of the GTR‑modified pavement. Laboratory mixes prepared at lower temperatures may not accurately reflect field behavior; using the same high temperatures that will be applied on site yields a mix that more faithfully represents the binder’s stiffness, workability, and overall pavement performance. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Binder specific design conside… (p. 17), Dense-Graded (p. 12), Volumetric Properties (pp. 14–17)</small></p>
+<p>The long‑term performance of GTR‑modified binders is most vulnerable to construction variations that reduce the effective binder volume or impede proper compaction. When a high‑viscosity GTR binder is used, especially with large rubber particles, the aggregate cannot pack as tightly as with a conventional binder, forcing the mix designer to add extra binder to achieve the target air voids. The problem is amplified because the rubber particles can swell up to five times their original size; if these swollen particles bridge the contacts between aggregates, compaction becomes difficult and the resulting mixture is prone to premature distress. Excessive GTR loading further compounds the issue by consuming binder volume and creating a lean mix that is susceptible to early‑age cracking. Likewise, using overly coarse GTR particles limits the degree of incorporation, whereas finer particles combined with higher mixing temperatures, longer mixing times, and higher shear promote better dispersion of the rubber and more fully realize its performance benefits. Insufficient mixing energy or low processing temperatures leave the polymer under‑utilized, diminishing rutting resistance and high‑temperature stability. Failure to account for the inert filler fraction of the GTR also lowers the calculated VMA/V_be, resulting in an inadequate effective binder content. To mitigate these defects, the aggregate gradation for dense‑graded mixes should be positioned on the coarse side of the density band, and a modest binder increase of roughly 0.2 % to 0.3 % is commonly applied to offset the non‑bituminous portion of the rubber and restore sufficient binder volume, thereby improving resistance to permanent deformation and low‑temperature cracking over the pavement’s service life. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — BMD Example and Considerations (pp. 22–29), Dense-Graded (p. 12), Volumetric Properties (pp. 14–17)</small></p>
+<h2 id="selection-specification-and-improvement">Selection, specification, and improvement</h2>
+<p>Selection of a GTR‑modified binder is governed first by the compatibility between the base asphalt and the GTR, because incompatibility can cause a substantial rise in viscosity. The amount of GTR, typically 3 % to 8 % by weight, and its particle size must be matched to the aggregate gradation; finer particles and moderate loadings are suitable for conventional dense‑graded gradations, while larger particles or higher loadings—such as 15‑mesh GTR above 10 %—require a more open gradation with increased VMA to accommodate swollen rubber. The mixture’s volumetric requirements, especially VMA, drive the need to keep the gradation on the coarse side of the maximum‑density line or to remove some fine aggregate, and designers often add 0.2 % to 0.3 % extra binder to compensate for the inert filler fraction of the GTR and to avoid a lean mix. Temperature envelopes are another key criterion: plant mixing is generally performed between 145 °C and 175 °C and compaction at a minimum of 135 °C, although laboratory dry‑added trials may be conducted at lower temperatures. Processing conditions—mixing intensity, temperature, and duration—are selected to achieve adequate polymer dispersion; finer GTR particles are processed at higher temperatures for longer periods under higher shear to maximize performance contribution. When high‑temperature performance is a priority, hybrid binders that combine 1 % to 2 % SBS with 3 % to 8 % GTR are considered because they raise the high‑temperature grade while remaining compatible with any gradation, including fine‑graded dense‑graded asphalt. Finally, the specific gravity of the GTR (approximately 1.1 – 1.2 g/cm³) and any available data on its polymer fraction are used to calculate volumetric balances and to verify that the resulting binder meets the required high‑temperature rutting (HWTT) and low‑temperature cracking (BBR) criteria. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — BMD Example and Considerations (pp. 22–29), Binder specific design conside… (p. 17), Dense-Graded (p. 12), Hybrid GTR Binders (p. 19), Volumetric Properties (pp. 14–17)</small></p>
+<p>To improve performance of GTR-modified asphalt binders, the design should employ 30‑mesh rubber particles and limit the GTR loading to ten percent or less. This particle size and dosage keep the binder viscosity within manageable limits, allowing the aggregate to achieve close packing. When the rubber is added dry, it is not counted as binder, so the overall mixture viscosity and air‑void control remain comparable to conventional designs. In addition, the aggregate gradation can be adjusted to increase the voids in the mineral aggregate, typically by removing a portion of the fine aggregate, thereby providing the extra space required for the swollen rubber particles and preventing compaction problems. A modest increase in the design binder content—about 0.2 to 0.3 percent by weight—compensates for the inert filler fraction of the GTR and avoids a lean mixture that could lead to early‑age cracking. Processing the finer GTR at higher temperatures, for longer mixing times, and under higher shear further promotes polymer dispersion and enhances the contribution of the rubber to the binder’s rheology. Hybrid binders that incorporate one to two percent of styrene‑butadiene‑styrene (SBS) polymer together with three to eight percent GTR raise the high‑temperature grade, improve rut resistance, and perform well across dense‑graded, SMA, and open‑graded mixtures. The AASHTO PP 105‑20 design procedures, especially Approach B, can be used to optimize the aggregate structure, binder formulation, and binder dosage in conjunction with these modifications. Quality‑control testing such as the Cantabro mass‑loss test and the AASHTO T324 Hamburg Wheel‑Track test provides practical feedback for fine‑tuning binder and aggregate proportions and for confirming that the hybrid system mitigates the weaknesses observed with pure GTR binders. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<!-- concept-tabular:begin key=39083c63 src=fhwa-hif-22-011::tab:3 -->
+<p>The table below presents the AASHTO M 320 and M 323 grades for various GTR and hybrid binder formulations.</p>
+<div class="table-scroll" role="region" aria-labelledby="ct-gtr-modified-asphalt-binder-design-2-cap" tabindex="0"><table class="ct-table" id="ct-gtr-modified-asphalt-binder-design-2" aria-describedby="ct-gtr-modified-asphalt-binder-design-2-sum">
+<caption id="ct-gtr-modified-asphalt-binder-design-2-cap">Binder grades for RMB, Hybrid GTR (GTR plus SBS), and PG 76-22 (SBS) modified asphalt binders.</caption>
+<thead>
+<tr><th scope="col">Binder</th><th scope="col">AASHTO M 320 Grade</th><th scope="col">AASHTO M 323 Grade</th></tr>
+</thead>
+<tbody>
+<tr><th scope="row">10 Percent GTR (20 mesh)</th><td>PG 76-22</td><td>PG 64V-22</td></tr>
+<tr><th scope="row">10 Percent GTR (30 mesh)</th><td>PG 76-22</td><td>PG 64V-22</td></tr>
+<tr><th scope="row">10 Percent GTR (80 mesh)</th><td>PG 76-22</td><td>PG 64V-22</td></tr>
+<tr><th scope="row">PG 76-22</th><td>PG 82-22</td><td>PG 70E-22</td></tr>
+<tr><th scope="row">Hybrid GTR</th><td>PG 76-22</td><td>PG 64E-22</td></tr>
+</tbody>
+</table></div>
+
+<p class="ct-summary" id="ct-gtr-modified-asphalt-binder-design-2-sum">Rows list binder types and compositions, columns give performance grades for AASHTO M 320 and AASHTO M 323 standards.</p>
+<p class="ct-notes">Notes: Source: Paragon Technical Services, Inc.</p>
+
+<p><em>Source: Recycled Tire Rubber – Hybrid GTR Binders and Dry Added GTR – How to use them in Asphalt Pavement Mixtures, Table 3.</em> [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<!-- concept-tabular:end -->
+
+<p><small>[1] — BMD Example and Considerations (pp. 22–29), Dense-Graded (p. 12), Hybrid GTR Binders (p. 19), Volumetric Properties (pp. 14–17)</small></p>
+<h2 id="performance-evaluation-and-implications">Performance evaluation and implications</h2>
+<p>Evaluation of GTR‑modified binders is carried out almost entirely through laboratory investigations. Mix‑design procedures reveal that the inclusion of AR, RMB or hybrid GTR binders raises the optimum binder content and reduces the stability of dense‑graded mixtures, which signals the need for additional binder to meet target air voids. Consequently, product‑specific mix designs and mixture‑performance testing are recommended to predict pavement response. The Cantabro mass‑loss test and the AASHTO T324 Hamburg Wheel‑Track test are the primary laboratory methods employed; the former gauges resistance to raveling while the latter quantifies rutting potential. In addition, the Hamburg Wheel‑Track test is used to generate rutting data, and mixture‑beam BBR testing at –16 °C and –22 °C with a 60‑second loading interval provides low‑temperature stiffness and relaxation (m‑value) information. Cracking susceptibility is further examined with semicircular bending, Illinois Flexibility Index, and indirect tensile asphalt cracking tests when required. Although the laboratory results are interpreted within the Binder Management Design framework, field observations of dense‑graded mixtures incorporating GTR—used as base, binder or surface courses—are also considered, albeit without detailed long‑term performance records. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — BMD Example and Considerations (pp. 22–29), Dense-Graded (p. 12), Hybrid GTR Binders (p. 19)</small></p>
+<p>The incorporation of ground‑rubber tire (GTR) into asphalt binders raises the binder’s viscosity relative to conventional or polymer‑modified binders, which in turn hampers the close packing of aggregate particles. To achieve the target air voids in dense‑graded mixes, designers must raise the optimum binder content, a practice that often lowers laboratory stability values. Because rubber particles can swell as much as five times their original size, fine‑graded dense mixtures may lack sufficient void space; this is mitigated by increasing the voids‑in‑mixture‑asphalt (VMA) through modest removal of fine aggregate and by ensuring adequate effective binder volume (Vbe). The volume occupied by GTR depends on its particle size, specific gravity, and the split between functional polymer and inert filler, which reduces the available VMA and can render the mix lean. Consequently, a common corrective measure is to increase the design binder content by roughly 0.2 to 0.3 percent, a modest adjustment that helps prevent early‑age cracking and preserves durability.</p>
+<p>Processing conditions further influence performance. Smaller GTR particles that are blended at higher temperatures, for longer durations, and under higher shear are more fully incorporated, delivering a greater proportion of the polymer’s stiffening effect. This enhances rutting resistance and high‑temperature performance, while the inert filler portion does not contribute to binder volume and must be excluded from VMA calculations. Since the amount of GTR is the only variable that can be directly accounted for with traditional volumetric mix equations, careful selection of GTR loading and processing parameters is essential for consistent construction and long‑term pavement behavior.</p>
+<p>Because a GTR‑modified binder is more viscous, the mixture must be mixed and compacted at elevated temperatures—typically between 145 °C and 175 °C for mixing and at a minimum of 135 °C for compaction. Laboratory mix designs that employ these field‑representative temperatures provide performance predictions that more accurately reflect in‑service behavior, whereas designs using lower temperatures may underestimate stiffness and rutting resistance. The higher plant temperatures also affect construction operations, increasing energy consumption and influencing scheduling, which in turn impacts the durability of the finished pavement.</p>
+<p>Hybrid GTR‑SBS binders, containing 1 to 2 % styrene‑butadiene‑styrene (SBS) and 3 to 8 % GTR, raise the high‑temperature grade of the binder and can be used with any mixture gradation, including fine‑graded dense‑graded asphalt, without requiring special adjustments. Although the GTR content in these hybrids is modest, the higher viscosity may demand slightly higher mixing energy. Performance‑oriented tests such as the Cantabro mass‑loss test and the Hamburg Wheel‑Track test have proven valuable for fine‑tuning the proportions of hybrid binders, ensuring adequate rut resistance and overall durability while supporting sustainability goals.</p>
+<p>When the aggregate gradation is adjusted to provide space for the swollen rubber particles, Hamburg Wheel‑Track rut depths decrease and the mixtures behave in line with their binder grades, confirming the importance of accounting for the extra solid volume of GTR. At low temperatures, higher GTR contents—on the order of 10 to 15 %—can reduce stiffness and relaxation, increasing the risk of cracking; lower GTR levels or finer particles (e.g., 30 mesh or 80 mesh) maintain acceptable stiffness. A modest binder increase of 0.2 to 0.3 % further improves durability under these conditions. Overall, the physical and rheological characteristics of GTR‑modified binders dictate adjustments in binder dosage, aggregate gradation, mixing and compaction temperatures, and quality‑control testing, all of which collectively influence pavement performance, durability, design, construction, and maintenance. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — BMD Example and Considerations (pp. 22–29), Binder specific design conside… (p. 17), Dense-Graded (p. 12), Hybrid GTR Binders (p. 19), Volumetric Properties (pp. 14–17)</small></p>
+<section class="references" aria-labelledby="references-heading">
+<h2 id="references-heading">References</h2>
+<ol>
+<li id="ref-1">G. Baumgardner, A. J. T. Hand, and T. B. Aschenbrener, &quot;Recycled Tire Rubber – Hybrid GTR Binders and Dry Added GTR How to use them in Asphalt Pavement Mixtures,&quot; Department of Civil and Environmental Engineering, University of Nevada, Rep. FHWA-HIF-22-011; FHWA-HICP-40, 2021.</li>
+</ol>
+</section></article>
+<div id="uc-banner" role="status" title="This page is still being built and may change."><span aria-hidden="true">🚧</span> Under construction</div>
+</main>
+</div>
+<div id="lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="lb-cap"><button class="lb-close" aria-label="Close">×</button><img alt=""><div class="lb-cap" id="lb-cap"></div></div>
+<script>
+(function () {
+  var toggle = document.getElementById('navToggle');
+  var sidebar = document.getElementById('sidebar');
+  var mobile = window.matchMedia('(max-width: 760px)');
+  function setInert() { if (sidebar) { if (mobile.matches && !sidebar.classList.contains('open')) { sidebar.setAttribute('inert', ''); } else { sidebar.removeAttribute('inert'); } } }
+  setInert();
+  if (mobile.addEventListener) mobile.addEventListener('change', setInert);
+  if (toggle && sidebar) {
+    toggle.addEventListener('click', function () {
+      var open = sidebar.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        sidebar.removeAttribute('inert');
+        var first = sidebar.querySelector('input, a, summary');
+        if (first) first.focus();
+      } else {
+        setInert();
+        toggle.focus();
+      }
+    });
+    sidebar.addEventListener('click', function (e) {
+      if (e.target.closest('a') && mobile.matches) {
+        sidebar.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+        setInert();
+      }
+    });
+  }
+  var filter = document.getElementById('filter');
+  var tree = document.getElementById('tree');
+  if (filter && tree) {
+    var snapshot = new Set();
+    tree.querySelectorAll('details').forEach(function (d) { if (d.hasAttribute('open')) snapshot.add(d); });
+    filter.addEventListener('input', function () {
+      var q = filter.value.trim().toLowerCase();
+      var items = tree.querySelectorAll('li');
+      if (!q) {
+        items.forEach(function (li) { li.hidden = false; });
+        tree.querySelectorAll('details').forEach(function (d) { d.open = snapshot.has(d); });
+        return;
+      }
+      items.forEach(function (li) { li.hidden = true; });
+      tree.querySelectorAll('li > a').forEach(function (a) {
+        if (a.textContent.toLowerCase().indexOf(q) === -1) return;
+        var li = a.parentElement;
+        li.hidden = false;
+        var p = li.parentElement;
+        while (p && p !== tree) {
+          if (p.tagName === 'LI') p.hidden = false;
+          if (p.tagName === 'DETAILS') p.open = true;
+          p = p.parentElement;
+        }
+      });
+    });
+  }
+})();
+</script>
+<script>
+(function () {
+  var lb, img, cap, closeBtn, opener;
+  function capFor(el) { var f = el.closest('figure'), fc = f && f.querySelector('figcaption');
+    var p = el.closest('p'), em = p && p.querySelector('em');
+    return (fc ? fc.textContent.trim().replace(/\s*\[\d+\]$/, '') : '')
+      || (em ? em.textContent.trim() : '') || el.getAttribute('alt') || ''; }
+  function openLb(el, btn) { if (!lb) return; opener = btn; img.setAttribute('src', el.getAttribute('src'));
+    var c = capFor(el); img.setAttribute('alt', c); cap.textContent = c;
+    cap.style.display = c ? '' : 'none';
+    lb.classList.add('open'); lb.setAttribute('aria-hidden', 'false'); closeBtn.focus(); }
+  function closeLb() { if (!lb || !lb.classList.contains('open')) return; lb.classList.remove('open');
+    lb.setAttribute('aria-hidden', 'true'); img.removeAttribute('src');
+    if (opener) { opener.focus(); opener = null; } }
+  document.addEventListener('DOMContentLoaded', function () {
+    lb = document.getElementById('lightbox'); if (!lb) return;
+    img = lb.querySelector('img'); cap = lb.querySelector('.lb-cap'); closeBtn = lb.querySelector('.lb-close');
+    lb.addEventListener('click', closeLb);
+    document.querySelectorAll('article img').forEach(function (el) {
+      var c = capFor(el), btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'lb-open'; btn.textContent = 'Enlarge figure';
+      btn.setAttribute('aria-label', c ? 'Enlarge figure: ' + c : 'Enlarge figure');
+      el.insertAdjacentElement('afterend', btn);
+      btn.addEventListener('click', function () { openLb(el, btn); });
+      el.addEventListener('click', function () { openLb(el, btn); });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!lb.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLb();
+      else if (e.key === 'Tab') { e.preventDefault(); closeBtn.focus(); }
+    });
+  });
+})();
+</script>
+</body>
+</html>

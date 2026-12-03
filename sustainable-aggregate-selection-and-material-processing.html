@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sustainable Aggregate Selection and Material Processing</title>
+<style>
+:root {
+  --bg: #ffffff;
+  --fg: #1c1c1c;
+  --ink: #1c1c1c;
+  --muted: #5b6472;
+  --sub: #5b6472;
+  --border: #e4e0da;
+  --line: #e4e0da;
+  --table-border: #8a857d;
+  --chip: #f1ede6;
+  --code: #f4f4f0;
+  --accent: #7a4a63;
+  --link: #2456c7;
+  --sidebar-bg: #23222a;
+  --sidebar-ink: #eae7e2;
+  --sidebar-sub: #9d97a8;
+  --sidebar-line: rgba(255, 255, 255, 0.1);
+  --sidebar-active: #c98fa8;
+  --sidebar-width: 300px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; padding: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+/* a11y: focus-visible (light content + dark sidebar) + skip link (FR-OB-14.1) */
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.sidebar :focus-visible { outline: 2px solid var(--sidebar-active); outline-offset: 2px; }
+.skip-link { position: absolute; left: -9999px; top: 0; background: var(--bg);
+  color: var(--link); padding: .5rem 1rem; border: 1px solid var(--border); z-index: 100; }
+.skip-link:focus { left: 0; }
+
+/* layout shell (adapted from example/00_table_of_contents.html) */
+.shell { display: flex; min-height: 100vh; }
+.sidebar { position: sticky; top: 0; align-self: flex-start; width: var(--sidebar-width);
+  flex: 0 0 var(--sidebar-width); height: 100vh; overflow-y: auto; background: var(--sidebar-bg);
+  color: var(--sidebar-ink); padding: 28px 20px 40px;
+  font-family: "Helvetica Neue", Arial, sans-serif; }
+.sidebar-head { margin-bottom: 18px; padding-bottom: 16px;
+  border-bottom: 1px solid var(--sidebar-line); }
+.brand-kicker { margin: 0 0 6px; letter-spacing: .14em; text-transform: uppercase;
+  font-size: .72rem; color: var(--sidebar-active); font-weight: 700; }
+.brand-title { margin: 0 0 8px; font-size: 1.1rem; line-height: 1.3; font-weight: 700;
+  color: var(--sidebar-ink); }
+.brand-count { margin: 0; font-size: .8rem; color: var(--sidebar-sub); }
+.sidebar-filter { width: 100%; padding: .5rem .7rem; margin: 0 0 16px; font: inherit;
+  font-size: .85rem; color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--sidebar-line); border-radius: 6px; }
+.sidebar-filter::placeholder { color: var(--sidebar-sub); }
+.content { flex: 1 1 auto; min-width: 0; padding: 48px 56px 120px; max-width: none; }
+.nav-toggle { display: none; }
+
+/* sidebar hierarchy tree: native <details>, indent capped for 375px (FR-OB-6.4) */
+.tree, .tree ul { list-style: none; margin: 0; padding: 0; }
+.tree li { padding: 1px 0; }
+.tree ul { margin-left: .3rem; padding-left: .6rem; border-left: 1px solid var(--sidebar-line); }
+.tree a { display: inline-block; color: var(--sidebar-sub); text-decoration: none;
+  padding: 3px 6px; border-radius: 5px; overflow-wrap: break-word; word-break: break-word; }
+.tree a:hover { color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06); }
+.tree a.active { color: var(--sidebar-ink); font-weight: 700;
+  border-left: 3px solid var(--sidebar-active); padding-left: 6px;
+  background: rgba(201, 143, 168, 0.16); }
+.tree details { display: inline; }
+.tree summary { list-style: none; cursor: pointer; color: var(--sidebar-sub);
+  user-select: none; padding: 0 4px; display: inline-block; }
+.tree summary::-webkit-details-marker { display: none; }
+.tree details[open] > summary { color: var(--sidebar-ink); }
+.tree li[hidden] { display: none; }
+
+/* content typography */
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+/* WCAG 1.4.1 (FR-OB-14.2, amended 2026-09-29): a link in running text is underlined, not
+   marked by colour alone. `:where` keeps the rule at the weight of `a`, so `sup a` and `.tag`
+   keep their own style; nav (breadcrumb, page TOC, sidebar) is chrome. */
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)) {
+  text-decoration: underline; }
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)):hover {
+  text-decoration-thickness: 2px; }
+h1 { font-size: 1.75rem; line-height: 1.25; margin: .1em 0 .4em;
+  border-bottom: 3px solid var(--accent); padding-bottom: .35em; color: var(--ink); }
+h2 { font-size: 1.25rem; color: var(--accent); margin-top: 2rem; padding-bottom: .3rem;
+  border-bottom: 1px solid var(--border); }
+h3 { font-size: 1.05rem; color: var(--sub); }
+p, li { color: var(--ink); }
+blockquote { margin: 1rem 0; padding: .1rem 1rem; border-left: 3px solid var(--border);
+  color: var(--muted); }
+hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+code { background: var(--code); padding: .1em .35em; border-radius: 4px; font-size: .9em; }
+pre { background: var(--code); padding: .75rem 1rem; border-radius: 6px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+
+/* tables keep display:table; each sits in a focusable, named div.table-scroll region that
+   scrolls instead (FR-OB-5.1, amended 2026-09-28) */
+table { border-collapse: collapse; }
+div.table-scroll { overflow-x: auto; margin: 1rem 0; }
+div.table-scroll:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+th, td { border: 1px solid var(--table-border); padding: .35rem .65rem; text-align: left; }
+th { background: var(--chip); color: var(--fg); }
+caption { text-align: left; font-weight: 600; padding-bottom: .35rem; color: var(--fg); }
+
+/* images capped to the content column (FR-OB-3.4) */
+img { max-width: 100%; height: auto; display: block; margin: 1rem 0;
+  border: 1px solid var(--border); border-radius: 4px; }
+article img { max-width: 100%; height: auto; }
+figure { margin: 1.4em 0; }
+figcaption { font-size: .86rem; color: var(--sub); margin-top: .5em; font-style: italic; }
+
+/* concept-viewer content classes, retuned to the light content palette */
+nav { margin-bottom: 1.5rem; font-size: .9rem; }
+.muted { color: var(--muted); }
+.meta { margin: .25rem 0 1.75rem; padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--border); font-size: .85rem; color: var(--muted); }
+.meta div { margin-top: .2rem; }
+.tag { display: inline-block; background: var(--chip); border: 1px solid var(--border);
+  border-radius: 999px; padding: 0 .6em; font-size: .74rem; color: var(--muted);
+  margin: 0 .15rem .15rem 0; white-space: nowrap; }
+a.tag:hover { text-decoration: none; color: var(--fg); border-color: var(--muted); }
+.src { font-size: .78em; color: var(--muted); }
+a.src { color: var(--link); }
+.missing { color: var(--muted); border-bottom: 1px dotted var(--muted); cursor: help; }
+.breadcrumb { color: var(--muted); }
+.breadcrumb a { color: var(--link); }
+.breadcrumb .crumb-sep { margin: 0 .35em; color: var(--muted); }
+.breadcrumb .crumb-current { color: var(--fg); }
+.part-of { color: var(--muted); }
+.part-of::before { content: "\2193 "; }
+.subconcepts { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts::before { content: "\25b8 "; }
+
+/* citation rules */
+sup a { text-decoration: none; color: var(--link); }
+.references { margin-top: 2.5rem; font-size: .9rem; }
+.references li { margin: .35rem 0; overflow-wrap: anywhere; }
+.references li:target { background: var(--chip); outline: 2px solid var(--accent); }
+.page-toc { border: 1px solid var(--border); border-radius: 6px; padding: .55rem .9rem;
+  margin: 1.25rem 0 1.75rem; background: var(--chip); font-size: .9rem; }
+.page-toc-title { margin: 0 0 .3rem; font-size: .72rem; text-transform: uppercase;
+  letter-spacing: .05em; color: var(--muted); }
+.page-toc ul { margin: 0; padding-left: 1.15rem; }
+.page-toc ul ul { padding-left: 1rem; }
+.page-toc li { margin: .12rem 0; }
+.sources-toggle { margin: .2rem 0; }
+.sources-toggle > summary { cursor: pointer; color: var(--muted); }
+.sources-toggle > summary:hover { color: var(--fg); }
+.sources-body { margin-top: .35rem; }
+.subconcepts-toggle { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts-toggle > summary { cursor: pointer; }
+.subconcepts-body { margin-top: .4rem; }
+
+/* responsive: off-canvas sidebar */
+@media (max-width: 900px) {
+  .content { padding: 40px 24px 100px; max-width: 100%; }
+}
+@media (max-width: 760px) {
+  .nav-toggle { display: block; position: fixed; top: 14px; left: 14px; z-index: 40;
+    background: var(--sidebar-bg); color: var(--sidebar-ink); border: none;
+    border-radius: 20px; padding: 10px 16px; font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: .85rem; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+  .shell { display: block; }
+  .sidebar { position: fixed; top: 0; left: 0; height: 100vh; z-index: 30;
+    transform: translateX(-100%); transition: transform .2s ease;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.3); }
+  .sidebar.open { transform: translateX(0); }
+  .content { padding: 84px 20px 100px; }
+}
+
+/* print */
+@media print {
+  .sidebar, .nav-toggle { display: none; }
+  .shell { display: block; }
+  .content { padding: 0; max-width: 100%; }
+}
+
+/* reduced motion (FR-OB-14.3) */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; animation: none !important; }
+}
+/* figures: neat max size + centered, with its caption; click-to-zoom lightbox overlay.
+   Inert on figure-free pages (no `article img` -> no handlers). Self-contained, no loads. */
+article img { max-width: 100%; max-height: 20rem; width: auto; height: auto;
+  margin: 1.1rem auto; display: block; cursor: zoom-in; border-radius: 6px;
+  border: 1px solid rgba(128,128,128,.28); }
+article p:has(img) { text-align: center; }
+article p:has(img) em { color: var(--sub); font-size: .9rem; line-height: 1.5; }
+#lightbox { position: fixed; inset: 0; z-index: 3000; display: none;
+  flex-direction: column; align-items: center; justify-content: center; gap: 1.1rem;
+  padding: 3rem 1.5rem; background: rgba(0,0,0,.9); cursor: zoom-out; }
+#lightbox.open { display: flex; }
+#lightbox img { max-width: 94vw; max-height: 80vh; width: auto; height: auto;
+  object-fit: contain; border-radius: 4px; box-shadow: 0 8px 44px rgba(0,0,0,.6); }
+#lightbox .lb-cap { color: #f1f1f1; max-width: 58rem; text-align: center;
+  font-size: .95rem; line-height: 1.5; }
+#lightbox .lb-close { position: fixed; top: .6rem; right: 1rem; color: #fff;
+  font: 400 2.2rem/1 system-ui, sans-serif; background: none; border: 0;
+  cursor: pointer; opacity: .85; }
+#lightbox .lb-close:focus-visible { outline: 2px solid #ffffff; }
+/* concept-compliance figures (FR-OB-14.8): the image centred and capped by `article img`; the
+   figcaption styled as the `<p><img><em>` caption line; the long description a native
+   disclosure (ring: :focus-visible). */
+figure.cmp-figure { text-align: center; }
+figure.cmp-figure figcaption { color: var(--sub); font-size: .9rem; line-height: 1.5;
+  font-style: italic; }
+details.cmp-longdesc > summary { cursor: pointer; color: var(--muted); }
+/* the lightbox opener LIGHTBOX_JS puts after each image: a native button, shown while it has
+   keyboard focus (mouse users click the image, as before) */
+.lb-open { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.lb-open:focus-visible { position: static; display: block; width: auto; height: auto;
+  margin: 0 auto 1rem; padding: .2rem .7rem; overflow: visible; clip-path: none;
+  font: inherit; font-size: .85rem; color: var(--link); background: var(--bg);
+  border: 1px solid var(--border); border-radius: 4px; cursor: zoom-in; }
+
+/* FR-MH-5.1: parent_relation typed-edge chip + reading sub-line (md->html reverse builder) */
+.edge { display: inline-block; margin-left: .5em; padding: 0 .55em; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--chip); color: var(--muted);
+  font-size: .72rem; white-space: nowrap; vertical-align: baseline; }
+.edge-taxonomic { border-color: #6b7fd7; color: #4a5fc0; }
+.edge-evaluative { border-color: #d78f6b; color: #b5673f; }
+.edge-attributive { border-color: #6bb2d7; color: #3f86b5; }
+.edge-compositional { border-color: #7ac07a; color: #4a9a4a; }
+.edge-causal { border-color: #c07a9a; color: #a04a72; }
+.edge-reading { font-size: .8rem; color: var(--muted); font-style: italic; margin-top: .15rem; }
+
+/* FR-MH-17: per-page under-construction badge (md->html reverse builder) */
+#uc-banner{position:fixed;top:14px;right:14px;z-index:100000;display:inline-flex;align-items:center;
+  gap:.45em;padding:.5em .9em;background:#ffcf33;color:#1a1a1a;border:2px solid #1a1a1a;border-radius:10px;
+  font:700 .82rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:.03em;
+  text-transform:uppercase;box-shadow:0 3px 12px rgba(0,0,0,.28);pointer-events:none;user-select:none}
+@media (prefers-reduced-motion:no-preference){#uc-banner{animation:uc-bob 1.8s ease-in-out infinite}
+  @keyframes uc-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}}
+@media (max-width:760px){#uc-banner{top:10px;right:10px;font-size:.72rem;padding:.4em .7em}}
+</style>
+</head>
+<body>
+<!-- Generated by output-builder 1.0 from corpus: /private/var/folders/xw/2czr5dw570s6ch6fmb3rxllh0000gn/T/tmp.4Ih7Ms1p2U -->
+<a class="skip-link" href="#content">Skip to content</a>
+<button id="navToggle" class="nav-toggle" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">&#9776; Concepts</button>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Concept hierarchy">
+<div class="sidebar-head">
+<p class="brand-kicker">Wiki</p>
+<p class="brand-title">Concepts</p>
+<p class="brand-count">91 concepts</p>
+</div>
+<input id="filter" class="sidebar-filter" type="search" aria-label="Filter concepts by title, tag, or alias" placeholder="Filter concepts…">
+<ul class="tree" id="tree"><li><a href="fhwa-asphalt-pavement-guides.html">FHWA Asphalt Pavement Guides (Sustainability, Recycled Tire Rubber, LTPP Laboratory Testing)</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="sustainable-pavement-materials-and-mixtures.html">Sustainable Pavement Materials and Mixtures</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binders-and-mixtures.html">Asphalt Binders and Mixtures</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-production-and-utilization.html">Asphalt Production and Utilization</a></li><li><a href="binder-content-optimization-in-asphalt-mix-design.html">Binder Content Optimization in Asphalt Mix Design</a></li><li><a href="gtr-modified-asphalt-binder-design.html">GTR Modified Asphalt Binder Design</a></li><li><a href="reclaimed-asphalt-material-utilization-in-mixture-design.html">Reclaimed Asphalt Material Utilization in Mixture Design</a></li><li><a href="warm-mix-asphalt-production-management.html">Warm-Mix Asphalt Production Management</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="warm-mix-asphalt-production-technologies.html">Warm-Mix Asphalt Production Technologies</a></li></ul></details></li></ul></details></li><li><a href="sustainable-aggregate-selection-and-material-processing.html" class="active" aria-current="page">Sustainable Aggregate Selection and Material Processing</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-concrete-aggregate-properties-and-applications.html">Recycled Concrete Aggregate Properties and Applications</a></li></ul></details></li><li><a href="sustainable-concrete-mix-design.html">Sustainable Concrete Mix Design</a></li></ul></details></li><li><a href="sustainable-pavement-construction.html">Sustainable Pavement Construction</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="construction-emissions.html">Construction Emissions</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="construction-traffic-delays-and-emissions.html">Construction Traffic Delays and Emissions</a></li><li><a href="energy-efficiency-in-pavement-construction.html">Energy Efficiency in Pavement Construction</a></li></ul></details></li><li><a href="nondestructive-testing-in-asphalt-pavement-quality-assurance.html">Nondestructive Testing in Asphalt Pavement Quality Assurance</a></li><li><a href="pavement-construction-noise-and-emissions.html">Pavement Construction Noise and Emissions</a></li><li><a href="timely-joint-sawing.html">Timely Joint Sawing</a></li><li><a href="two-lift-paving-environmental-sustainability.html">Two-Lift Paving Environmental Sustainability</a></li></ul></details></li><li><a href="pavement-maintenance-rehabilitation-and-end-of-life.html">Pavement Maintenance, Rehabilitation and End of Life</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-end-of-life-options.html">Concrete Pavement End-of-Life Options</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-reuse.html">Concrete Pavement Reuse</a></li></ul></details></li><li><a href="foamed-asphalt-recycling-technique.html">Foamed Asphalt Recycling Technique</a></li><li><a href="sustainable-pavement-maintenance-practices.html">Sustainable Pavement Maintenance Practices</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-preservation-and-rehabilitation.html">Concrete Pavement Preservation and Rehabilitation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="bonding-quality-in-concrete-overlays.html">Bonding Quality in Concrete Overlays</a></li><li><a href="diamond-grinding-surface-texture-enhancement.html">Diamond Grinding Surface Texture Enhancement</a></li><li><a href="dowel-bar-load-transfer-enhancement.html">Dowel Bar Load Transfer Enhancement</a></li><li><a href="drainable-material-use-in-pavement-maintenance.html">Drainable Material Use in Pavement Maintenance</a></li><li><a href="slab-stabilization-and-repair-techniques.html">Slab Stabilization and Repair Techniques</a></li></ul></details></li><li><a href="asphalt-overlay-environmental-burden.html">Asphalt Overlay Environmental Burden</a></li><li><a href="crack-sealing-and-chip-sealing.html">Crack Sealing and Chip Sealing</a></li><li><a href="environmental-impact-of-preservation-treatments.html">Environmental Impact of Preservation Treatments</a></li><li><a href="hot-in-place-recycling-process.html">Hot In-Place Recycling Process</a></li><li><a href="ultra-thin-bonded-wearing-course-application.html">Ultra-Thin Bonded Wearing Course Application</a></li></ul></details></li></ul></details></li><li><a href="material-testing-methods.html">LTPP Laboratory Test Methods for Pavement Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binder-characterization.html">Laboratory Characterization of Asphalt Binders</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binder-rheological-testing.html">Asphalt Binder Rheological Testing</a></li><li><a href="asphalt-cement-recovery-and-testing.html">Asphalt Cement Recovery and Testing</a></li><li><a href="asphalt-viscosity-measurement.html">Asphalt Viscosity Measurement</a></li></ul></details></li><li><a href="seal-and-sealant-material-testing.html">Seal and Sealant Material Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="emulsified-asphalt-testing-procedures.html">Emulsified Asphalt Testing Procedures</a></li><li><a href="joint-sealant-evaluation-protocol.html">Joint Sealant Evaluation Protocol</a></li><li><a href="slurry-seal-testing-procedures.html">Slurry Seal Testing Procedures</a></li></ul></details></li><li><a href="aggregate-sieve-analysis-and-specific-gravity-testing.html">Aggregate Sieve Analysis and Specific Gravity Testing</a></li><li><a href="environmental-control-in-specimen-testing.html">Environmental Control in Specimen Testing</a></li><li><a href="pavement-material-sampling-and-testing.html">Pavement Material Sampling and Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="aggregate-sample-separation-protocol.html">Aggregate Sample Separation Protocol</a></li><li><a href="ltpp-subgrade-and-base-material-testing.html">LTPP Subgrade and Base Material Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-specimen-dimensional-reporting.html">LTPP Specimen Dimensional Reporting</a></li></ul></details></li><li><a href="mold-usage-in-testing-procedures.html">Mold Usage in Testing Procedures</a></li><li><a href="permeability-testing-of-unbound-granular-layers.html">Permeability Testing of Unbound Granular Layers</a></li></ul></details></li><li><a href="standardized-asphalt-concrete-testing-procedures.html">Standardized Asphalt Concrete Testing Procedures</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="resilient-modulus-testing.html">Resilient Modulus, Creep Compliance and Indirect Tensile Strength Testing of Asphalt Concrete (LTPP P07)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="mechanical-testing-data-organization-and-analysis.html">Mechanical Test Data Files and Deformation Analysis (LTPP P07)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-testing-data-file-standards.html">Asphalt Testing Data File Standards</a></li><li><a href="body-deformation-regression-analysis.html">Body Deformation Regression Analysis</a></li><li><a href="cycle-deformation-normalization.html">Cycle Deformation Normalization</a></li><li><a href="data-averaging-for-deformation-analysis.html">Data Averaging for Deformation Analysis</a></li><li><a href="subscript-convention-for-specimen-and-cycle-numbers.html">Subscript Convention for Specimen and Cycle Numbers</a></li></ul></details></li><li><a href="axial-load-measurement.html">Axial Load Measurement</a></li><li><a href="creep-testing-load-application.html">Creep Testing Load Application</a></li><li><a href="indirect-tensile-strength-calculation.html">Indirect Tensile Strength Calculation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="failure-load-determination.html">Failure Load Determination</a></li></ul></details></li></ul></details></li><li><a href="asphalt-concrete-testing-protocols.html">Asphalt Concrete Testing Protocols</a></li><li><a href="test-specimen-preparation.html">Test Specimen Preparation</a></li><li><a href="water-absorption-testing.html">Water Absorption Testing</a></li></ul></details></li><li><a href="standardized-concrete-testing-methods.html">Standardized Concrete Testing Methods</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="portland-cement-testing-protocols.html">Portland Cement Testing Protocols</a></li></ul></details></li></ul></details></li><li><a href="pavement-material-analysis-quality-control.html">Pavement Material Analysis Quality Control</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-test-assignment-and-protocol-usage.html">LTPP Test Assignment and Protocol Usage</a></li><li><a href="ltpp-test-documentation-and-reporting.html">LTPP Test Documentation and Reporting</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-laboratory-data-reporting.html">LTPP Laboratory Data Reporting</a></li><li><a href="sample-identification-and-test-documentation.html">Sample Identification and Test Documentation</a></li><li><a href="si-unit-expression-method.html">SI Unit Expression Method</a></li></ul></details></li><li><a href="pavement-layer-structure-analysis.html">Pavement Layer Structure Analysis</a></li><li><a href="sample-receipt-and-inspection-details.html">Sample Receipt and Inspection Details</a></li></ul></details></li><li><a href="sustainability-in-pavement-design.html">Sustainability in Pavement Design</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-reflectivity-impact-on-thermal-performance.html">Pavement Reflectivity Impact on Thermal Performance</a></li><li><a href="pavement-structural-responsiveness-and-fuel-efficiency.html">Pavement Structural Responsiveness and Fuel Efficiency</a></li><li><a href="permeable-pavement-stormwater-management.html">Permeable Pavement Stormwater Management</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="porous-pavement-structural-advantages.html">Porous Pavement Structural Advantages</a></li></ul></details></li></ul></details></li><li><a href="sustainability-in-pavement-life-cycle.html">Sustainability in Pavement Life Cycle</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-sustainability-practices.html">Pavement Sustainability Practices</a></li><li><a href="sustainability-measurement-and-risk-assessment.html">Sustainability Measurement and Risk Assessment</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-cost-analysis.html">Life-Cycle Cost Analysis</a></li><li><a href="pavement-life-cycle-assessment-frameworks.html">Pavement Life Cycle Assessment Frameworks</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="environmental-impact-allocation-in-pavement-systems.html">Environmental Impact Allocation in Pavement Systems</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-material-benefit-allocation.html">Recycled Material Benefit Allocation</a></li></ul></details></li></ul></details></li><li><a href="sustainable-pavement-life-cycle-analysis.html">Sustainable Pavement Life Cycle Analysis</a></li></ul></details></li></ul></details></li></ul></details></li></ul>
+</nav>
+<main class="content" id="content" tabindex="-1">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">All concepts</a><span class="crumb-sep">›</span><a href="fhwa-asphalt-pavement-guides.html">FHWA Asphalt Pavement Guides (Sustainability, Recycled Tire Rubber, LTPP Laboratory Testing)</a><span class="crumb-sep">›</span><a href="sustainable-pavement-materials-and-mixtures.html">Sustainable Pavement Materials and Mixtures</a><span class="crumb-sep">›</span><span class="crumb-current">Sustainable Aggregate Selection and Material Processing</span></nav>
+<article><h1>Sustainable Aggregate Selection and Material Processing</h1>
+<div class="meta"><div class="part-of">Part of: <a href="sustainable-pavement-materials-and-mixtures.html">Sustainable Pavement Materials and Mixtures</a> <span class="edge edge-taxonomic" title="Sustainable Aggregate Selection and Material Processing is a topic under Sustainable Pavement Materials and Mixtures.">is-subtopic-of</span></div><div class="edge-reading">Sustainable Aggregate Selection and Material Processing is a topic under Sustainable Pavement Materials and Mixtures.</div><div><a class="tag" href="index.html?q=pavement-materials">pavement-materials</a><a class="tag" href="index.html?q=sustainability">sustainability</a><a class="tag" href="index.html?q=durability">durability</a><a class="tag" href="index.html?q=aggregate-selection">aggregate-selection</a><a class="tag" href="index.html?q=environmental-impact">environmental-impact</a></div><div>Created 2026-11-23 · Updated 2026-12-02</div></div>
+<p>Sustainable aggregate selection and material processing is the systematic practice of choosing natural, manufactured, recycled or specialty aggregates and treating them—from extraction, crushing, sieving, washing and fractionation to final transport—to produce particles of uniform size, shape and surface texture that meet the performance requirements of each pavement layer while limiting environmental burdens[1]. By aligning aggregate durability, stiffness and wear‑resistance with the functional role of the layer and by favoring locally available or reclaimed sources transported by low‑impact modes, the approach delivers interlocking, well‑bonded aggregates that support structural integrity, extend service life and reduce resource depletion, emissions and waste[1]. Laboratory durability tests and targeted mitigation actions (e.g., washing, finer crushing, blending) address identified weaknesses such as high water absorption, freeze‑thaw susceptibility or alkali‑silica reactivity, ensuring the final material satisfies the required stiffness, strength and long‑term durability[1].</p>
+<!-- HIER-DIAGRAM:START -->
+<p><a href="https://highways.dot.gov">FHWA</a> asphalt pavement guides covering <strong>“Sustainable Aggregate Selection and Material Processing”</strong> also include the following subtopics: <a href="recycled-concrete-aggregate-properties-and-applications.html">Recycled Concrete Aggregate Properties and Applications</a>.</p>
+<figure class="hier-diagram">
+  <svg class="hd" viewBox="0 0 242 192" width="242" height="192" role="group" aria-label="Concept map: Sustainable Aggregate Selection and Material Processing and its subtopics" xmlns="http://www.w3.org/2000/svg">
+    <g class="hd-hub"><rect x="16" y="16" width="210" height="48" rx="6"/><text class="hd-hub-label" text-anchor="middle" dominant-baseline="central" font-size="14"><tspan x="121" y="32">Sustainable Aggregate</tspan> <tspan x="121" y="48">Selection and Material…</tspan></text></g>
+    <path class="hd-edge" d="M121 64 V 96 H 121 V 128"/>
+    <g class="hd-child" data-slug="recycled-concrete-aggregate-properties-and-applications" data-desc="Recycled concrete aggregate (RCA) is the granular product obtained by breaking, removing and crushing hardened concrete, consisting of reclaimed natural aggregate still bonded to mortar and often…"><title>Recycled concrete aggregate (RCA) is the granular product obtained by breaking, removing and crushing hardened concrete, consisting of reclaimed natural aggregate still bonded to mortar and often…</title><a href="recycled-concrete-aggregate-properties-and-applications.html"><rect x="46" y="128" width="150" height="48" rx="6"/><text class="hd-child-label" text-anchor="middle" dominant-baseline="central" font-size="13"><tspan x="121" y="144">Recycled Concrete</tspan> <tspan x="121" y="160">Aggregate…</tspan></text></a></g>
+  </svg>
+</figure>
+<!-- HIER-DIAGRAM:END -->
+
+<p>Sustainable Aggregate Selection and Material Processing incorporates <a href="recycled-concrete-aggregate-properties-and-applications.html">Recycled Concrete Aggregate Properties and Applications</a> as a specialized input where the angular, porous nature of crushed concrete replaces virgin sources in base layers. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+
+<nav class="page-toc" aria-label="On this page"><p class="page-toc-title">Contents</p><ul><li><a href="#material-purpose-and-applicability">Material purpose and applicability</a></li><li><a href="#composition-and-characteristics">Composition and characteristics</a></li><li><a href="#key-material-properties">Key material properties</a></li><li><a href="#behavior-and-mechanisms">Behavior and mechanisms</a></li><li><a href="#durability-and-deterioration">Durability and deterioration</a></li><li><a href="#material-interactions-and-compatibility">Material interactions and compatibility</a></li><li><a href="#influence-of-production-and-placement">Influence of production and placement</a></li><li><a href="#selection-specification-and-improvement">Selection, specification, and improvement</a></li><li><a href="#performance-evaluation-and-implications">Performance evaluation and implications</a></li><li><a href="#related-concepts">Related Concepts</a></li></ul></nav>
+<details class="sources-toggle"><summary>Sources (1)</summary><div class="sources-body"><a href="#ref-1">Towards Sustainable Pavement Systems: A Reference Document (2015)</a></div></details>
+<details class="subconcepts-toggle"><summary>Sub-concepts (1)</summary><div class="subconcepts-body"><a href="recycled-concrete-aggregate-properties-and-applications.html">Recycled Concrete Aggregate Properties and Applications</a></div></details>
+<h2 id="material-purpose-and-applicability">Material purpose and applicability</h2>
+<p>Sustainable aggregate selection and material processing is the systematic practice of choosing natural, manufactured, recycled or specialty aggregates and treating them—from extraction, crushing, sieving, washing, fractionation, to final transport—in a way that produces particles of uniform size, shape and surface texture that meet the performance requirements of each pavement layer while limiting environmental burdens. By aligning aggregate durability, stiffness and wear‑resistance with the functional role of the layer—providing interlocking stability in unbound bases, contributing the bulk of the load‑bearing matrix in asphalt concrete (which consists of 80 to 85 percent aggregate by volume), and enhancing bond with cement paste in concrete—the selected and processed aggregates form the structural foundation of the pavement system. The approach also calls for using locally available sources or recycled construction‑waste materials, such as reclaimed concrete aggregate, RAP, or ACBFS, to reduce long‑distance hauling, favoring marine, barge or rail transport over trucks, thereby cutting fuel use, emissions and construction costs. Proper specifications and laboratory durability tests ensure that the aggregates retain integrity under service conditions; when weaknesses such as high water absorption, freeze‑thaw susceptibility, alkali‑silica reaction risk or low wear resistance are identified, mitigation actions—wet storage, additional washing, finer crushing, blending with more durable stone, or placement in lower lifts—are applied so that the aggregates still satisfy the required stiffness, strength and long‑term durability. By delivering aggregates that interlock, bond, and resist degradation, sustainable aggregate selection and material processing supports the pavement’s structural function and extends its service life while reducing resource depletion, waste and emissions. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 56–159)</small></p>
+<h2 id="composition-and-characteristics">Composition and characteristics</h2>
+<p>Sustainable aggregate selection and material processing are defined by a carefully balanced set of constituents that are combined into proportioned mixtures and guided through a life‑cycle that begins with extraction, proceeds through crushing, sieving, washing and stockpiling, continues at the mixing plant, and ends with transport to the construction site. The primary constituents are natural aggregates—crushed stone derived from hard‑rock quarries and construction sand and gravel obtained from alluvial deposits—augmented by recycled concrete and asphalt materials such as reclaimed concrete aggregate (RCA), reclaimed asphalt pavement (RAP), reclaimed asphalt shingle (RAS) and other construction‑demolition waste. Asphalt binders, hydraulic cementitious binders, and ancillary components such as steel or fiber reinforcements complete the material palette. In many projects the recycled fraction is targeted at high levels, with asphalt binder replacement typically ranging from 40 % to 60 % and, in some programs, a requirement for 100 % reuse of concrete and asphalt pavement waste.</p>
+<p>The composition of the aggregate component is governed by particle‑size classification. Coarse aggregates are defined as material retained on a No. 4 (4.26 mm) sieve, while fine aggregates pass that sieve. Particles smaller than the No. 200 (0.075 mm) sieve are classified as fines, dust, or filler depending on whether they are used in unbound bases/subbases or in asphalt mixtures. Processing steps—crushing to achieve the desired size, sieving to obtain the target distribution, and, when needed, washing to improve washability—shape the surface texture and remove undersized particles. Crushed aggregates are deliberately angular, providing interlocking faces that enhance stability in unbound base courses, improve bond with cement paste in high‑strength concrete, and increase resistance to deformation in asphalt mixtures, whereas naturally rounded sands are used where workability is prioritized.</p>
+<p>Physical characteristics essential to sustainability include uniformity of size, shape and hardness, which are controlled by the parent rock, extraction method, transport and on‑site handling. Uniform aggregates minimize the generation of crusher fines, reduce processing energy and emissions, and support consistent compaction and performance. Durability is a critical attribute; aggregates must retain integrity under wet‑dry cycles, freeze‑thaw actions, resist alkali‑silica reactivity, and exhibit low moisture susceptibility. Recycled concrete waste and other marginal aggregates are especially prone to high water absorptivity, variable cleanliness, and a range of freeze‑thaw durability and wear resistance. Because they can draw mixing water rapidly, they must be kept moist prior to batching; if introduced dry they will consume a large portion of the water intended for the mix. Larger particles are more vulnerable to freeze‑thaw damage, so processing often includes additional washing, finer crushing, or the use of supplementary cementitious materials and stabilizers, guided by geotechnical inspection of in‑situ granular material that provides data on density, gradation and strength. For lower‑layer applications the aggregates need only provide sufficient strength and stability, allowing locally sourced materials to be used with minimal environmental impact, while surface‑layer aggregates must also meet higher wear‑ and polishing‑resistance criteria. Overall, the selection and processing of aggregates—whether natural, reclaimed, or manufactured—must balance structural performance, durability, and environmental considerations such as water use, energy consumption, emissions, dust and noise control, thereby ensuring long‑term pavement sustainability. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 56–360)</small></p>
+<p>Variations in the makeup of aggregates, binders, and cementitious additives, together with the origin of those materials and the way they are processed and proportioned, exert a decisive influence on the mechanical behavior, durability, workability, and environmental profile of pavement systems. Aggregates derived from hard‑rock quarries are typically blasted and crushed, producing angular particles with high interlock potential that enhance stability and bond strength in base courses and asphalt layers. In contrast, aggregates obtained from alluvial sand and gravel deposits are often scraped or bucketed directly, yielding rounded particles that improve workability in concrete mixes while still satisfying strength requirements. The initial particle shape, hardness, and angularity are therefore functions of source, and they dictate whether the material will serve as coarse aggregate (retained on the No. 4, 4.26 mm sieve) or fine aggregate (passing that sieve). Processing steps such as crushing, sieving, washing, and, when necessary, drying reshape the size distribution and surface texture. More aggressive crushing creates finer particles and reduces the susceptibility of larger aggregates to freeze‑thaw damage, but it also generates crusher fines; an excess of fines diminishes uniformity, raises water and energy consumption, and can impair mix performance. Washing removes particles smaller than sand size, which is desirable for concrete but incurs significant water use and potential water‑quality impacts, while drying imported aggregates to eliminate invasive‑weed seeds adds an energy‑intensive step that alters the production profile.</p>
+<p>Proportioning at the plant, reflected in mixture design, determines how these altered properties interact during placement. Increasing the dose of Portland cement, for example, raises strength but also amplifies life‑cycle environmental impacts, whereas the type of fly ash used modulates this balance: Class C fly ash is self‑cementing, whereas Class F fly ash requires supplemental calcium from lime, cement kiln dust, or lime kiln dust to achieve the desired cementitious reaction. Lime applied to highly plastic soils reduces plasticity, improves compaction, and curtails differential expansion during wet‑dry cycles. The inclusion of reclaimed materials—reclaimed asphalt pavement (RAP), recycled concrete waste materials (RCWMs), or supplementary cementitious materials—adjusts stiffness, brittleness, and moisture susceptibility. High RAP percentages can stiffen a mix, which is advantageous for deep structural layers but may render thin overlay surfaces overly brittle. Similarly, the high absorptivity of RCWMs demands that they be kept wet before batching; if introduced dry they draw water from the mix, reducing workability and promoting early cracking. The proportion of cement, fly ash, lime, and recycled aggregates must therefore be calibrated to the intended pavement position: lower layers can tolerate aggregates with lower resistance to wear and polishing, allowing the use of locally sourced or marginal materials, whereas surface courses require highly durable stones to resist polishing and traffic wear.</p>
+<p>The source and transport distance of aggregates further modulate the environmental footprint. Long‑haul trucking increases emissions, energy use, and noise, while local quarrying reduces these impacts but may raise land‑use, dust, and noise concerns. Advanced acquisition and processing techniques can mitigate some adverse effects of distant or marginal aggregates, yet trade‑offs in performance remain. Ultimately, the combined effects of composition, source, processing, and proportioning govern mix gradation, stiffness, brittleness, workability, moisture susceptibility, and long‑term durability, while also shaping the overall sustainability of the pavement system. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 56–387)</small></p>
+<h2 id="key-material-properties">Key material properties</h2>
+<p>Selecting aggregates for sustainable pavement requires a careful balance of physical, mechanical, chemical and thermal attributes that together govern long‑term performance and environmental impact. Physically, the aggregates must present a consistent particle‑size distribution, with coarse or fine gradations selected to achieve the desired packing in unbound bases, subbases or asphalt mixes. Uniform shape and angularity, often achieved through crushed faces, promote interlock and layer stability, while a roughened surface texture enhances bonding with hydrated cement paste or asphalt binder. Hardness influences the energy required for crushing and the generation of emissions, and the hardness of the material also affects wear resistance. High absorptivity can draw mixing water, reducing workability and increasing the risk of early cracking, whereas low density and the use of saturated lightweight fines can improve curing in cementitious mixes. Moisture‑related processing such as washing may be necessary to remove deleterious material, but it introduces considerations of water consumption, reuse and quality. Mechanically, durability is the primary criterion; aggregates must retain their integrity under service loads, resisting breakage, wear and polishing. In surface layers, highly durable aggregates are required to sustain traffic without rapid surface loss, while lower layers may tolerate reduced wear resistance, allowing the use of locally sourced or reclaimed material. The interlocking geometry provided by angular, crushed particles contributes to stiffness and load‑bearing capacity, yet excessive stiffness or brittleness—particularly when high percentages of reclaimed asphalt pavement are incorporated—must be avoided to prevent premature cracking. Strength development, both in the aggregate itself and in the stabilized layer, must be sufficient to bear anticipated loads. Chemically, aggregates must be compatible with the binding system. Recycled concrete aggregate often contains unhydrated cement, which can increase stiffness when mixed with compaction water, offering superior properties compared with virgin aggregates. Steel furnace slag must be screened for expansion potential, and high chloride contents in fine recycled concrete can affect water demand and durability. Resistance to alkali‑silica reaction and sulfate attack is essential to prevent deleterious expansion, and the reactivity of added stabilizers such as lime or Portland cement must be managed to avoid unwanted swelling. Cleanliness of the aggregate influences the hardened concrete properties and must be accounted for in mix design. Thermal considerations include freeze‑thaw durability, which governs resistance to repeated wetting‑drying and temperature cycling, and thermal reflectivity, where light‑colored aggregates can raise surface albedo and reduce lighting energy consumption. Together, these physical, mechanical, chemical and thermal properties, coupled with appropriate processing steps such as controlled crushing, washing and moisture management, define the sustainable selection and processing of aggregates for durable pavement systems. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 58–122)</small></p>
+<p>The properties that govern sustainable aggregate selection and processing are first classified by the source of the material, using the U.S. Geological Survey terminology that groups aggregates into crushed stone and construction sands and gravels. This source‑based classification is the primary way to characterize aggregates because the large volume of material makes the origin a dominant factor in overall pavement sustainability. Within each source category, aggregates are further distinguished by their processing history: angular crushed aggregates derived from hard‑rock quarries or alluvial mining, rounded sand and gravel from natural deposits, and manufactured aggregates that are purpose‑made or arise as co‑products such as crusher fines, slag, or foundry sand. Recycled construction and industrial by‑products—including reclaimed asphalt pavement, reclaimed concrete aggregate, reclaimed asphalt shingle, slag, and foundry sand—are grouped together as recycled construction and waste materials (RCWMs). Physical performance is quantified through shape (angular versus round), surface texture, and the ability of particles to interlock, which together determine suitability for base courses, asphalt mixes, or high‑strength concrete. Environmental performance is expressed in terms of energy consumption, greenhouse‑gas emissions, water use, and transport impacts associated with extraction, crushing, and delivery, providing a metric for sustainability assessment.</p>
+<p>Particle‑size analysis provides the quantitative basis for grading the material. Coarse aggregates are defined as those retained on a No. 4 (4.26 mm) sieve, while material that passes this sieve is classified as fine; for unbound bases and subbases, particles passing the No. 200 (0.075 mm) sieve are identified as fines. On‑site mechanical sorting by sieving, followed by crushing to target sizes or washing to remove undersized particles, is used to achieve the desired gradation and surface texture.</p>
+<p>Durability is measured through a suite of standardized laboratory tests that establish thresholds for suitability. Aggregate soundness is evaluated with AASHTO T 104 (or ASTM C88), resistance to rapid freezing and thawing is assessed with AASHTO T 161 (or ASTM C666), potential alkali‑silica reactivity is examined using AASHTO T 303 (or ASTM C1260) together with ASTM C1293, expansion potential is determined by ASTM D4792, and moisture susceptibility of asphalt mixtures is quantified with AASHTO T 283 (or ASTM D4867). These tests provide the measurable criteria needed to classify aggregates for specific applications while balancing performance with sustainability goals.</p>
+<p>Finally, a geotechnical inspection of the in‑situ granular material supplies field measurements of properties such as density, moisture content, and strength. The data from this inspection are used to select appropriate additives or stabilizers, directly linking the characterized material properties to expected performance in the pavement structure. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 58–360)</small></p>
+<h2 id="behavior-and-mechanisms">Behavior and mechanisms</h2>
+<p>Crushed aggregates with angular faces interlock under traffic loads, providing the base and asphalt layers with the stability required to resist deformation. Their roughened surfaces also promote a stronger bond with cement paste, which enhances overall strength. When such aggregates are derived from marginal sources, their behavior can be altered. Steel‑furnace slag, for example, may expand if its expansion potential is not controlled, leading to deterioration, while recycled concrete aggregate can contain elevated chloride levels from de‑icing chemicals, affecting water demand and stiffness. High volumes of recycled concrete, masonry, or reclaimed asphalt increase mixture stiffness and brittleness; this added stiffness is beneficial in deep structural layers where it reduces bottom‑up tensile stresses, but it can be detrimental in thin surface overlays that require flexibility. The durability of an aggregate is defined by its ability to retain integrity during service, which includes resistance to wetting‑drying cycles, freeze‑thaw cycles, and chemical attacks such as alkali‑silica reaction. Laboratory methods such as AASHTO T 104/ASTM C88, T 161, T 303, and T 283 are used to quantify these susceptibilities, and specifications call for the durability level appropriate to the anticipated loading, moisture, temperature, and chemical environment. Recycled concrete waste material (RCWM) is highly absorptive; it must be kept wet before batching because dry handling draws mixing water, reducing workability and promoting early cracking. Freeze‑thaw damage to RCWM, especially in larger particles, can be mitigated by crushing to a finer size or blending with more durable stone. Aggregates prone to alkali‑silica reaction can still be employed when a suitable supplementary cementitious material is added, and wear‑resistant performance can be managed by placing susceptible aggregates in the lower lift of a two‑lift slab. Chemical stabilization with lime or similar modifiers reduces plasticity, improves compaction, and limits differential expansion during wetting‑drying cycles, thereby enhancing resistance to moisture‑induced distress and allowing thinner, higher‑load‑bearing pavement structures. However, the presence of sulfates in the soil or in the stabilizer (e.g., fly ash, kiln dust) can trigger expansive reactions, so thorough laboratory testing is essential to confirm that the stabilizer will develop the expected strength without adverse chemical effects. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 59–122)</small></p>
+<p>The behavior of sustainably selected and processed aggregates is governed by intertwined physical, chemical, and mechanical mechanisms. Physically, the parent rock or alluvial source determines the inherent hardness, size, and shape of the particles, but extraction, crushing, sieving and on‑site handling modify these attributes. The type and size of the crusher set the angularity of the crushed faces and the generation of fines, while sieving establishes the particle‑size distribution that controls packing density, interlock and surface texture. Transport distance and mode (truck versus rail, barge or marine) further influence the energy consumed and the potential for moisture changes that can affect aggregate condition. Physical degradation occurs through wetting‑drying cycles and freeze‑thaw actions, with larger particles being more susceptible to freeze‑thaw damage and high water‑absorptivity aggregates drawing mixing water away, reducing workability and promoting early cracking. Chemically, the composition of the aggregate and any residual binders dictate reactivity. Recycled concrete aggregate often contains unhydrated cement that raises stiffness, whereas steel‑furnace slag or foundry sand may expand or leach heavy metals if not properly evaluated. Alkali‑silica reaction (ASR) and other expansion‑prone reactions can be triggered by reactive silica, requiring the use of supplementary cementitious materials or lime to mitigate deleterious expansion. Washing aggregates to meet specification removes fines but consumes large volumes of water and can affect water quality, adding to the environmental footprint. Stabilizers such as Portland cement, lime, or Class C fly ash introduce hydration or pozzolanic reactions that bind the granular matrix, reduce plasticity, and increase strength, but must be dosed below thresholds of reactive minerals to avoid sulfate‑induced expansion. Mechanically, durability requirements differ by pavement layer. Surface layers demand high resistance to wear and polishing, while lower layers can tolerate lower durability, allowing the use of locally sourced or reclaimed materials. Mechanical sorting actions—crushing, grading and compaction—determine the interlock of angular faces, the stiffness and brittleness of mixtures, and the ability of the aggregate to resist breakage under traffic loads. Excess reclaimed asphalt pavement can raise mixture stiffness and brittleness, which is beneficial in thick structural bases but detrimental in thin overlays. Mechanical testing such as soundness, freeze‑thaw (AASHTO T 161/ASTM C666), ASR and moisture‑susceptibility tests provide the means to verify that the selected aggregates meet the required mechanical performance for their intended application. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p>The following figure illustrates how the type of crusher influences the particle size distribution of recycled concrete aggregate.</p>
+<!-- concept-compliance:begin fig=db70279a n=1 -->
+<figure class="cmp-figure" id="cmp-sustainable-aggregate-selection-and-material-processing-1">
+<img src="assets/sustainable-aggregate-selection-and-material-processing/db70279ad65c4b85b9055a0ded11d7007121bd2f8632bfd4ff804af1b42b5c22.jpg" alt="Line chart comparing particle size distributions of recycled concrete aggregate from impact and jaw crushers." aria-describedby="cmp-sustainable-aggregate-selection-and-material-processing-1-ld">
+<figcaption>Comparison of particle size distributions for recycled concrete aggregate produced by impact and jaw crushers. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</figcaption>
+</figure>
+<div id="cmp-sustainable-aggregate-selection-and-material-processing-1-ld" hidden>
+<p>A line chart plots the percentage of passing material against particle size in millimeters on a logarithmic scale. The x-axis ranges from 0.1 to 100 mm, and the y-axis ranges from 0 to 100 percent. Two series are compared: Impact Crusher, represented by a blue line with diamond markers, and Jaw Crusher, represented by a red line with square markers. The Jaw Crusher curve remains lower until about 10 mm, then rises sharply to reach 100 percent passing at approximately 40 mm.</p>
+</div>
+<details class="cmp-longdesc">
+<summary>Text description of this figure</summary>
+<p>A line chart plots the percentage of passing material against particle size in millimeters on a logarithmic scale. The x-axis ranges from 0.1 to 100 mm, and the y-axis ranges from 0 to 100 percent. Two series are compared: Impact Crusher, represented by a blue line with diamond markers, and Jaw Crusher, represented by a red line with square markers. The Jaw Crusher curve remains lower until about 10 mm, then rises sharply to reach 100 percent passing at approximately 40 mm.</p>
+</details>
+<!-- concept-compliance:end -->
+
+<p>The figure plots the percentage of material passing versus particle size for two different crushing methods: an impact crusher and a jaw crusher. The impact crusher produces a particle size distribution that is shifted towards smaller sizes compared to the jaw crusher, which retains a higher percentage of coarser particles.</p>
+<!-- concept-tabular:begin key=331d6aed src=fhwa-hif-15-002::tab:3-1 -->
+<p>The table below compares the fuel efficiency of different freight transportation modes.</p>
+<div class="table-scroll" role="region" aria-labelledby="ct-sustainable-aggregate-selection-and-material-processing-1-cap" tabindex="0"><table class="ct-table" id="ct-sustainable-aggregate-selection-and-material-processing-1" aria-describedby="ct-sustainable-aggregate-selection-and-material-processing-1-sum">
+<caption id="ct-sustainable-aggregate-selection-and-material-processing-1-cap">Summary of estimated national average freight movement fuel efficiency1 (diesel) of freight transportation modes (2009 data) (Kruse, Protopapas, and Olson 2012).</caption>
+<thead>
+<tr><th scope="col">Mode</th><th scope="col">Ton-Miles/Gallon</th></tr>
+</thead>
+<tbody>
+<tr><th scope="row">Trucks2</th><td>150</td></tr>
+<tr><th scope="row">Rail</th><td>478</td></tr>
+<tr><th scope="row">Inland towing</th><td>616</td></tr>
+</tbody>
+</table></div>
+
+<p class="ct-summary" id="ct-sustainable-aggregate-selection-and-material-processing-1-sum">Rows list freight transportation modes, columns give their estimated national average fuel efficiency in ton-miles per gallon.</p>
+<p class="ct-notes">Notes: Notes: 1. This is gross fuel use, not life-cycle fuel use. 2. Truck load assumed to be 25 tons (22.6 mt) on a 40 ton (36.28 mt) gross vehicle weight truck, loaded one way.</p>
+
+<p><em>Source: Towards Sustainable Pavement Systems, Table 3-1.</em> [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<!-- concept-tabular:end -->
+
+<p><small>[1] — Ch. 11 (pp. 58–360)</small></p>
+<h2 id="durability-and-deterioration">Durability and deterioration</h2>
+<p>The durability of sustainably selected aggregates is governed by a suite of physical, chemical and operational mechanisms that can erode long‑term pavement performance if they are not properly addressed.  Physical deterioration originates from repeated wetting‑drying cycles and freeze‑thaw actions that can cause cracking and loss of strength, especially when aggregates possess high absorptivity, as is common with recycled concrete waste materials (RCWMs).  When RCWMs are stockpiled dry they draw mixing water, reducing workability and predisposing the finished pavement to early cracking.  Chemical attacks include alkali‑silica reactivity (ASR) in cementitious mixes, sulfate‑induced swelling of stabilizing agents such as fly ash, lime, cement kiln dust (CKD) or lime kiln dust (LKD), and the expansion of certain steel furnace slags that can damage unbound base or sub‑base layers.  Reclaimed or industrial by‑product aggregates may also introduce high chloride concentrations that accelerate reinforcement corrosion, or heavy‑metal leaching from waste foundry sand, both of which compromise concrete integrity.  In asphalt systems, moisture susceptibility—where the binder interacts poorly with the aggregate—can lead to stripping and loss of cohesion.  Wear and polishing resistance is another layer‑specific durability requirement: surface layers demand aggregates with high resistance to abrasion, whereas lower layers can tolerate aggregates with lower wear resistance, but any marginal or low‑quality aggregate used without adequate research or design adjustments can precipitate premature pavement failures.  The processing of aggregates—crushing, sieving and especially washing—adds further concerns, as water consumption and potential water‑quality impacts may degrade the material over time.  Moreover, the acquisition and transport of aggregates raise environmental and social durability issues, including groundwater drawdown at quarries, alteration of stream flow and aquatic habitats from alluvial mining, and the need for post‑extraction remediation.  To mitigate these risks, rigorous testing and specification are essential: soundness tests (e.g., AASHTO T 104/ASTM C88) evaluate resistance to sulfate attack, freeze‑thaw durability tests assess physical robustness, ASR potential must be screened, moisture damage susceptibility in asphalt is measured (e.g., AASHTO T 283/ASTM D4867), and leaching tests verify that contaminants will not be released.  When marginal aggregates are employed, mitigation strategies such as washing, size reduction, the use of supplementary cementitious materials, or two‑lift concrete construction may be required to control expansion, improve cleanliness, and enhance durability.  Finally, the broader sustainability context demands that asphalt binders and cementitious components be formulated to retain durability while reducing reliance on high‑energy, high‑GHG cement production, often by incorporating polymer, rubber, or recycled content in the binder and by lowering cement content in concrete mixes. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 58–124)</small></p>
+<p>The susceptibility of pavement materials to deterioration is governed primarily by the intrinsic characteristics of the aggregates and the exposure conditions they encounter throughout service. Angular, crushed aggregates provide interlocking faces and a roughened surface that promote stability and enhance cement‑paste bonding, thereby lowering the risk of distress, whereas rounded, uncrushed sand and gravel improve workability but may offer less mechanical interlock when strength requirements are not satisfied. Materials that possess inherent expansion potential, such as certain steel‑furnace slags, increase the likelihood of damaging expansion and subsequent deterioration unless their properties are verified before use. Recycled concrete aggregate can introduce durability concerns when fine fractions contain elevated chloride levels from de‑icing, raising the potential for corrosion‑related damage; however, the presence of unhydrated cement in the RCA can also increase stiffness and improve performance when it is properly mixed with compaction water.</p>
+<p>Aggregate durability is a critical factor; aggregates that are prone to physical wear from wetting‑drying cycles or freeze‑thaw action, that exhibit chemical instability such as alkali‑silica reactivity, or that have poor moisture resistance when combined with asphalt binders are more likely to degrade. Those that pass soundness, freeze‑thaw, and ASR tests retain their integrity and thus reduce deterioration risk. In recycled‑material mixes, excessive reclaimed asphalt pavement can raise mixture stiffness and brittleness, which heightens the risk for thin surface overlays but can be beneficial in deeper structural layers where tensile stresses are lower. Proper specification of durability thresholds and laboratory testing therefore mitigates deterioration risk and supports sustainable material selection.</p>
+<p>Durability requirements differ by pavement position. Lower‑layer aggregates need not possess the same resistance to wear and polishing as surface‑layer material, so selecting aggregates with appropriate wear resistance for each layer reduces susceptibility. Using locally available aggregates that meet these durability criteria further minimizes performance loss because the material avoids additional stresses associated with long‑distance transport and handling. Conversely, employing aggregates lacking the necessary wear resistance in exposed surface layers increases the likelihood of polishing, loss of skid resistance, and overall pavement degradation.</p>
+<p>Material characteristics that raise the risk of deterioration include high absorptivity, which can draw excessive mixing water during dry‑batching and lead to early cracking, and larger aggregate sizes that are more vulnerable to freeze‑thaw damage. Dirty aggregates, low wear resistance, and susceptibility to alkali‑silica reaction also increase vulnerability. These risks can be reduced by keeping high‑absorptivity aggregates wet before batching, washing to improve cleanliness, crushing to smaller sizes or blending with more durable stone to improve freeze‑thaw performance, and incorporating supplementary cementitious material to mitigate ASR. Placing weaker aggregates in the lower lift of a two‑lift slab further limits exposure and preserves overall pavement durability.</p>
+<p>When soil stabilization is required, susceptibility rises if sulfates are present in the soil and a chemically reactive stabilizer such as lime, fly ash, cement kiln dust, lime kiln dust, or Portland cement is applied, because these combinations can trigger expansive reactions that weaken the material. Conversely, using lime to lower the plasticity of highly plastic soils and to limit wet‑dry cycling expansion, or selecting stabilizers that do not introduce sulfate‑driven swelling, reduces the risk of deterioration, especially when thorough laboratory testing confirms the expected chemical behavior before field use. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 59–122)</small></p>
+<h2 id="material-interactions-and-compatibility">Material interactions and compatibility</h2>
+<p>Aggregates constitute the greatest share of mass and volume in pavement structures, whether they form unbound bases or are incorporated into asphalt or hydraulic‑cement bound layers. Because they dominate the bulk, the type, size, shape, texture and cleanliness of the aggregates directly govern how much binder is required, the quality of the aggregate‑binder bond, and the overall durability of the composite. Sustainable selection therefore begins with processing: crushing and sieving produce the desired gradations, with coarse material defined as that retained on the No. 4 (4.26 mm) sieve and fine material as that passing the same sieve, while particles passing the No. 200 (0.075 mm) sieve are classified as fines, dust or filler depending on the mix. Excessive fines are removed or washed, a step that can consume significant water but also improves concrete quality by eliminating material smaller than sand size. The resulting angular, crushed faces interlock in unbound bases and asphalt mixtures, providing stability under load and a roughened surface that enhances bonding with hydrated cement paste, thereby increasing strength and influencing paste demand. In contrast, rounded sand and gravel improve workability when high strength is not essential and are acceptable for concrete provided strength criteria are met.</p>
+<p>Moisture condition is another critical interaction. Saturated, lightweight fine aggregates can be added to cementitious mixes to promote curing, while recycled concrete waste materials (RCWMs) and other marginal aggregates often exhibit high water absorptivity. If stored dry and batched without pre‑wetting, they draw a large portion of the mixing water, reducing slump, creating internal drying, and potentially causing early cracking. Keeping such aggregates wet before batching mitigates these effects. Recycled aggregates may also contain residual unhydrated cement, which raises stiffness and alters water demand in the mix.</p>
+<p>Chemical compatibility must be evaluated as well. Aggregates prone to alkali‑silica reaction can expand in cementitious systems, and the presence of sulfates may trigger deleterious expansive reactions. Conversely, siliceous components can participate in pozzolanic reactions when lime or cement is used, producing beneficial soil cementation. The selection of stabilizers—Portland cement, lime, fly ash, CKD, LKD, or other additives—must be matched to the mineralogy of the aggregate or soil to achieve the intended strength without unintended expansion. Laboratory durability testing and geotechnical inspection of in‑situ granular properties are essential to confirm that the chosen additive type and dosage are compatible with the aggregate.</p>
+<p>Marginal or recycled aggregates such as steel‑slag, recycled glass, or other construction waste can be incorporated without compromising pavement life, provided their reactivity is accounted for in the mix design and appropriate construction practices are employed. Over‑use of reclaimed asphalt pavement (RAP) can make thin overlay mixes overly stiff and brittle, yet the same proportion may be advantageous in deeper structural layers where added stiffness reduces tensile stresses. Proper specification, including the correct type and amount of additives or stabilizers, reduces the binder needed, limits undesirable expansion, and extends service life, thereby offsetting any additional environmental burden associated with material procurement and processing. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 58–360)</small></p>
+<p>When selecting aggregates for sustainable pavements, the primary compatibility concerns stem from chemical reactions with sulfates and alkali constituents, as well as moisture‑induced loss of bond. Aggregates that are susceptible to sulfate attack are identified through the soundness test that subjects them to sodium or magnesium sulfate; failure in this test signals a risk of degradation when the pavement is exposed to sulfate‑bearing environments. Likewise, aggregates that contain reactive silica may undergo alkali‑silica reaction (ASR) when combined with alkaline binders, producing expansive gel that can crack the matrix. The potential for ASR is screened with the mortar‑bar method and the length‑change test, which quantify the degree of expansion under controlled alkali exposure. Moisture susceptibility, which weakens the aggregate‑binder interface, is evaluated by the moisture‑damage test for asphalt mixtures, and excessive wetting‑drying cycles can precipitate premature failure.</p>
+<p>In the context of soil‑stabilized layers, the same chemical incompatibilities arise. Lime, Portland cement, fly ash, cement kiln dust, or lime kiln dust introduce alkaline conditions that react with native soils. If the soil or the stabilizer contains sulfates, the interaction can generate expansive products that compromise strength and cause swelling. Because these reactions are highly dependent on the specific soil chemistry and the composition of the stabilizer, a laboratory investigation that mixes the actual field soil with the proposed additive is required before field deployment.</p>
+<p>Thus, the compatibility risks for sustainable aggregate selection and processing are dominated by sulfate‑induced degradation, alkali‑silica reactivity, moisture‑related bond loss, and expansive reactions in chemically stabilized soils; each risk is mitigated through prescribed laboratory tests that screen aggregates and stabilizers prior to high‑volume use. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 66–122)</small></p>
+<h2 id="influence-of-production-and-placement">Influence of production and placement</h2>
+<p>Effective mixing, placement, compaction, finishing, and curing are essential to translate the sustainability goals of aggregate selection into durable pavement performance. At the mixing stage, the use of reclaimed asphalt pavement (RAP) and reclaimed asphalt shingles (RAS) requires fractionation so that the fine portion can be blended with virgin binder, allowing high binder replacement while maintaining workability. However, when the RAP content exceeds the level that the mix design can accommodate, the resulting binder‑asphalt matrix becomes overly stiff and brittle, a condition that is especially detrimental in thin overlay applications. For marginal aggregates such as recycled concrete waste material (RCWM) or reclaimed concrete aggregate (RCA) and asphalt concrete base‑field stockpiles (ACBFS), the high water absorptivity of the coarse particles mandates that they be kept wet prior to batching; otherwise the dry aggregate draws mixing water, reducing slump and creating internal moisture gradients that can later manifest as early cracking. Consequently, the proportioning of water must be adjusted to compensate for the anticipated absorption, and supplementary cementitious materials may be introduced to restore the desired rheology and strength development. During placement, a two‑lift concrete system is frequently employed, wherein the lower, non‑exposed lift can accommodate large volumes of recycled concrete waste—up to three million square yards in the I‑90 reconstruction—without compromising the surface layer, thereby achieving high recycled content while protecting the wearing course. Proper compaction, finishing, and curing, although not detailed in the source, are implied to follow the same rigorous specifications that govern the mixing and placement steps; adequate compaction consolidates the mix, eliminates voids, and ensures that the designed density and stiffness are realized, while finishing and curing protect the fresh surface from premature moisture loss and temperature extremes, preserving the intended durability. In sum, meticulous control of mixing water, aggregate moisture condition, RAP fractionation, and the adoption of staged placement strategies together determine whether sustainable aggregates deliver the long‑term structural integrity and performance required of modern pavements. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 66–116)</small></p>
+<p>During construction the way aggregates are selected, processed, and handled creates the most decisive defects that govern the durability of a sustainably designed pavement. The shape of the aggregate is critical: angular, crushed particles interlock and give stability to unbound bases and asphalt layers, whereas overly rounded sand improves workability but reduces long‑term strength. When crushing equipment or handling procedures produce non‑uniform size, shape, or hardness, the resulting variability undermines load distribution and raises the risk of cracking. Excessive production of crusher fines or insufficient washing introduces weak particles that increase water demand and can concentrate chlorides, especially when the fines originate from recycled concrete pavement subjected to deicing salts. Steel‑furnace slag, if not properly processed, may retain expansion potential that later causes deterioration of base or sub‑base layers.</p>
+<p>The use of reclaimed materials amplifies these risks. High percentages of reclaimed asphalt pavement (RAP) or reclaimed concrete waste material (RCWM) can stiffen the mix beyond the design limits, making thin overlays brittle and introducing variability that is difficult to control. Recycled concrete aggregate (RCA) and asphalt‑concrete base fine‑aggregate (ACBFS) are highly absorptive; when they are batched dry they draw mixing water, reducing workability and promoting early cracking, while the hardened properties of concrete made with RCWM coarse aggregates often differ from those predicted for virgin aggregates. Marginal aggregates that are dirty, have low freeze‑thaw durability, limited wear resistance, or are prone to alkali‑silica reaction further degrade performance if they are placed without specific design accommodations.</p>
+<p>Chemical stabilization practices also generate construction‑related defects. Over‑ or under‑application of Portland cement, lime, fly ash, cement kiln dust (CKD) or lime kiln dust (LKD) can fail to develop the intended strength and, in the presence of sulfates or other reactive minerals, may trigger unwanted expansion and swelling that compromise structural integrity.</p>
+<p>Finally, when environmental or ecosystem goals dictate the selection of lower‑quality aggregate, additional processing such as drying to eliminate invasive‑weed seeds increases energy intensity and can alter binder‑aggregate interaction, further affecting durability.</p>
+<p>Collectively, these construction‑stage variations—aggregate shape and uniformity, excess fines, inappropriate use of marginal or reclaimed materials, high water absorptivity, altered hardened properties, chemical stabilizer mis‑dosage, and extra processing driven by ecological constraints—represent the primary defects that dictate the long‑term behavior of sustainably selected aggregates and processed pavement materials. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 59–387)</small></p>
+<h2 id="selection-specification-and-improvement">Selection, specification, and improvement</h2>
+<p>The selection and specification of sustainable aggregates for a particular pavement application are governed by a sequence of interrelated criteria that address environmental, social, and performance aspects throughout the material’s life cycle. The first step is to evaluate the source of the aggregate. Engineers review the environmental impact and any required remediation plans for each potential quarry or reclaimed‑material site, ensure compliance with NEPA‑type permitting, and give preference to locally available natural aggregates, reclaimed concrete, reclaimed asphalt pavement, or acid‑cleaned blast‑furnace slag. Local sourcing reduces truck haul distances, thereby lowering emissions, energy use, noise, and community disturbance, while marine, barge, or rail transport is selected when longer hauls are unavoidable because of its greater efficiency and lower greenhouse‑gas intensity. When local supplies are insufficient, marginal or recycled aggregates may be considered only after confirming that the pavement design can accommodate their properties.</p>
+<p>A second set of criteria concerns the intrinsic characteristics of the aggregate that could limit performance. Cleanliness, freeze‑thaw durability, wear resistance, susceptibility to alkali‑silica reaction, and water absorptivity are examined to identify the most restrictive attribute. Once the limiting property is known, targeted mitigation is applied: aggregates may be washed to improve cleanliness; they may be crushed to a finer size and blended with a more durable stone to enhance freeze‑thaw resistance; supplementary cementitious materials are introduced to control ASR; and, where appropriate, a two‑lift construction method is used to achieve the required structural and durability outcomes. Compatibility with the in‑situ soil and the chosen stabilizer—Portland cement, lime, fly ash, cement kiln dust, or lime kiln dust—is verified through laboratory testing of the actual project soils and the proposed additive to ensure expected strength without undesirable expansion.</p>
+<p>Processing criteria focus on minimizing energy consumption, greenhouse‑gas emissions, water use, and dust or noise generation. The type and size of the crusher are selected to produce the particle shape required for the intended layer—crushed, angular particles for unbound bases and asphalt mixes, and rounded sand or gravel for concrete where workability and strength criteria are satisfied—while limiting crusher fines. When washing is required, water reuse and quality are managed to reduce environmental burden, and seed‑free treatment may be incorporated to protect ecosystems and prevent the spread of invasive species.</p>
+<p>Durability and compatibility criteria are confirmed through standardized laboratory tests that assess soundness, freeze‑thaw resistance, alkali‑silica reaction potential, steel‑slag expansion, and moisture susceptibility. The required durability level varies with the position in the pavement structure: surface layers demand high wear and polishing resistance, whereas base or lower concrete lifts may accept lower wear resistance. Mechanistic‑empirical design is used to match aggregate stiffness and brittleness to the layer, avoiding overly stiff mixes in thin overlays while permitting higher recycled‑content aggregates in structural layers. Any identified concerns, such as possible expansion of steel furnace slag or heavy‑metal leaching from foundry sand, are addressed through additional testing and mitigation before inclusion.</p>
+<p>Finally, life‑cycle cost performance is evaluated. Engineers balance the environmental benefits of reduced non‑renewable resource depletion, lower carbon footprint, and ecosystem protection against the need for long‑term pavement performance. The overall decision integrates the environmental and social impacts of extraction, processing, and transportation; the energy and water demands of processing; the functional durability requirements of each pavement layer; and the life‑cycle cost and service‑life benefits, thereby ensuring that the specified aggregate meets both structural and sustainability objectives for the given application. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 46–387)</small></p>
+<p>Improving the sustainability and durability of pavement aggregates requires a coordinated set of physical, material, chemical, and procedural interventions.  Crushing virgin rock to produce angular faces creates interlock that stabilizes unbound bases and asphalt mixtures, while careful control of crusher fines and optimization of crushing equipment yields uniform size and shape.  When marginal or alternative aggregates are used, moisture conditioning before batching reduces water absorption that would otherwise impair workability, and washing removes surface contaminants; oversized particles can be further crushed and blended with more durable stone to enhance freeze‑thaw resistance.  Recycled construction‑waste materials—including reclaimed asphalt pavement, reclaimed asphalt shingles, recycled concrete aggregate, steel furnace slag, air‑cooled blast‑furnace slag, crushed concrete fines, recycled glass, and fine fractions of RAP—can replace virgin stone provided that mix designs are adjusted, the materials are screened for durability, and mandatory testing (such as AASHTO PP 65‑11) confirms resistance to expansion, freeze‑thaw cycling, alkali‑silica reaction, and moisture damage.  High‑percentage asphalt binder replacement, typically 40 % to 60 %, is achieved through RAP fractionation, inclusion of RAS, and use of the fine RAP fraction, and these mixes are placed with warm‑mix asphalt technology to lower mixing temperatures and improve workability.  In concrete, a two‑lift composite slab places recycled concrete waste in the lower, non‑exposed lift, allowing large volumes of recycled aggregate while preserving surface performance.  Chemical stabilizers such as Portland cement, self‑cementing Class C fly ash, lime, and asphalt emulsions or foamed asphalt increase the strength of underlying soils, reduce plasticity, and limit swelling, but a thorough laboratory evaluation of the soil‑stabilizer combination is required to avoid sulfate‑induced expansion.  Binder modifiers—including polymers, rubber, and other additives—enhance asphalt durability while reducing reliance on virgin binder, and supplementary cementitious materials mitigate ASR expansion and enable lower cement content in concrete.  Specialty aggregates are employed to meet specific sustainability goals, for example highly durable particles for exposed surfaces, light‑colored aggregates to increase reflectivity, or saturated lightweight fine aggregates that supply internal moisture for curing.  Quality‑control measures such as passing aggregates through the dryer section of an asphalt plant thermally destroy invasive‑weed seeds, satisfying ecosystem‑mitigation requirements even though this adds energy demand.  Additive selection and dosing are driven by geotechnical inspection of the in‑situ granular material, ensuring that the type and amount of stabilizer are matched to the existing conditions, thereby limiting material use while extending service life.  Environmental stewardship is reinforced through broader permitting reviews of quarry sources, facilitation of new processing sites near major demand centers, and a shift toward marine, barge, or rail transport to minimize truck trips, while maximizing the use of locally sourced aggregates reduces haul distances, transportation energy, and overall environmental impact.  Together, these modifications, additives, quality‑control steps, and alternative materials create a resilient, low‑impact pavement system that meets performance requirements without compromising resource efficiency. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 59–387)</small></p>
+<h2 id="performance-evaluation-and-implications">Performance evaluation and implications</h2>
+<p>Evaluation of sustainable aggregate selection and material processing is grounded in a combination of standardized laboratory testing, field‑based geotechnical inspection, and long‑term performance observations. In the laboratory, aggregate durability is quantified through a series of AASHTO and ASTM methods: soundness is assessed with AASHTO T 104/ASTM C88 using sodium or magnesium sulfate solutions; resistance to freeze‑thaw cycling is measured with AASHTO T 161/ASTM C666; potential alkali‑silica reactivity is evaluated with AASHTO T 303/ASTM C1260 and confirmed with ASTM C1293; and moisture susceptibility of asphalt mixtures is determined with AASHTO T 283/ASTM D4867. Steel‑slag expansion, when relevant, is examined with ASTM D4792. The results of these tests feed mechanistic‑empirical design procedures and specifications such as AASHTP PP 65‑11, establishing durability thresholds for each pavement layer. Complementing the laboratory data, field evaluation consists of geotechnical inspection of the in‑situ properties of the granular materials, which informs the selection and dosage of additives or stabilizers needed to achieve the desired performance. The ultimate evidence of suitability comes from the anticipated improvement in pavement performance and extended service life observed over the long term, confirming that the selected aggregates and processing methods meet the sustainability objectives. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 66–360)</small></p>
+<p>The performance and longevity of a pavement are fundamentally linked to the properties of the aggregates and related materials selected, the way those materials are processed, and how they are incorporated into the mix design.  Angular, crushed faces on aggregates are essential because they interlock under traffic loads and their rough surfaces promote strong bonding with cement paste or asphalt binder, thereby increasing layer strength and extending service life.  When recycled concrete aggregates are used, residual cement hydration can add stiffness to base and sub‑base layers, yet the finer fractions raise water demand and may introduce chlorides that threaten durability.  Steel‑furnace slag can provide beneficial properties but must be screened for expansion potential, because unchecked swelling would damage the pavement structure.  High levels of reclaimed asphalt pavement or recycled concrete waste materials—typically 40 % to 60 % asphalt binder replacement—raise mixture stiffness.  This added stiffness is advantageous in deep structural layers where it reduces bottom‑up tensile stresses, but in thin surface overlays it can render the mix overly stiff and brittle, requiring tighter specifications and mechanistic‑empirical design methods.  Durability, expressed as resistance to wet‑dry cycles, freeze‑thaw, alkali‑silica reaction, and moisture damage, must be matched to the functional demands of each pavement layer and verified through standardized laboratory tests.</p>
+<p>Uniform aggregate size and mechanical properties are governed by the parent rock, extraction methods, transportation, and on‑site handling.  The hardness of the source material and the type and size of the crusher determine the energy required for processing, the resulting particle shape, and the amount of crusher fines generated; these factors directly affect mix design, compaction quality, and long‑term wear.  When aggregates require washing, water consumption, reuse practices, and discharge quality become additional design and construction considerations, while noise and dust from processing impose social and environmental constraints that influence maintenance planning.  Sustainable aggregate selection also involves aligning durability with layer requirements.  Lower‑level base or binder courses can tolerate aggregates with less wear resistance than surface layers, allowing the use of locally sourced material that meets the specific durability criteria for that layer.  This approach reduces transportation emissions, construction costs, and the risk of premature maintenance associated with inappropriate material selection.  Conversely, when high‑quality local aggregates are scarce, marginal or recycled aggregates can be employed, but only if design modifications—such as adjusting mix proportions, employing wet stockpiling to control high absorptivity, or using two‑lift construction to place weaker material in lower lifts—are incorporated.  Failure to accommodate these traits can lead to reduced workability, early cracking, and increased maintenance.</p>
+<p>Stabilizing agents such as Portland cement, fly ash, lime, or kiln‑dust further modify the behavior of underlying soils, increasing strength, reducing plasticity, and limiting swelling during wet‑dry cycles.  When chemically compatible, these stabilizers enable thinner, longer‑lasting pavement structures and expedite construction, though their production and transport footprints must be weighed against the life‑cycle benefits of reduced pavement thickness and extended service life.  The selection of additives or stabilizers must be based on a geotechnical inspection of the in‑situ properties of the granular material; matching the type and amount of additive to the material’s inherent characteristics extends the pavement’s service life and can offset the modest environmental burden incurred during construction and material procurement.  However, ecosystem considerations sometimes drive the selection of lower‑quality aggregates—such as those required to meet wildlife action plans or invasive‑species seed‑free specifications—and the additional processing steps needed to dry or sterilize these aggregates increase energy intensity and can alter material characteristics, thereby influencing design thickness, mix composition, construction techniques, and the frequency of maintenance.  In sum, the physical properties of the aggregates, the additives used, and the processing methods together dictate pavement performance, durability, design decisions, construction practices, and long‑term maintenance requirements. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 56–387)</small></p>
+<h2 id="related-concepts">Related Concepts</h2>
+<ul>
+<li><a href="recycled-concrete-aggregate-properties-and-applications.html">Recycled Concrete Aggregate Properties and Applications</a></li>
+</ul>
+<section class="references" aria-labelledby="references-heading">
+<h2 id="references-heading">References</h2>
+<ol>
+<li id="ref-1">T. J. Van Dam, J. T. Harvey, S. T. Muench, K. D. Smith, M. B. Snyder, I. L. Al-Qadi, H. Ozer, J. Meijer, P. V. Ram, J. R. Roesler, and A. Kendall, &quot;Towards Sustainable Pavement Systems: A Reference Document,&quot; Applied Pavement Technology, Inc., Rep. FHWA-HIF-15-002, 2015.</li>
+</ol>
+</section></article>
+<style>
+/* FR-MH-D.3: hierarchy concept-map diagram (md->html reverse builder; per-page inject) */
+figure.hier-diagram { overflow-x: auto; margin: 1.5rem 0; }
+svg.hd { max-width: 100%; height: auto; display: block; margin-inline: auto;
+  font: 500 13px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+svg.hd text { text-anchor: middle; dominant-baseline: middle; }
+svg.hd .hd-hub rect { fill: var(--accent); stroke: var(--accent); }
+svg.hd .hd-hub text { fill: var(--bg); }
+svg.hd .hd-child rect { fill: var(--chip); stroke: var(--border); stroke-width: 1; }
+svg.hd .hd-child text { fill: var(--fg); }
+svg.hd .hd-edge { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+svg.hd .hd-stub { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 3 3; }
+svg.hd .hd-child { cursor: pointer; }
+svg.hd .hd-child a rect { transition: fill .12s ease, stroke .12s ease; }
+svg.hd .hd-child:hover rect,
+svg.hd .hd-child a:focus rect,
+svg.hd .hd-child a:focus-visible rect { fill: var(--chip); stroke: var(--link); stroke-width: 2; }
+.hd-tooltip { position: fixed; z-index: 10000; max-width: 22rem; padding: .45rem .7rem;
+  background: var(--fg); color: var(--bg); border: 1px solid var(--border); border-radius: 6px;
+  font-size: .8rem; line-height: 1.4; pointer-events: none; opacity: 0; visibility: hidden;
+  transition: opacity .12s ease; box-shadow: 0 3px 12px rgba(0, 0, 0, .28); }
+.hd-tooltip.hd-tooltip-show { opacity: 1; visibility: visible; }
+</style>
+<script>
+(function () {
+  var tip = null;
+  function ensureTip() {
+    if (!tip) {
+      tip = document.createElement("div");
+      tip.className = "hd-tooltip";
+      tip.setAttribute("role", "tooltip");
+      document.body.appendChild(tip);
+    }
+    return tip;
+  }
+  function show(node) {
+    var desc = node.getAttribute("data-desc");
+    if (!desc) return;
+    var t = ensureTip();
+    t.textContent = desc;
+    var r = node.getBoundingClientRect();
+    t.style.left = Math.max(8, Math.round(r.left)) + "px";
+    t.style.top = Math.round(r.bottom + 8) + "px";
+    t.classList.add("hd-tooltip-show");
+  }
+  function hide() { if (tip) tip.classList.remove("hd-tooltip-show"); }
+  var nodes = document.querySelectorAll(".hd-child");
+  for (var i = 0; i < nodes.length; i++) {
+    (function (node) {
+      node.addEventListener("mouseenter", function () { show(node); });
+      node.addEventListener("mouseleave", hide);
+      var focusTarget = node.querySelector("a") || node;
+      focusTarget.addEventListener("focus", function () { show(node); });
+      focusTarget.addEventListener("blur", hide);
+    })(nodes[i]);
+  }
+})();
+</script>
+<div id="uc-banner" role="status" title="This page is still being built and may change."><span aria-hidden="true">🚧</span> Under construction</div>
+</main>
+</div>
+<div id="lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="lb-cap"><button class="lb-close" aria-label="Close">×</button><img alt=""><div class="lb-cap" id="lb-cap"></div></div>
+<script>
+(function () {
+  var toggle = document.getElementById('navToggle');
+  var sidebar = document.getElementById('sidebar');
+  var mobile = window.matchMedia('(max-width: 760px)');
+  function setInert() { if (sidebar) { if (mobile.matches && !sidebar.classList.contains('open')) { sidebar.setAttribute('inert', ''); } else { sidebar.removeAttribute('inert'); } } }
+  setInert();
+  if (mobile.addEventListener) mobile.addEventListener('change', setInert);
+  if (toggle && sidebar) {
+    toggle.addEventListener('click', function () {
+      var open = sidebar.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        sidebar.removeAttribute('inert');
+        var first = sidebar.querySelector('input, a, summary');
+        if (first) first.focus();
+      } else {
+        setInert();
+        toggle.focus();
+      }
+    });
+    sidebar.addEventListener('click', function (e) {
+      if (e.target.closest('a') && mobile.matches) {
+        sidebar.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+        setInert();
+      }
+    });
+  }
+  var filter = document.getElementById('filter');
+  var tree = document.getElementById('tree');
+  if (filter && tree) {
+    var snapshot = new Set();
+    tree.querySelectorAll('details').forEach(function (d) { if (d.hasAttribute('open')) snapshot.add(d); });
+    filter.addEventListener('input', function () {
+      var q = filter.value.trim().toLowerCase();
+      var items = tree.querySelectorAll('li');
+      if (!q) {
+        items.forEach(function (li) { li.hidden = false; });
+        tree.querySelectorAll('details').forEach(function (d) { d.open = snapshot.has(d); });
+        return;
+      }
+      items.forEach(function (li) { li.hidden = true; });
+      tree.querySelectorAll('li > a').forEach(function (a) {
+        if (a.textContent.toLowerCase().indexOf(q) === -1) return;
+        var li = a.parentElement;
+        li.hidden = false;
+        var p = li.parentElement;
+        while (p && p !== tree) {
+          if (p.tagName === 'LI') p.hidden = false;
+          if (p.tagName === 'DETAILS') p.open = true;
+          p = p.parentElement;
+        }
+      });
+    });
+  }
+})();
+</script>
+<script>
+(function () {
+  var lb, img, cap, closeBtn, opener;
+  function capFor(el) { var f = el.closest('figure'), fc = f && f.querySelector('figcaption');
+    var p = el.closest('p'), em = p && p.querySelector('em');
+    return (fc ? fc.textContent.trim().replace(/\s*\[\d+\]$/, '') : '')
+      || (em ? em.textContent.trim() : '') || el.getAttribute('alt') || ''; }
+  function openLb(el, btn) { if (!lb) return; opener = btn; img.setAttribute('src', el.getAttribute('src'));
+    var c = capFor(el); img.setAttribute('alt', c); cap.textContent = c;
+    cap.style.display = c ? '' : 'none';
+    lb.classList.add('open'); lb.setAttribute('aria-hidden', 'false'); closeBtn.focus(); }
+  function closeLb() { if (!lb || !lb.classList.contains('open')) return; lb.classList.remove('open');
+    lb.setAttribute('aria-hidden', 'true'); img.removeAttribute('src');
+    if (opener) { opener.focus(); opener = null; } }
+  document.addEventListener('DOMContentLoaded', function () {
+    lb = document.getElementById('lightbox'); if (!lb) return;
+    img = lb.querySelector('img'); cap = lb.querySelector('.lb-cap'); closeBtn = lb.querySelector('.lb-close');
+    lb.addEventListener('click', closeLb);
+    document.querySelectorAll('article img').forEach(function (el) {
+      var c = capFor(el), btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'lb-open'; btn.textContent = 'Enlarge figure';
+      btn.setAttribute('aria-label', c ? 'Enlarge figure: ' + c : 'Enlarge figure');
+      el.insertAdjacentElement('afterend', btn);
+      btn.addEventListener('click', function () { openLb(el, btn); });
+      el.addEventListener('click', function () { openLb(el, btn); });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!lb.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLb();
+      else if (e.key === 'Tab') { e.preventDefault(); closeBtn.focus(); }
+    });
+  });
+})();
+</script>
+</body>
+</html>

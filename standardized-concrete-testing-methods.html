@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Standardized Concrete Testing Methods</title>
+<style>
+:root {
+  --bg: #ffffff;
+  --fg: #1c1c1c;
+  --ink: #1c1c1c;
+  --muted: #5b6472;
+  --sub: #5b6472;
+  --border: #e4e0da;
+  --line: #e4e0da;
+  --table-border: #8a857d;
+  --chip: #f1ede6;
+  --code: #f4f4f0;
+  --accent: #7a4a63;
+  --link: #2456c7;
+  --sidebar-bg: #23222a;
+  --sidebar-ink: #eae7e2;
+  --sidebar-sub: #9d97a8;
+  --sidebar-line: rgba(255, 255, 255, 0.1);
+  --sidebar-active: #c98fa8;
+  --sidebar-width: 300px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; padding: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+/* a11y: focus-visible (light content + dark sidebar) + skip link (FR-OB-14.1) */
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.sidebar :focus-visible { outline: 2px solid var(--sidebar-active); outline-offset: 2px; }
+.skip-link { position: absolute; left: -9999px; top: 0; background: var(--bg);
+  color: var(--link); padding: .5rem 1rem; border: 1px solid var(--border); z-index: 100; }
+.skip-link:focus { left: 0; }
+
+/* layout shell (adapted from example/00_table_of_contents.html) */
+.shell { display: flex; min-height: 100vh; }
+.sidebar { position: sticky; top: 0; align-self: flex-start; width: var(--sidebar-width);
+  flex: 0 0 var(--sidebar-width); height: 100vh; overflow-y: auto; background: var(--sidebar-bg);
+  color: var(--sidebar-ink); padding: 28px 20px 40px;
+  font-family: "Helvetica Neue", Arial, sans-serif; }
+.sidebar-head { margin-bottom: 18px; padding-bottom: 16px;
+  border-bottom: 1px solid var(--sidebar-line); }
+.brand-kicker { margin: 0 0 6px; letter-spacing: .14em; text-transform: uppercase;
+  font-size: .72rem; color: var(--sidebar-active); font-weight: 700; }
+.brand-title { margin: 0 0 8px; font-size: 1.1rem; line-height: 1.3; font-weight: 700;
+  color: var(--sidebar-ink); }
+.brand-count { margin: 0; font-size: .8rem; color: var(--sidebar-sub); }
+.sidebar-filter { width: 100%; padding: .5rem .7rem; margin: 0 0 16px; font: inherit;
+  font-size: .85rem; color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--sidebar-line); border-radius: 6px; }
+.sidebar-filter::placeholder { color: var(--sidebar-sub); }
+.content { flex: 1 1 auto; min-width: 0; padding: 48px 56px 120px; max-width: none; }
+.nav-toggle { display: none; }
+
+/* sidebar hierarchy tree: native <details>, indent capped for 375px (FR-OB-6.4) */
+.tree, .tree ul { list-style: none; margin: 0; padding: 0; }
+.tree li { padding: 1px 0; }
+.tree ul { margin-left: .3rem; padding-left: .6rem; border-left: 1px solid var(--sidebar-line); }
+.tree a { display: inline-block; color: var(--sidebar-sub); text-decoration: none;
+  padding: 3px 6px; border-radius: 5px; overflow-wrap: break-word; word-break: break-word; }
+.tree a:hover { color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06); }
+.tree a.active { color: var(--sidebar-ink); font-weight: 700;
+  border-left: 3px solid var(--sidebar-active); padding-left: 6px;
+  background: rgba(201, 143, 168, 0.16); }
+.tree details { display: inline; }
+.tree summary { list-style: none; cursor: pointer; color: var(--sidebar-sub);
+  user-select: none; padding: 0 4px; display: inline-block; }
+.tree summary::-webkit-details-marker { display: none; }
+.tree details[open] > summary { color: var(--sidebar-ink); }
+.tree li[hidden] { display: none; }
+
+/* content typography */
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+/* WCAG 1.4.1 (FR-OB-14.2, amended 2026-09-29): a link in running text is underlined, not
+   marked by colour alone. `:where` keeps the rule at the weight of `a`, so `sup a` and `.tag`
+   keep their own style; nav (breadcrumb, page TOC, sidebar) is chrome. */
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)) {
+  text-decoration: underline; }
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)):hover {
+  text-decoration-thickness: 2px; }
+h1 { font-size: 1.75rem; line-height: 1.25; margin: .1em 0 .4em;
+  border-bottom: 3px solid var(--accent); padding-bottom: .35em; color: var(--ink); }
+h2 { font-size: 1.25rem; color: var(--accent); margin-top: 2rem; padding-bottom: .3rem;
+  border-bottom: 1px solid var(--border); }
+h3 { font-size: 1.05rem; color: var(--sub); }
+p, li { color: var(--ink); }
+blockquote { margin: 1rem 0; padding: .1rem 1rem; border-left: 3px solid var(--border);
+  color: var(--muted); }
+hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+code { background: var(--code); padding: .1em .35em; border-radius: 4px; font-size: .9em; }
+pre { background: var(--code); padding: .75rem 1rem; border-radius: 6px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+
+/* tables keep display:table; each sits in a focusable, named div.table-scroll region that
+   scrolls instead (FR-OB-5.1, amended 2026-09-28) */
+table { border-collapse: collapse; }
+div.table-scroll { overflow-x: auto; margin: 1rem 0; }
+div.table-scroll:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+th, td { border: 1px solid var(--table-border); padding: .35rem .65rem; text-align: left; }
+th { background: var(--chip); color: var(--fg); }
+caption { text-align: left; font-weight: 600; padding-bottom: .35rem; color: var(--fg); }
+
+/* images capped to the content column (FR-OB-3.4) */
+img { max-width: 100%; height: auto; display: block; margin: 1rem 0;
+  border: 1px solid var(--border); border-radius: 4px; }
+article img { max-width: 100%; height: auto; }
+figure { margin: 1.4em 0; }
+figcaption { font-size: .86rem; color: var(--sub); margin-top: .5em; font-style: italic; }
+
+/* concept-viewer content classes, retuned to the light content palette */
+nav { margin-bottom: 1.5rem; font-size: .9rem; }
+.muted { color: var(--muted); }
+.meta { margin: .25rem 0 1.75rem; padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--border); font-size: .85rem; color: var(--muted); }
+.meta div { margin-top: .2rem; }
+.tag { display: inline-block; background: var(--chip); border: 1px solid var(--border);
+  border-radius: 999px; padding: 0 .6em; font-size: .74rem; color: var(--muted);
+  margin: 0 .15rem .15rem 0; white-space: nowrap; }
+a.tag:hover { text-decoration: none; color: var(--fg); border-color: var(--muted); }
+.src { font-size: .78em; color: var(--muted); }
+a.src { color: var(--link); }
+.missing { color: var(--muted); border-bottom: 1px dotted var(--muted); cursor: help; }
+.breadcrumb { color: var(--muted); }
+.breadcrumb a { color: var(--link); }
+.breadcrumb .crumb-sep { margin: 0 .35em; color: var(--muted); }
+.breadcrumb .crumb-current { color: var(--fg); }
+.part-of { color: var(--muted); }
+.part-of::before { content: "\2193 "; }
+.subconcepts { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts::before { content: "\25b8 "; }
+
+/* citation rules */
+sup a { text-decoration: none; color: var(--link); }
+.references { margin-top: 2.5rem; font-size: .9rem; }
+.references li { margin: .35rem 0; overflow-wrap: anywhere; }
+.references li:target { background: var(--chip); outline: 2px solid var(--accent); }
+.page-toc { border: 1px solid var(--border); border-radius: 6px; padding: .55rem .9rem;
+  margin: 1.25rem 0 1.75rem; background: var(--chip); font-size: .9rem; }
+.page-toc-title { margin: 0 0 .3rem; font-size: .72rem; text-transform: uppercase;
+  letter-spacing: .05em; color: var(--muted); }
+.page-toc ul { margin: 0; padding-left: 1.15rem; }
+.page-toc ul ul { padding-left: 1rem; }
+.page-toc li { margin: .12rem 0; }
+.sources-toggle { margin: .2rem 0; }
+.sources-toggle > summary { cursor: pointer; color: var(--muted); }
+.sources-toggle > summary:hover { color: var(--fg); }
+.sources-body { margin-top: .35rem; }
+.subconcepts-toggle { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts-toggle > summary { cursor: pointer; }
+.subconcepts-body { margin-top: .4rem; }
+
+/* responsive: off-canvas sidebar */
+@media (max-width: 900px) {
+  .content { padding: 40px 24px 100px; max-width: 100%; }
+}
+@media (max-width: 760px) {
+  .nav-toggle { display: block; position: fixed; top: 14px; left: 14px; z-index: 40;
+    background: var(--sidebar-bg); color: var(--sidebar-ink); border: none;
+    border-radius: 20px; padding: 10px 16px; font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: .85rem; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+  .shell { display: block; }
+  .sidebar { position: fixed; top: 0; left: 0; height: 100vh; z-index: 30;
+    transform: translateX(-100%); transition: transform .2s ease;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.3); }
+  .sidebar.open { transform: translateX(0); }
+  .content { padding: 84px 20px 100px; }
+}
+
+/* print */
+@media print {
+  .sidebar, .nav-toggle { display: none; }
+  .shell { display: block; }
+  .content { padding: 0; max-width: 100%; }
+}
+
+/* reduced motion (FR-OB-14.3) */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; animation: none !important; }
+}
+/* figures: neat max size + centered, with its caption; click-to-zoom lightbox overlay.
+   Inert on figure-free pages (no `article img` -> no handlers). Self-contained, no loads. */
+article img { max-width: 100%; max-height: 20rem; width: auto; height: auto;
+  margin: 1.1rem auto; display: block; cursor: zoom-in; border-radius: 6px;
+  border: 1px solid rgba(128,128,128,.28); }
+article p:has(img) { text-align: center; }
+article p:has(img) em { color: var(--sub); font-size: .9rem; line-height: 1.5; }
+#lightbox { position: fixed; inset: 0; z-index: 3000; display: none;
+  flex-direction: column; align-items: center; justify-content: center; gap: 1.1rem;
+  padding: 3rem 1.5rem; background: rgba(0,0,0,.9); cursor: zoom-out; }
+#lightbox.open { display: flex; }
+#lightbox img { max-width: 94vw; max-height: 80vh; width: auto; height: auto;
+  object-fit: contain; border-radius: 4px; box-shadow: 0 8px 44px rgba(0,0,0,.6); }
+#lightbox .lb-cap { color: #f1f1f1; max-width: 58rem; text-align: center;
+  font-size: .95rem; line-height: 1.5; }
+#lightbox .lb-close { position: fixed; top: .6rem; right: 1rem; color: #fff;
+  font: 400 2.2rem/1 system-ui, sans-serif; background: none; border: 0;
+  cursor: pointer; opacity: .85; }
+#lightbox .lb-close:focus-visible { outline: 2px solid #ffffff; }
+/* concept-compliance figures (FR-OB-14.8): the image centred and capped by `article img`; the
+   figcaption styled as the `<p><img><em>` caption line; the long description a native
+   disclosure (ring: :focus-visible). */
+figure.cmp-figure { text-align: center; }
+figure.cmp-figure figcaption { color: var(--sub); font-size: .9rem; line-height: 1.5;
+  font-style: italic; }
+details.cmp-longdesc > summary { cursor: pointer; color: var(--muted); }
+/* the lightbox opener LIGHTBOX_JS puts after each image: a native button, shown while it has
+   keyboard focus (mouse users click the image, as before) */
+.lb-open { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.lb-open:focus-visible { position: static; display: block; width: auto; height: auto;
+  margin: 0 auto 1rem; padding: .2rem .7rem; overflow: visible; clip-path: none;
+  font: inherit; font-size: .85rem; color: var(--link); background: var(--bg);
+  border: 1px solid var(--border); border-radius: 4px; cursor: zoom-in; }
+
+/* FR-MH-5.1: parent_relation typed-edge chip + reading sub-line (md->html reverse builder) */
+.edge { display: inline-block; margin-left: .5em; padding: 0 .55em; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--chip); color: var(--muted);
+  font-size: .72rem; white-space: nowrap; vertical-align: baseline; }
+.edge-taxonomic { border-color: #6b7fd7; color: #4a5fc0; }
+.edge-evaluative { border-color: #d78f6b; color: #b5673f; }
+.edge-attributive { border-color: #6bb2d7; color: #3f86b5; }
+.edge-compositional { border-color: #7ac07a; color: #4a9a4a; }
+.edge-causal { border-color: #c07a9a; color: #a04a72; }
+.edge-reading { font-size: .8rem; color: var(--muted); font-style: italic; margin-top: .15rem; }
+
+/* FR-MH-17: per-page under-construction badge (md->html reverse builder) */
+#uc-banner{position:fixed;top:14px;right:14px;z-index:100000;display:inline-flex;align-items:center;
+  gap:.45em;padding:.5em .9em;background:#ffcf33;color:#1a1a1a;border:2px solid #1a1a1a;border-radius:10px;
+  font:700 .82rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:.03em;
+  text-transform:uppercase;box-shadow:0 3px 12px rgba(0,0,0,.28);pointer-events:none;user-select:none}
+@media (prefers-reduced-motion:no-preference){#uc-banner{animation:uc-bob 1.8s ease-in-out infinite}
+  @keyframes uc-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}}
+@media (max-width:760px){#uc-banner{top:10px;right:10px;font-size:.72rem;padding:.4em .7em}}
+</style>
+</head>
+<body>
+<!-- Generated by output-builder 1.0 from corpus: /private/var/folders/xw/2czr5dw570s6ch6fmb3rxllh0000gn/T/tmp.4Ih7Ms1p2U -->
+<a class="skip-link" href="#content">Skip to content</a>
+<button id="navToggle" class="nav-toggle" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">&#9776; Concepts</button>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Concept hierarchy">
+<div class="sidebar-head">
+<p class="brand-kicker">Wiki</p>
+<p class="brand-title">Concepts</p>
+<p class="brand-count">91 concepts</p>
+</div>
+<input id="filter" class="sidebar-filter" type="search" aria-label="Filter concepts by title, tag, or alias" placeholder="Filter concepts…">
+<ul class="tree" id="tree"><li><a href="fhwa-asphalt-pavement-guides.html">FHWA Asphalt Pavement Guides (Sustainability, Recycled Tire Rubber, LTPP Laboratory Testing)</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="sustainable-pavement-materials-and-mixtures.html">Sustainable Pavement Materials and Mixtures</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binders-and-mixtures.html">Asphalt Binders and Mixtures</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-production-and-utilization.html">Asphalt Production and Utilization</a></li><li><a href="binder-content-optimization-in-asphalt-mix-design.html">Binder Content Optimization in Asphalt Mix Design</a></li><li><a href="gtr-modified-asphalt-binder-design.html">GTR Modified Asphalt Binder Design</a></li><li><a href="reclaimed-asphalt-material-utilization-in-mixture-design.html">Reclaimed Asphalt Material Utilization in Mixture Design</a></li><li><a href="warm-mix-asphalt-production-management.html">Warm-Mix Asphalt Production Management</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="warm-mix-asphalt-production-technologies.html">Warm-Mix Asphalt Production Technologies</a></li></ul></details></li></ul></details></li><li><a href="sustainable-aggregate-selection-and-material-processing.html">Sustainable Aggregate Selection and Material Processing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-concrete-aggregate-properties-and-applications.html">Recycled Concrete Aggregate Properties and Applications</a></li></ul></details></li><li><a href="sustainable-concrete-mix-design.html">Sustainable Concrete Mix Design</a></li></ul></details></li><li><a href="sustainable-pavement-construction.html">Sustainable Pavement Construction</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="construction-emissions.html">Construction Emissions</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="construction-traffic-delays-and-emissions.html">Construction Traffic Delays and Emissions</a></li><li><a href="energy-efficiency-in-pavement-construction.html">Energy Efficiency in Pavement Construction</a></li></ul></details></li><li><a href="nondestructive-testing-in-asphalt-pavement-quality-assurance.html">Nondestructive Testing in Asphalt Pavement Quality Assurance</a></li><li><a href="pavement-construction-noise-and-emissions.html">Pavement Construction Noise and Emissions</a></li><li><a href="timely-joint-sawing.html">Timely Joint Sawing</a></li><li><a href="two-lift-paving-environmental-sustainability.html">Two-Lift Paving Environmental Sustainability</a></li></ul></details></li><li><a href="pavement-maintenance-rehabilitation-and-end-of-life.html">Pavement Maintenance, Rehabilitation and End of Life</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-end-of-life-options.html">Concrete Pavement End-of-Life Options</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-reuse.html">Concrete Pavement Reuse</a></li></ul></details></li><li><a href="foamed-asphalt-recycling-technique.html">Foamed Asphalt Recycling Technique</a></li><li><a href="sustainable-pavement-maintenance-practices.html">Sustainable Pavement Maintenance Practices</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-preservation-and-rehabilitation.html">Concrete Pavement Preservation and Rehabilitation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="bonding-quality-in-concrete-overlays.html">Bonding Quality in Concrete Overlays</a></li><li><a href="diamond-grinding-surface-texture-enhancement.html">Diamond Grinding Surface Texture Enhancement</a></li><li><a href="dowel-bar-load-transfer-enhancement.html">Dowel Bar Load Transfer Enhancement</a></li><li><a href="drainable-material-use-in-pavement-maintenance.html">Drainable Material Use in Pavement Maintenance</a></li><li><a href="slab-stabilization-and-repair-techniques.html">Slab Stabilization and Repair Techniques</a></li></ul></details></li><li><a href="asphalt-overlay-environmental-burden.html">Asphalt Overlay Environmental Burden</a></li><li><a href="crack-sealing-and-chip-sealing.html">Crack Sealing and Chip Sealing</a></li><li><a href="environmental-impact-of-preservation-treatments.html">Environmental Impact of Preservation Treatments</a></li><li><a href="hot-in-place-recycling-process.html">Hot In-Place Recycling Process</a></li><li><a href="ultra-thin-bonded-wearing-course-application.html">Ultra-Thin Bonded Wearing Course Application</a></li></ul></details></li></ul></details></li><li><a href="material-testing-methods.html">LTPP Laboratory Test Methods for Pavement Materials</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binder-characterization.html">Laboratory Characterization of Asphalt Binders</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binder-rheological-testing.html">Asphalt Binder Rheological Testing</a></li><li><a href="asphalt-cement-recovery-and-testing.html">Asphalt Cement Recovery and Testing</a></li><li><a href="asphalt-viscosity-measurement.html">Asphalt Viscosity Measurement</a></li></ul></details></li><li><a href="seal-and-sealant-material-testing.html">Seal and Sealant Material Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="emulsified-asphalt-testing-procedures.html">Emulsified Asphalt Testing Procedures</a></li><li><a href="joint-sealant-evaluation-protocol.html">Joint Sealant Evaluation Protocol</a></li><li><a href="slurry-seal-testing-procedures.html">Slurry Seal Testing Procedures</a></li></ul></details></li><li><a href="aggregate-sieve-analysis-and-specific-gravity-testing.html">Aggregate Sieve Analysis and Specific Gravity Testing</a></li><li><a href="environmental-control-in-specimen-testing.html">Environmental Control in Specimen Testing</a></li><li><a href="pavement-material-sampling-and-testing.html">Pavement Material Sampling and Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="aggregate-sample-separation-protocol.html">Aggregate Sample Separation Protocol</a></li><li><a href="ltpp-subgrade-and-base-material-testing.html">LTPP Subgrade and Base Material Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-specimen-dimensional-reporting.html">LTPP Specimen Dimensional Reporting</a></li></ul></details></li><li><a href="mold-usage-in-testing-procedures.html">Mold Usage in Testing Procedures</a></li><li><a href="permeability-testing-of-unbound-granular-layers.html">Permeability Testing of Unbound Granular Layers</a></li></ul></details></li><li><a href="standardized-asphalt-concrete-testing-procedures.html">Standardized Asphalt Concrete Testing Procedures</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="resilient-modulus-testing.html">Resilient Modulus, Creep Compliance and Indirect Tensile Strength Testing of Asphalt Concrete (LTPP P07)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="mechanical-testing-data-organization-and-analysis.html">Mechanical Test Data Files and Deformation Analysis (LTPP P07)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-testing-data-file-standards.html">Asphalt Testing Data File Standards</a></li><li><a href="body-deformation-regression-analysis.html">Body Deformation Regression Analysis</a></li><li><a href="cycle-deformation-normalization.html">Cycle Deformation Normalization</a></li><li><a href="data-averaging-for-deformation-analysis.html">Data Averaging for Deformation Analysis</a></li><li><a href="subscript-convention-for-specimen-and-cycle-numbers.html">Subscript Convention for Specimen and Cycle Numbers</a></li></ul></details></li><li><a href="axial-load-measurement.html">Axial Load Measurement</a></li><li><a href="creep-testing-load-application.html">Creep Testing Load Application</a></li><li><a href="indirect-tensile-strength-calculation.html">Indirect Tensile Strength Calculation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="failure-load-determination.html">Failure Load Determination</a></li></ul></details></li></ul></details></li><li><a href="asphalt-concrete-testing-protocols.html">Asphalt Concrete Testing Protocols</a></li><li><a href="test-specimen-preparation.html">Test Specimen Preparation</a></li><li><a href="water-absorption-testing.html">Water Absorption Testing</a></li></ul></details></li><li><a href="standardized-concrete-testing-methods.html" class="active" aria-current="page">Standardized Concrete Testing Methods</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="portland-cement-testing-protocols.html">Portland Cement Testing Protocols</a></li></ul></details></li></ul></details></li><li><a href="pavement-material-analysis-quality-control.html">Pavement Material Analysis Quality Control</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-test-assignment-and-protocol-usage.html">LTPP Test Assignment and Protocol Usage</a></li><li><a href="ltpp-test-documentation-and-reporting.html">LTPP Test Documentation and Reporting</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-laboratory-data-reporting.html">LTPP Laboratory Data Reporting</a></li><li><a href="sample-identification-and-test-documentation.html">Sample Identification and Test Documentation</a></li><li><a href="si-unit-expression-method.html">SI Unit Expression Method</a></li></ul></details></li><li><a href="pavement-layer-structure-analysis.html">Pavement Layer Structure Analysis</a></li><li><a href="sample-receipt-and-inspection-details.html">Sample Receipt and Inspection Details</a></li></ul></details></li><li><a href="sustainability-in-pavement-design.html">Sustainability in Pavement Design</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-reflectivity-impact-on-thermal-performance.html">Pavement Reflectivity Impact on Thermal Performance</a></li><li><a href="pavement-structural-responsiveness-and-fuel-efficiency.html">Pavement Structural Responsiveness and Fuel Efficiency</a></li><li><a href="permeable-pavement-stormwater-management.html">Permeable Pavement Stormwater Management</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="porous-pavement-structural-advantages.html">Porous Pavement Structural Advantages</a></li></ul></details></li></ul></details></li><li><a href="sustainability-in-pavement-life-cycle.html">Sustainability in Pavement Life Cycle</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-sustainability-practices.html">Pavement Sustainability Practices</a></li><li><a href="sustainability-measurement-and-risk-assessment.html">Sustainability Measurement and Risk Assessment</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-cost-analysis.html">Life-Cycle Cost Analysis</a></li><li><a href="pavement-life-cycle-assessment-frameworks.html">Pavement Life Cycle Assessment Frameworks</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="environmental-impact-allocation-in-pavement-systems.html">Environmental Impact Allocation in Pavement Systems</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-material-benefit-allocation.html">Recycled Material Benefit Allocation</a></li></ul></details></li></ul></details></li><li><a href="sustainable-pavement-life-cycle-analysis.html">Sustainable Pavement Life Cycle Analysis</a></li></ul></details></li></ul></details></li></ul></details></li></ul>
+</nav>
+<main class="content" id="content" tabindex="-1">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">All concepts</a><span class="crumb-sep">›</span><a href="fhwa-asphalt-pavement-guides.html">FHWA Asphalt Pavement Guides (Sustainability, Recycled Tire Rubber, LTPP Laboratory Testing)</a><span class="crumb-sep">›</span><a href="material-testing-methods.html">LTPP Laboratory Test Methods for Pavement Materials</a><span class="crumb-sep">›</span><span class="crumb-current">Standardized Concrete Testing Methods</span></nav>
+<article><h1>Standardized Concrete Testing Methods</h1>
+<div class="meta"><div class="part-of">Part of: <a href="material-testing-methods.html">LTPP Laboratory Test Methods for Pavement Materials</a> <span class="edge edge-taxonomic" title="Standardized Concrete Testing Methods is a topic under LTPP Laboratory Test Methods for Pavement Materials.">is-subtopic-of</span></div><div class="edge-reading">Standardized Concrete Testing Methods is a topic under LTPP Laboratory Test Methods for Pavement Materials.</div><div><a class="tag" href="index.html?q=concrete-testing">concrete-testing</a><a class="tag" href="index.html?q=standard-protocols">standard-protocols</a><a class="tag" href="index.html?q=astm-standards">astm-standards</a><a class="tag" href="index.html?q=aashto-standards">aashto-standards</a><a class="tag" href="index.html?q=mechanical-property-testing">mechanical-property-testing</a></div><div>Created 2026-11-23 · Updated 2026-12-01</div></div>
+<p>Standardized Concrete Testing Methods constitute a rigorously defined set of procedures for preparing, curing, and evaluating concrete specimens—cylinders, cores, and sawed beams—so that mechanical properties such as stiffness, compressive strength, flexural strength, and bond shear strength can be quantified reliably [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. By mandating strict dimensional controls, specimen‑specific loading rates, and calibrated testing equipment in accordance with standards such as ASTM C39, C42, C469‑02, and AASHTO T23/T24, the methods ensure that results are comparable across field‑cured and laboratory‑cured samples and that the integrity of bonded interfaces is assessed through continuous, shock‑free shear loading [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. The resulting data—elastic moduli, Poisson’s ratio, modulus of rupture, and interface shear strength—provide the consistent performance metrics needed for quality control of new and rehabilitated pavement structures [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>].</p>
+<!-- HIER-DIAGRAM:START -->
+<p><a href="https://highways.dot.gov">FHWA</a> asphalt pavement guides covering <strong>“Standardized Concrete Testing Methods”</strong> also include the following subtopics: <a href="portland-cement-testing-protocols.html">Portland Cement Testing Protocols</a>.</p>
+<figure class="hier-diagram">
+  <svg class="hd" viewBox="0 0 242 192" width="242" height="192" role="group" aria-label="Concept map: Standardized Concrete Testing Methods and its subtopics" xmlns="http://www.w3.org/2000/svg">
+    <g class="hd-hub"><rect x="16" y="16" width="210" height="48" rx="6"/><text class="hd-hub-label" text-anchor="middle" dominant-baseline="central" font-size="14"><tspan x="121" y="32">Standardized Concrete</tspan> <tspan x="121" y="48">Testing Methods</tspan></text></g>
+    <path class="hd-edge" d="M121 64 V 96 H 121 V 128"/>
+    <g class="hd-child" data-slug="portland-cement-testing-protocols" data-desc="Portland cement testing protocols, specifically PC02/Protocol P62 and PC03/Protocol P63, constitute a systematic set of laboratory procedures aimed at evaluating and controlling the fundamental…"><title>Portland cement testing protocols, specifically PC02/Protocol P62 and PC03/Protocol P63, constitute a systematic set of laboratory procedures aimed at evaluating and controlling the fundamental…</title><a href="portland-cement-testing-protocols.html"><rect x="46" y="128" width="150" height="48" rx="6"/><text class="hd-child-label" text-anchor="middle" dominant-baseline="central" font-size="13"><tspan x="121" y="144">Portland Cement</tspan> <tspan x="121" y="160">Testing Protocols</tspan></text></a></g>
+  </svg>
+</figure>
+<!-- HIER-DIAGRAM:END -->
+
+<p>Standardized Concrete Testing Methods incorporates <a href="portland-cement-testing-protocols.html">Portland Cement Testing Protocols</a>, specifically PC02/Protocol P62 and PC03/Protocol P63, as specialized laboratory procedures that quantify tensile capacity and contact load transfer to ensure compliance with project specifications. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+
+<nav class="page-toc" aria-label="On this page"><p class="page-toc-title">Contents</p><ul><li><a href="#purpose-and-quality-objectives">Purpose and quality objectives</a></li><li><a href="#scope-and-applicability">Scope and applicability</a></li><li><a href="#test-methods-and-procedures">Test methods and procedures</a></li><li><a href="#sampling-and-testing-frequency">Sampling and testing frequency</a></li><li><a href="#quality-control-and-process-monitoring">Quality control and process monitoring</a></li><li><a href="#documentation-and-reporting">Documentation and reporting</a></li><li><a href="#relationship-to-long-term-performance">Relationship to long-term performance</a></li><li><a href="#related-concepts">Related Concepts</a></li></ul></nav>
+<details class="sources-toggle"><summary>Sources (1)</summary><div class="sources-body"><a href="#ref-1">Long Term Pavement Performance Project Laboratory Materials Testing And Handling Guide (2007)</a></div></details>
+<details class="subconcepts-toggle"><summary>Sub-concepts (1)</summary><div class="subconcepts-body"><a href="portland-cement-testing-protocols.html">Portland Cement Testing Protocols</a></div></details>
+<h2 id="purpose-and-quality-objectives">Purpose and quality objectives</h2>
+<p>Standardized concrete testing methods are designed to evaluate and control the fundamental mechanical performance of concrete, encompassing its stiffness, compressive strength, flexural strength, and the shear strength of bonded interfaces. The protocols begin with strict specimen preparation and curing procedures defined by AASHTO T23, T126 and ASTM C31, C192, ensuring that field‑cured cylinders and laboratory‑cured specimens are produced under comparable conditions. Extracted cores and sawed beams must conform to AASHTO T24 and ASTM C42, with dimensional control requiring diameters measured to the nearest 0.01 inch and length‑to‑diameter ratios recorded; a minimum L/D ratio of 1.5 is enforced to guarantee representative behavior. Elastic properties are assessed on intact cylindrical cores subjected to longitudinal compression in accordance with ASTM C469‑02 as modified in Protocol P64, yielding chord Young’s modulus and Poisson’s ratio reported to the nearest 50,000 psi. Compressive strength is determined by loading 102‑mm (4‑in) diameter cores on machines that meet ASTM C39 requirements, applying the load at the prescribed rate and recording the peak stress as an indicator of in‑place material capacity. Flexural performance is measured on cured simple‑beam specimens loaded at the third point, with the maximum load used to calculate the modulus of rupture to the nearest 5 psi. Bond quality between an overlay and existing concrete is evaluated by shear testing of drilled cores, where a continuous, shock‑free load is applied at a constant rate of 2,760 to 3,450 kPa per minute until failure; the peak load divided by the core’s cross‑sectional area provides the interface shear strength, and the failure plane is identified to distinguish interface, existing, or overlay failure. Load verification and instrument calibration follow ASTM E4 and E74, ensuring that all measured strengths and stiffness values are reliable. Collectively, these standardized procedures provide a consistent framework for quantifying concrete’s stiffness, strength, and bond integrity, thereby controlling the performance characteristics essential to both new and rehabilitated pavement structures. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. D (pp. 414–453)</small></p>
+<p>Standardized concrete testing methods are designed to ensure that both the test specimens and the testing equipment meet defined criteria so that the measured mechanical properties—such as compressive, flexural, and bond shear strengths—are reliable and comparable. The procedures require that cylindrical specimens have a length‑to‑diameter ratio of at least 1.5, that any embedded steel or irregular trimming be documented, and that dimensions be recorded to the nearest 0.05 in. For bonded‑overlay evaluations, a drilled core is loaded continuously on its vertical diametral plane at a constant rate of 2760 to 3450 kPa per minute until shear failure occurs; the maximum load divided by the cross‑sectional area yields the interface shear strength, and the failure plane is identified to detect insufficient bond that could cause delamination. Flexural‑strength tests follow protocols such as P69, mandating precise specimen identification, curing history, moisture condition, age, and calculation of modulus of rupture to the nearest 5 psi, thereby preventing non‑comparable results. The testing machine itself must conform to ASTM C 39 and possess sufficient capacity to deliver the prescribed loading rate, eliminating errors caused by undersized or non‑conforming equipment. Together these requirements address the quality need for accurate, repeatable measurements and mitigate the risk of erroneous strength assessments, inadequate bond capacity, or compromised pavement performance. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p>The following figure illustrates the proper alignment of the specimen within the loading strips for the indirect tensile test.</p>
+<!-- concept-compliance:begin fig=f149f185 n=1 -->
+<figure class="cmp-figure" id="cmp-standardized-concrete-testing-methods-1">
+<img src="assets/standardized-concrete-testing-methods/f149f185c0f35af0e2eaa2e424532863b963ee8f226ad6673dbbc12ea431baeb.jpg" alt="Diagram of a cylindrical specimen aligned with loading strips and a diametral axis line for an indirect tensile test." aria-describedby="cmp-standardized-concrete-testing-methods-1-ld">
+<figcaption>Diagram of a cylindrical specimen loaded diametrically between two strips. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</figcaption>
+</figure>
+<div id="cmp-standardized-concrete-testing-methods-1-ld" hidden>
+<p>A schematic diagram illustrates the proper alignment of a cylindrical specimen for an indirect tensile test. A large circle represents the specimen, with a vertical line running through its center labeled as the &quot;Scribed diametral axis line (front and back of specimen)&quot;. Two rectangular blocks, identified as &quot;Loading Strip&quot;, are positioned at the top and bottom of the circle along this axis. Arrows labeled &quot;P&quot; point inward at the center of each strip, indicating the application of load. A label points to the center of the bottom strip as the &quot;Center of loading strip&quot;.</p>
+</div>
+<details class="cmp-longdesc">
+<summary>Text description of this figure</summary>
+<p>A schematic diagram illustrates the proper alignment of a cylindrical specimen for an indirect tensile test. A large circle represents the specimen, with a vertical line running through its center labeled as the &quot;Scribed diametral axis line (front and back of specimen)&quot;. Two rectangular blocks, identified as &quot;Loading Strip&quot;, are positioned at the top and bottom of the circle along this axis. Arrows labeled &quot;P&quot; point inward at the center of each strip, indicating the application of load. A label points to the center of the bottom strip as the &quot;Center of loading strip&quot;.</p>
+</details>
+<!-- concept-compliance:end -->
+
+<p>The figure displays a circular specimen positioned between two loading strips along a vertical axis. A scribed diametral axis line runs through the center of the specimen, indicating the plane of loading.</p>
+<p><small>[1] — App. D (pp. 427–453)</small></p>
+<h2 id="scope-and-applicability">Scope and applicability</h2>
+<p>Standardized Concrete Testing Methods are applicable to any Portland‑cement concrete material that is evaluated through specimens either produced on the construction site or in a laboratory. This includes field‑cast cylinders prepared according to ASTM C31, laboratory cylinders per ASTM C192, and cylindrical cores, cores obtained by drilling, or sawed beams taken from existing structures in accordance with ASTM C42 or AASHTO T24. The procedures therefore cover concrete pavement slabs, overlays, repair joints, and any homogeneous concrete layer within a multilayer pavement, each layer being tested separately. They are invoked whenever cores are drilled from an existing pavement for Long‑Term Pavement Performance (LTPP) projects, when sawed beams are cut for flexural testing, and when a new overlay is bonded to an existing slab and the shear strength of the interface must be determined (Protocol P67). The methods are used during construction‑process quality‑control activities that involve extracting cores, preparing and curing specimens, and performing mechanical tests such as compressive strength (ASTM C39), static modulus and Poisson’s ratio (ASTM C469‑02), flexural strength, and bond shear strength. The compressive test requires 102‑mm (4‑in) diameter cores that contain both the existing concrete and any overlay, tested on a machine that meets the ASTM C‑39 requirements at the prescribed loading rate. For bond‑shear testing the load is applied continuously without shock at a constant rate between 2760 and 3450 kPa per minute until failure, after which the maximum load is divided by the cross‑sectional area to obtain shear strength and the failure mode (interface, overlay, or existing concrete) is recorded. Flexural‑strength evaluation uses simple‑beam specimens whose width, depth and span are measured to the nearest 0.05 in, cured as documented, and tested at a specified age, with the modulus of rupture reported to the nearest 5 psi. Specimens are identified according to the LTPP sampling protocol, including laboratory code, state code, SHRP ID, layer number, field set number, sampling area, sample location, and LTPP sample number. The standardized procedures are therefore relevant for all projects that involve concrete placement, overlay bonding, core extraction, or beam preparation—whether the concrete is newly placed, existing, or part of a repair—and for any condition in which the mechanical performance of the concrete or the bonded interface must be quantified, including verification of testing machines through load‑verification and force‑instrument calibration (AASHTO T67, ASTM E4, E74). [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. D (pp. 414–453)</small></p>
+<p>Standardized concrete testing methods become mandatory whenever the Long‑Term Pavement Performance (LTPP) protocol or a project’s materials‑testing plan explicitly calls for a specific property to be measured on cores taken from LTPP test sections. The determination of the static (chord) modulus of elasticity and Poisson’s ratio of Portland cement concrete (PCC) cores subjected to longitudinal compressive stress must be performed in accordance with ASTM C469‑02, applying only the sections of that standard that have been modified for the LTPP program; the requirement is limited to cores harvested from LTPP projects and to the layer‑specific specimens defined in the protocol, and the method is not intended for any other material or test condition. Likewise, when a testing plan specifies that the shear strength of the interface between bonded concrete layers is to be evaluated, the Iowa DOT Test Method No. IOWA 406‑B must be used on drilled cores obtained from the LTPP test sections; the procedure is confined to the interface shear‑strength measurement and is inappropriate for unbonded or non‑LTPP specimens. In addition, the assessment of applied contact load described in Appendix D requires that the testing machine comply with ASTM C39 and possess sufficient capacity to achieve the loading rate prescribed in Section 7, and that the specimens be 102‑mm diameter cores sampled according to the LTPP field‑sampling guide, encompassing both existing and overlay layers. The documents do not provide for optional application of these methods; they are required only for the stated LTPP‑derived specimens and conditions, and they are unsuitable for materials, geometries, or loading configurations that fall outside the defined core‑based, layer‑specific, or machine‑capacity constraints. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. D (pp. 425–446)</small></p>
+<h2 id="test-methods-and-procedures">Test methods and procedures</h2>
+<p>The standardized concrete testing regime begins with the preparation of test specimens that are 102 mm (4 in) diameter cores taken from the structure, each core containing both the existing concrete and the overlay. The cores must be extracted in accordance with the LTPP Guide for Field Materials Sampling Testing and Handling. Once the specimens are ready, the testing machine employed must satisfy the requirements of ASTM C‑39, providing sufficient capacity to achieve the prescribed loading rate, and its performance must be verified in line with ASTM E4 while the force‑measuring instruments are calibrated according to ASTM E74. For compressive strength evaluation, cylindrical specimens are tested per ASTM C39, and for drilled cores and sawed beams, ASTM C42 governs the procedure. The bond shear strength test positions the core so that the bonded interface lies in the vertical diametral plane. A continuous, shock‑free load is then applied to that plane at a constant rate between 2760 and 3450 kPa per minute (400–500 psi per minute) until a shear failure occurs at the interface. The maximum load recorded is divided by the specimen’s cross‑sectional area, calculated from the measured diameter using A = πD²/4, to obtain the bond shear strength; alternatively, the formula S_B = (P_MAX × 1 000)/A may be used. All pertinent data—including sample and test identifiers, specimen dimensions, maximum load, calculated bond shear strength, failure mode (interface, existing concrete, or overlay), and any special comments—are entered on Form T67. This sequence of specimen preparation, equipment verification, calibrated load application, and detailed documentation constitutes the complete, standardized procedure for assessing concrete mechanical properties such as compressive, flexural, and bond shear strengths. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. D (pp. 441–448)</small></p>
+<!-- formulas-check:begin fhwa-hrt-07-052::f:0e58aa7a5778 x standardized-concrete-testing-methods -->
+
+<p>The guide provides the following form for calculating bond shear strength:</p>
+<!-- gaps: a6c8935339332d8e -->
+
+<!-- formula-anchor: eq-fhwa-hrt-07-052-0e58aa7a5778 -->
+
+<div class="fc-math" id="eq-fhwa-hrt-07-052-0e58aa7a5778" role="region" aria-label="Formula 1" tabindex="0"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block" alttext="S _ { B } = \frac { P _ { M A X } \times 10 ^ { 3 } } { A }"><mrow><msub><mi>S</mi><mrow><mi>B</mi></mrow></msub><mo>&#x0003D;</mo><mfrac><mrow><msub><mi>P</mi><mrow><mi>M</mi><mi>A</mi><mi>X</mi></mrow></msub><mo>&#x000D7;</mo><msup><mn>10</mn><mrow><mn>3</mn></mrow></msup></mrow><mrow><mi>A</mi></mrow></mfrac></mrow></math></div>
+<p>This formula computes the bond shear strength in kilopascals from the maximum load applied to the specimen in newtons and the cross-sectional area of the test specimen in square millimeters. As the maximum load increases, the bond shear strength rises. As the cross-sectional area increases, the bond shear strength falls.</p>
+<div class="table-scroll" role="region" aria-labelledby="tbl-cap-1" tabindex="0"><table class="fc-symbols">
+<caption id="tbl-cap-1">Symbols: Bond shear strength from maximum load and area ([1] p. 439)</caption>
+<tr><th scope="col">Symbol</th><th scope="col">Meaning</th><th scope="col">Unit</th><th scope="col">Role</th><th scope="col">Value or range</th></tr>
+<tr><td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" alttext="S_B"><mrow><msub><mi>S</mi><mi>B</mi></msub></mrow></math></td><td>bond shear strength, kPa</td><td>kPa</td><td>output</td><td></td><!-- gaps: bca165b46fe6f881 --></tr>
+<tr><td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" alttext="P_{MAX}"><mrow><msub><mi>P</mi><mrow><mi>M</mi><mi>A</mi><mi>X</mi></mrow></msub></mrow></math></td><td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" alttext="\mathrm { P _ { M A X } }"><mrow><mrow><msub><mi mathvariant="normal">P</mi><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">A</mi><mi mathvariant="normal">X</mi></mrow></msub></mrow></mrow></math> = maximum load applied to specimen, <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" alttext="_ \mathrm { N }"><mrow><msub><mi /><mrow><mi mathvariant="normal">N</mi></mrow></msub></mrow></math></td><td>N</td><td>input</td><td></td></tr>
+<tr><td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" alttext="A"><mrow><mi>A</mi></mrow></math></td><td>A = cross-sectional area of test specimen, <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" alttext="\mathrm { m m } ^ { 2 }"><mrow><msup><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">m</mi></mrow><mrow><mn>2</mn></mrow></msup></mrow></math></td><td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" alttext="mm^2"><mrow><mi>m</mi><msup><mi>m</mi><mn>2</mn></msup></mrow></math></td><td>input</td><td></td></tr>
+</table></div>
+
+<p><small>[1] — p. 439; PDF p. 447</small></p>
+<details class="fc-calc"><summary>Calculator: Bond shear strength from maximum load and area ([1] p. 439)</summary><iframe src="_apps/fhwa-hrt-07-052-0e58aa7a5778.html" title="Calculator: Bond shear strength from maximum load and area ([1] p. 439)" loading="lazy"></iframe><p><a href="_apps/fhwa-hrt-07-052-0e58aa7a5778.html">Open the calculator on its own page</a></p></details>
+<!-- formulas-check:end -->
+
+<!-- formulas-check:begin fhwa-hrt-07-052::f:a69cc1434f99 x standardized-concrete-testing-methods -->
+
+<p>The cross-sectional area of the test specimen is calculated using the following formula:</p>
+<!-- gaps: 1c6e9d8bf678eabf -->
+
+<!-- formula-anchor: eq-fhwa-hrt-07-052-a69cc1434f99 -->
+
+<div class="fc-math" id="eq-fhwa-hrt-07-052-a69cc1434f99" role="region" aria-label="Formula 2" tabindex="0"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block" alttext="A = \frac { \pi D ^ { 2 } } { 4 }"><mrow><mi>A</mi><mo>&#x0003D;</mo><mfrac><mrow><mi>&#x003C0;</mi><msup><mi>D</mi><mrow><mn>2</mn></mrow></msup></mrow><mrow><mn>4</mn></mrow></mfrac></mrow></math></div>
+<p>This formula computes the cross-sectional area of a test specimen in square millimeters from the specimen diameter in millimeters. As the diameter increases, the cross-sectional area rises.</p>
+<div class="table-scroll" role="region" aria-labelledby="tbl-cap-2" tabindex="0"><table class="fc-symbols">
+<caption id="tbl-cap-2">Symbols: Cross-sectional area from specimen diameter ([1] p. 439)</caption>
+<tr><th scope="col">Symbol</th><th scope="col">Meaning</th><th scope="col">Unit</th><th scope="col">Role</th><th scope="col">Value or range</th></tr>
+<tr><td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" alttext="A"><mrow><mi>A</mi></mrow></math></td><td>A = cross-sectional area of test specimen, <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" alttext="\mathrm { m m } ^ { 2 }"><mrow><msup><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">m</mi></mrow><mrow><mn>2</mn></mrow></msup></mrow></math></td><td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" alttext="mm^2"><mrow><mi>m</mi><msup><mi>m</mi><mn>2</mn></msup></mrow></math></td><td>output</td><td></td></tr>
+<tr><td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" alttext="D"><mrow><mi>D</mi></mrow></math></td><td>diameter of test specimen, mm</td><td>mm</td><td>input</td><td></td><!-- gaps: 55aee0d11a796ecf --></tr>
+</table></div>
+
+<p><small>[1] — p. 439; PDF p. 447</small></p>
+<details class="fc-calc"><summary>Calculator: Cross-sectional area from specimen diameter ([1] p. 439)</summary><iframe src="_apps/fhwa-hrt-07-052-a69cc1434f99.html" title="Calculator: Cross-sectional area from specimen diameter ([1] p. 439)" loading="lazy"></iframe><p><a href="_apps/fhwa-hrt-07-052-a69cc1434f99.html">Open the calculator on its own page</a></p></details>
+<!-- formulas-check:end -->
+
+<p>To obtain valid results from standardized concrete testing, the load indication of the testing machine must be verified in accordance with the load‑verification practices set out in AASHTO T67 and ASTM E4, and the force‑measuring instruments must be calibrated following ASTM E74. When the static modulus test is performed, the machine must also meet the requirements of ASTM C469‑02 as modified, ensuring that the equipment’s load accuracy is confirmed before any specimen is loaded. The concrete specimens themselves are evaluated under the procedures of ASTM C39 for compressive strength and ASTM C42 for cores and beams, which presuppose that the testing apparatus has been properly calibrated. The standards do not prescribe any specific operator certification, training, or qualification, nor do they impose particular environmental controls such as temperature or humidity for these tests; therefore, compliance is limited to adhering to the cited calibration and verification requirements. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. D (pp. 425–444)</small></p>
+<h2 id="sampling-and-testing-frequency">Sampling and testing frequency</h2>
+<p>To obtain a representative sample for the shear‑strength test, cores must be drilled from the LTPP test sections identified in the project’s materials testing plan. The cores are taken with a 102‑mm (4‑in) diameter, and the drilling must follow the procedures outlined in the LTPP Guide for Field Materials Sampling Testing and Handling. Each core must extend through the full thickness of the pavement, encompassing both the existing concrete and any overlay, so that the specimen reflects the entire bonded‑layer system that was placed. By selecting cores in this manner, the sample reliably represents the concrete material and the construction process, providing a consistent basis for evaluating interface shear strength. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. D (pp. 441–446)</small></p>
+<h2 id="quality-control-and-process-monitoring">Quality control and process monitoring</h2>
+<p>Standardized concrete testing methods require that, throughout production and construction, a comprehensive set of characteristics be monitored to assure consistent quality. Each pavement layer is represented by intact drilled cores whose static (chord) modulus of elasticity and Poisson’s ratio are determined, and the same cores are subjected to compressive strength testing in accordance with the appropriate AASHTO procedure while the testing machines are verified for load accuracy. Precise geometric data are recorded for every specimen, with the diameter measured to the nearest hundredth of an inch, the length to the nearest tenth of an inch, and the resulting length‑to‑diameter ratio calculated; additional dimensions such as average width, depth and span length are also documented, together with the thicknesses of overlay and existing concrete and the overall cross‑sectional area. The unit weight of the concrete and its curing history, moisture condition, and age at testing are noted, providing context for strength development. Stress‑strain curves are plotted for each specimen, capturing both compressive strength and ultimate load, and the maximum load applied during flexural testing is recorded to compute the modulus of rupture. For bond shear testing, a continuous, shock‑free load is applied to the vertical diametral plane of the specimen along the overlay‑to‑existing concrete interface at a constant rate between 2,760 and 3,450 kPa per minute until shear failure occurs; the occurrence of shear failure and the location of the failure plane—whether in the overlay, the existing concrete, or at the interface—are identified. Bond shear strength is then calculated by dividing the peak load by the specimen’s cross‑sectional area. All of these measurements, together with complete sample and test identification and any pertinent observations recorded in the comments field, are compiled on the standard reporting form to ensure that geometry, density, elastic properties, strength, and interfacial performance are consistently monitored and documented. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. D (pp. 425–453)</small></p>
+<p>If the measured length‑to‑diameter ratio drops below the 1.5 threshold, or if it is at or below 1.5 because the specimen had to be sawed to remove concrete with embedded steel, the test record must flag a deviation and prompt a review of the specimen preparation or additional testing. Likewise, any observation of embedded steel within the specimen—whether near the middle of the diametral plane or close to the side—signals a condition that requires corrective action or further evaluation. Asymmetric trimming of the specimen, such as trimming only at the top, only at the bottom, or at both ends, also constitutes a deviation that should trigger process adjustments or supplemental testing, all of which are captured by the specific comment codes in Section 8.4. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. D (pp. 427–428)</small></p>
+<h2 id="documentation-and-reporting">Documentation and reporting</h2>
+<p>The standardized concrete testing record must provide a complete inspection trail that captures both the physical characteristics of each specimen and the full context of its sampling and testing. Specimen dimensions are recorded to tight tolerances, with diameter measured to the nearest hundredth of an inch, length to the nearest tenth of an inch, and the length‑to‑diameter ratio noted alongside unit weight rounded to the nearest pound per cubic foot. Mechanical properties such as the modulus of elasticity are entered to the nearest fifty thousand pounds per square inch, and a stress‑strain plot that displays compressive strength and ultimate load is included. All of these data are entered on the designated Test Sheet T64, which serves as the official test record.</p>
+<p>In addition, the inspection record must contain exhaustive sample identification, listing the laboratory identification code, region, state, experiment number, SHRP identifier, field set number, sampling area number, layer number, location number, and the LTPP sample number. Test identification is likewise detailed, specifying the LTPP test designation, protocol number, laboratory test number, and the date the test was performed. The record also notes the observed failure plane, indicating whether failure occurred at the interface, within the existing concrete layer, or in the overlay concrete.</p>
+<p>Test results are documented with the measured dimensions of the concrete layers—including overlay and existing concrete thickness, diameter, and cross‑sectional area—together with the maximum load applied, reported either in newtons or in pounds‑force. For bond shear strength tests, the load is applied continuously without shock at a constant rate between 2,760 and 3,450 kilopascals per minute (equivalent to 400 to 500 psi per minute) until failure, and the resulting shear strength is recorded in kilopascals. For flexural testing, the calculated modulus of rupture is entered to the nearest five psi. Any special conditions observed during testing are captured using the standard LTPP comment codes, and additional notes may be added in the comments field.</p>
+<p>The sections reviewed do not prescribe separate certification documentation or explicit corrective‑action procedures; therefore, such entries are not required within the primary testing record as defined by these standardized methods. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. D (pp. 427–453)</small></p>
+<h2 id="relationship-to-long-term-performance">Relationship to long-term performance</h2>
+<p>After construction, the program calls for extraction of intact cylindrical cores from the finished pavement at designated locations. Each core is assigned a layer number using the field layer number information recorded on the Field Operations Information Form 2 or lab sheet L04, and the layers are tested separately. The cores are loaded in longitudinal compression following ASTM C469‑02 as modified under the P64 protocol, providing measurements of the static (chord) modulus of elasticity and Poisson’s ratio for each overlay and the original pavement layer, thereby checking in‑service stiffness. In addition, follow‑up shear testing of the bond between any bonded concrete layers is required. Drilled cores that include the overlay‑to‑existing concrete interface are taken from the long‑term pavement performance (LTPP) test sections identified in the project’s materials testing plan. The shear strength at the interface is determined either by the procedure described in Protocol P67 or by the method in Appendix D, which involves applying a continuous load to the vertical diametral plane of the specimen along the bonded interface. The load is increased until shear failure occurs, and the peak load is divided by the specimen’s cross‑sectional area to obtain the bond shear strength. This post‑construction testing provides a quantitative measure of bond performance that complements the initial laboratory and field evaluations. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. D (pp. 425–441)</small></p>
+<h2 id="related-concepts">Related Concepts</h2>
+<ul>
+<li><a href="portland-cement-testing-protocols.html">Portland Cement Testing Protocols</a></li>
+</ul>
+<section class="references" aria-labelledby="references-heading">
+<h2 id="references-heading">References</h2>
+<ol>
+<li id="ref-1">A. L. Simpson, P. N. Schmalzer, and G. R. Rada, &quot;Long Term Pavement Performance Project Laboratory Materials Testing And Handling Guide,&quot; MACTEC Engineering and Consulting, Inc., Rep. FHWA-HRT-07-052, 2007.</li>
+</ol>
+</section></article>
+<style>
+/* FR-MH-D.3: hierarchy concept-map diagram (md->html reverse builder; per-page inject) */
+figure.hier-diagram { overflow-x: auto; margin: 1.5rem 0; }
+svg.hd { max-width: 100%; height: auto; display: block; margin-inline: auto;
+  font: 500 13px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+svg.hd text { text-anchor: middle; dominant-baseline: middle; }
+svg.hd .hd-hub rect { fill: var(--accent); stroke: var(--accent); }
+svg.hd .hd-hub text { fill: var(--bg); }
+svg.hd .hd-child rect { fill: var(--chip); stroke: var(--border); stroke-width: 1; }
+svg.hd .hd-child text { fill: var(--fg); }
+svg.hd .hd-edge { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+svg.hd .hd-stub { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 3 3; }
+svg.hd .hd-child { cursor: pointer; }
+svg.hd .hd-child a rect { transition: fill .12s ease, stroke .12s ease; }
+svg.hd .hd-child:hover rect,
+svg.hd .hd-child a:focus rect,
+svg.hd .hd-child a:focus-visible rect { fill: var(--chip); stroke: var(--link); stroke-width: 2; }
+.hd-tooltip { position: fixed; z-index: 10000; max-width: 22rem; padding: .45rem .7rem;
+  background: var(--fg); color: var(--bg); border: 1px solid var(--border); border-radius: 6px;
+  font-size: .8rem; line-height: 1.4; pointer-events: none; opacity: 0; visibility: hidden;
+  transition: opacity .12s ease; box-shadow: 0 3px 12px rgba(0, 0, 0, .28); }
+.hd-tooltip.hd-tooltip-show { opacity: 1; visibility: visible; }
+</style>
+<script>
+(function () {
+  var tip = null;
+  function ensureTip() {
+    if (!tip) {
+      tip = document.createElement("div");
+      tip.className = "hd-tooltip";
+      tip.setAttribute("role", "tooltip");
+      document.body.appendChild(tip);
+    }
+    return tip;
+  }
+  function show(node) {
+    var desc = node.getAttribute("data-desc");
+    if (!desc) return;
+    var t = ensureTip();
+    t.textContent = desc;
+    var r = node.getBoundingClientRect();
+    t.style.left = Math.max(8, Math.round(r.left)) + "px";
+    t.style.top = Math.round(r.bottom + 8) + "px";
+    t.classList.add("hd-tooltip-show");
+  }
+  function hide() { if (tip) tip.classList.remove("hd-tooltip-show"); }
+  var nodes = document.querySelectorAll(".hd-child");
+  for (var i = 0; i < nodes.length; i++) {
+    (function (node) {
+      node.addEventListener("mouseenter", function () { show(node); });
+      node.addEventListener("mouseleave", hide);
+      var focusTarget = node.querySelector("a") || node;
+      focusTarget.addEventListener("focus", function () { show(node); });
+      focusTarget.addEventListener("blur", hide);
+    })(nodes[i]);
+  }
+})();
+</script>
+<style>
+/* FR-MH-21.2: formula-block display math (md->html reverse builder; per-page inject) */
+div.fc-math { overflow-x: auto; margin: 1rem 0; }
+
+/* FR-MH-21.12(a): formula-block calculator disclosure (md->html reverse builder; per-page inject) */
+details.fc-calc { margin: 1rem 0; }
+details.fc-calc > summary { cursor: pointer; }
+details.fc-calc iframe { display: block; box-sizing: content-box; width: calc(100% - 2px);
+  height: 28rem; margin-top: .5rem; border: 1px solid var(--border); }
+</style>
+<script>
+window.addEventListener("message", function (e) {
+  if (!e.data || e.data.type !== "fc-calc-height") return;
+  var frames = document.querySelectorAll("details.fc-calc iframe");
+  for (var i = 0; i < frames.length; i++) {
+    if (frames[i].contentWindow === e.source) frames[i].style.height = e.data.height + "px";
+  }
+});
+</script>
+<div id="uc-banner" role="status" title="This page is still being built and may change."><span aria-hidden="true">🚧</span> Under construction</div>
+</main>
+</div>
+<div id="lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="lb-cap"><button class="lb-close" aria-label="Close">×</button><img alt=""><div class="lb-cap" id="lb-cap"></div></div>
+<script>
+(function () {
+  var toggle = document.getElementById('navToggle');
+  var sidebar = document.getElementById('sidebar');
+  var mobile = window.matchMedia('(max-width: 760px)');
+  function setInert() { if (sidebar) { if (mobile.matches && !sidebar.classList.contains('open')) { sidebar.setAttribute('inert', ''); } else { sidebar.removeAttribute('inert'); } } }
+  setInert();
+  if (mobile.addEventListener) mobile.addEventListener('change', setInert);
+  if (toggle && sidebar) {
+    toggle.addEventListener('click', function () {
+      var open = sidebar.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        sidebar.removeAttribute('inert');
+        var first = sidebar.querySelector('input, a, summary');
+        if (first) first.focus();
+      } else {
+        setInert();
+        toggle.focus();
+      }
+    });
+    sidebar.addEventListener('click', function (e) {
+      if (e.target.closest('a') && mobile.matches) {
+        sidebar.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+        setInert();
+      }
+    });
+  }
+  var filter = document.getElementById('filter');
+  var tree = document.getElementById('tree');
+  if (filter && tree) {
+    var snapshot = new Set();
+    tree.querySelectorAll('details').forEach(function (d) { if (d.hasAttribute('open')) snapshot.add(d); });
+    filter.addEventListener('input', function () {
+      var q = filter.value.trim().toLowerCase();
+      var items = tree.querySelectorAll('li');
+      if (!q) {
+        items.forEach(function (li) { li.hidden = false; });
+        tree.querySelectorAll('details').forEach(function (d) { d.open = snapshot.has(d); });
+        return;
+      }
+      items.forEach(function (li) { li.hidden = true; });
+      tree.querySelectorAll('li > a').forEach(function (a) {
+        if (a.textContent.toLowerCase().indexOf(q) === -1) return;
+        var li = a.parentElement;
+        li.hidden = false;
+        var p = li.parentElement;
+        while (p && p !== tree) {
+          if (p.tagName === 'LI') p.hidden = false;
+          if (p.tagName === 'DETAILS') p.open = true;
+          p = p.parentElement;
+        }
+      });
+    });
+  }
+})();
+</script>
+<script>
+(function () {
+  var lb, img, cap, closeBtn, opener;
+  function capFor(el) { var f = el.closest('figure'), fc = f && f.querySelector('figcaption');
+    var p = el.closest('p'), em = p && p.querySelector('em');
+    return (fc ? fc.textContent.trim().replace(/\s*\[\d+\]$/, '') : '')
+      || (em ? em.textContent.trim() : '') || el.getAttribute('alt') || ''; }
+  function openLb(el, btn) { if (!lb) return; opener = btn; img.setAttribute('src', el.getAttribute('src'));
+    var c = capFor(el); img.setAttribute('alt', c); cap.textContent = c;
+    cap.style.display = c ? '' : 'none';
+    lb.classList.add('open'); lb.setAttribute('aria-hidden', 'false'); closeBtn.focus(); }
+  function closeLb() { if (!lb || !lb.classList.contains('open')) return; lb.classList.remove('open');
+    lb.setAttribute('aria-hidden', 'true'); img.removeAttribute('src');
+    if (opener) { opener.focus(); opener = null; } }
+  document.addEventListener('DOMContentLoaded', function () {
+    lb = document.getElementById('lightbox'); if (!lb) return;
+    img = lb.querySelector('img'); cap = lb.querySelector('.lb-cap'); closeBtn = lb.querySelector('.lb-close');
+    lb.addEventListener('click', closeLb);
+    document.querySelectorAll('article img').forEach(function (el) {
+      var c = capFor(el), btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'lb-open'; btn.textContent = 'Enlarge figure';
+      btn.setAttribute('aria-label', c ? 'Enlarge figure: ' + c : 'Enlarge figure');
+      el.insertAdjacentElement('afterend', btn);
+      btn.addEventListener('click', function () { openLb(el, btn); });
+      el.addEventListener('click', function () { openLb(el, btn); });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!lb.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLb();
+      else if (e.key === 'Tab') { e.preventDefault(); closeBtn.focus(); }
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Environmental Impact Allocation in Pavement Systems</title>
+<style>
+:root {
+  --bg: #ffffff;
+  --fg: #1c1c1c;
+  --ink: #1c1c1c;
+  --muted: #5b6472;
+  --sub: #5b6472;
+  --border: #e4e0da;
+  --line: #e4e0da;
+  --table-border: #8a857d;
+  --chip: #f1ede6;
+  --code: #f4f4f0;
+  --accent: #7a4a63;
+  --link: #2456c7;
+  --sidebar-bg: #23222a;
+  --sidebar-ink: #eae7e2;
+  --sidebar-sub: #9d97a8;
+  --sidebar-line: rgba(255, 255, 255, 0.1);
+  --sidebar-active: #c98fa8;
+  --sidebar-width: 300px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; padding: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+/* a11y: focus-visible (light content + dark sidebar) + skip link (FR-OB-14.1) */
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.sidebar :focus-visible { outline: 2px solid var(--sidebar-active); outline-offset: 2px; }
+.skip-link { position: absolute; left: -9999px; top: 0; background: var(--bg);
+  color: var(--link); padding: .5rem 1rem; border: 1px solid var(--border); z-index: 100; }
+.skip-link:focus { left: 0; }
+
+/* layout shell (adapted from example/00_table_of_contents.html) */
+.shell { display: flex; min-height: 100vh; }
+.sidebar { position: sticky; top: 0; align-self: flex-start; width: var(--sidebar-width);
+  flex: 0 0 var(--sidebar-width); height: 100vh; overflow-y: auto; background: var(--sidebar-bg);
+  color: var(--sidebar-ink); padding: 28px 20px 40px;
+  font-family: "Helvetica Neue", Arial, sans-serif; }
+.sidebar-head { margin-bottom: 18px; padding-bottom: 16px;
+  border-bottom: 1px solid var(--sidebar-line); }
+.brand-kicker { margin: 0 0 6px; letter-spacing: .14em; text-transform: uppercase;
+  font-size: .72rem; color: var(--sidebar-active); font-weight: 700; }
+.brand-title { margin: 0 0 8px; font-size: 1.1rem; line-height: 1.3; font-weight: 700;
+  color: var(--sidebar-ink); }
+.brand-count { margin: 0; font-size: .8rem; color: var(--sidebar-sub); }
+.sidebar-filter { width: 100%; padding: .5rem .7rem; margin: 0 0 16px; font: inherit;
+  font-size: .85rem; color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--sidebar-line); border-radius: 6px; }
+.sidebar-filter::placeholder { color: var(--sidebar-sub); }
+.content { flex: 1 1 auto; min-width: 0; padding: 48px 56px 120px; max-width: none; }
+.nav-toggle { display: none; }
+
+/* sidebar hierarchy tree: native <details>, indent capped for 375px (FR-OB-6.4) */
+.tree, .tree ul { list-style: none; margin: 0; padding: 0; }
+.tree li { padding: 1px 0; }
+.tree ul { margin-left: .3rem; padding-left: .6rem; border-left: 1px solid var(--sidebar-line); }
+.tree a { display: inline-block; color: var(--sidebar-sub); text-decoration: none;
+  padding: 3px 6px; border-radius: 5px; overflow-wrap: break-word; word-break: break-word; }
+.tree a:hover { color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06); }
+.tree a.active { color: var(--sidebar-ink); font-weight: 700;
+  border-left: 3px solid var(--sidebar-active); padding-left: 6px;
+  background: rgba(201, 143, 168, 0.16); }
+.tree details { display: inline; }
+.tree summary { list-style: none; cursor: pointer; color: var(--sidebar-sub);
+  user-select: none; padding: 0 4px; display: inline-block; }
+.tree summary::-webkit-details-marker { display: none; }
+.tree details[open] > summary { color: var(--sidebar-ink); }
+.tree li[hidden] { display: none; }
+
+/* content typography */
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+/* WCAG 1.4.1 (FR-OB-14.2, amended 2026-09-29): a link in running text is underlined, not
+   marked by colour alone. `:where` keeps the rule at the weight of `a`, so `sup a` and `.tag`
+   keep their own style; nav (breadcrumb, page TOC, sidebar) is chrome. */
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)) {
+  text-decoration: underline; }
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)):hover {
+  text-decoration-thickness: 2px; }
+h1 { font-size: 1.75rem; line-height: 1.25; margin: .1em 0 .4em;
+  border-bottom: 3px solid var(--accent); padding-bottom: .35em; color: var(--ink); }
+h2 { font-size: 1.25rem; color: var(--accent); margin-top: 2rem; padding-bottom: .3rem;
+  border-bottom: 1px solid var(--border); }
+h3 { font-size: 1.05rem; color: var(--sub); }
+p, li { color: var(--ink); }
+blockquote { margin: 1rem 0; padding: .1rem 1rem; border-left: 3px solid var(--border);
+  color: var(--muted); }
+hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+code { background: var(--code); padding: .1em .35em; border-radius: 4px; font-size: .9em; }
+pre { background: var(--code); padding: .75rem 1rem; border-radius: 6px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+
+/* tables keep display:table; each sits in a focusable, named div.table-scroll region that
+   scrolls instead (FR-OB-5.1, amended 2026-09-28) */
+table { border-collapse: collapse; }
+div.table-scroll { overflow-x: auto; margin: 1rem 0; }
+div.table-scroll:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+th, td { border: 1px solid var(--table-border); padding: .35rem .65rem; text-align: left; }
+th { background: var(--chip); color: var(--fg); }
+caption { text-align: left; font-weight: 600; padding-bottom: .35rem; color: var(--fg); }
+
+/* images capped to the content column (FR-OB-3.4) */
+img { max-width: 100%; height: auto; display: block; margin: 1rem 0;
+  border: 1px solid var(--border); border-radius: 4px; }
+article img { max-width: 100%; height: auto; }
+figure { margin: 1.4em 0; }
+figcaption { font-size: .86rem; color: var(--sub); margin-top: .5em; font-style: italic; }
+
+/* concept-viewer content classes, retuned to the light content palette */
+nav { margin-bottom: 1.5rem; font-size: .9rem; }
+.muted { color: var(--muted); }
+.meta { margin: .25rem 0 1.75rem; padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--border); font-size: .85rem; color: var(--muted); }
+.meta div { margin-top: .2rem; }
+.tag { display: inline-block; background: var(--chip); border: 1px solid var(--border);
+  border-radius: 999px; padding: 0 .6em; font-size: .74rem; color: var(--muted);
+  margin: 0 .15rem .15rem 0; white-space: nowrap; }
+a.tag:hover { text-decoration: none; color: var(--fg); border-color: var(--muted); }
+.src { font-size: .78em; color: var(--muted); }
+a.src { color: var(--link); }
+.missing { color: var(--muted); border-bottom: 1px dotted var(--muted); cursor: help; }
+.breadcrumb { color: var(--muted); }
+.breadcrumb a { color: var(--link); }
+.breadcrumb .crumb-sep { margin: 0 .35em; color: var(--muted); }
+.breadcrumb .crumb-current { color: var(--fg); }
+.part-of { color: var(--muted); }
+.part-of::before { content: "\2193 "; }
+.subconcepts { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts::before { content: "\25b8 "; }
+
+/* citation rules */
+sup a { text-decoration: none; color: var(--link); }
+.references { margin-top: 2.5rem; font-size: .9rem; }
+.references li { margin: .35rem 0; overflow-wrap: anywhere; }
+.references li:target { background: var(--chip); outline: 2px solid var(--accent); }
+.page-toc { border: 1px solid var(--border); border-radius: 6px; padding: .55rem .9rem;
+  margin: 1.25rem 0 1.75rem; background: var(--chip); font-size: .9rem; }
+.page-toc-title { margin: 0 0 .3rem; font-size: .72rem; text-transform: uppercase;
+  letter-spacing: .05em; color: var(--muted); }
+.page-toc ul { margin: 0; padding-left: 1.15rem; }
+.page-toc ul ul { padding-left: 1rem; }
+.page-toc li { margin: .12rem 0; }
+.sources-toggle { margin: .2rem 0; }
+.sources-toggle > summary { cursor: pointer; color: var(--muted); }
+.sources-toggle > summary:hover { color: var(--fg); }
+.sources-body { margin-top: .35rem; }
+.subconcepts-toggle { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts-toggle > summary { cursor: pointer; }
+.subconcepts-body { margin-top: .4rem; }
+
+/* responsive: off-canvas sidebar */
+@media (max-width: 900px) {
+  .content { padding: 40px 24px 100px; max-width: 100%; }
+}
+@media (max-width: 760px) {
+  .nav-toggle { display: block; position: fixed; top: 14px; left: 14px; z-index: 40;
+    background: var(--sidebar-bg); color: var(--sidebar-ink); border: none;
+    border-radius: 20px; padding: 10px 16px; font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: .85rem; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+  .shell { display: block; }
+  .sidebar { position: fixed; top: 0; left: 0; height: 100vh; z-index: 30;
+    transform: translateX(-100%); transition: transform .2s ease;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.3); }
+  .sidebar.open { transform: translateX(0); }
+  .content { padding: 84px 20px 100px; }
+}
+
+/* print */
+@media print {
+  .sidebar, .nav-toggle { display: none; }
+  .shell { display: block; }
+  .content { padding: 0; max-width: 100%; }
+}
+
+/* reduced motion (FR-OB-14.3) */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; animation: none !important; }
+}
+/* figures: neat max size + centered, with its caption; click-to-zoom lightbox overlay.
+   Inert on figure-free pages (no `article img` -> no handlers). Self-contained, no loads. */
+article img { max-width: 100%; max-height: 20rem; width: auto; height: auto;
+  margin: 1.1rem auto; display: block; cursor: zoom-in; border-radius: 6px;
+  border: 1px solid rgba(128,128,128,.28); }
+article p:has(img) { text-align: center; }
+article p:has(img) em { color: var(--sub); font-size: .9rem; line-height: 1.5; }
+#lightbox { position: fixed; inset: 0; z-index: 3000; display: none;
+  flex-direction: column; align-items: center; justify-content: center; gap: 1.1rem;
+  padding: 3rem 1.5rem; background: rgba(0,0,0,.9); cursor: zoom-out; }
+#lightbox.open { display: flex; }
+#lightbox img { max-width: 94vw; max-height: 80vh; width: auto; height: auto;
+  object-fit: contain; border-radius: 4px; box-shadow: 0 8px 44px rgba(0,0,0,.6); }
+#lightbox .lb-cap { color: #f1f1f1; max-width: 58rem; text-align: center;
+  font-size: .95rem; line-height: 1.5; }
+#lightbox .lb-close { position: fixed; top: .6rem; right: 1rem; color: #fff;
+  font: 400 2.2rem/1 system-ui, sans-serif; background: none; border: 0;
+  cursor: pointer; opacity: .85; }
+#lightbox .lb-close:focus-visible { outline: 2px solid #ffffff; }
+/* concept-compliance figures (FR-OB-14.8): the image centred and capped by `article img`; the
+   figcaption styled as the `<p><img><em>` caption line; the long description a native
+   disclosure (ring: :focus-visible). */
+figure.cmp-figure { text-align: center; }
+figure.cmp-figure figcaption { color: var(--sub); font-size: .9rem; line-height: 1.5;
+  font-style: italic; }
+details.cmp-longdesc > summary { cursor: pointer; color: var(--muted); }
+/* the lightbox opener LIGHTBOX_JS puts after each image: a native button, shown while it has
+   keyboard focus (mouse users click the image, as before) */
+.lb-open { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.lb-open:focus-visible { position: static; display: block; width: auto; height: auto;
+  margin: 0 auto 1rem; padding: .2rem .7rem; overflow: visible; clip-path: none;
+  font: inherit; font-size: .85rem; color: var(--link); background: var(--bg);
+  border: 1px solid var(--border); border-radius: 4px; cursor: zoom-in; }
+
+/* FR-MH-5.1: parent_relation typed-edge chip + reading sub-line (md->html reverse builder) */
+.edge { display: inline-block; margin-left: .5em; padding: 0 .55em; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--chip); color: var(--muted);
+  font-size: .72rem; white-space: nowrap; vertical-align: baseline; }
+.edge-taxonomic { border-color: #6b7fd7; color: #4a5fc0; }
+.edge-evaluative { border-color: #d78f6b; color: #b5673f; }
+.edge-attributive { border-color: #6bb2d7; color: #3f86b5; }
+.edge-compositional { border-color: #7ac07a; color: #4a9a4a; }
+.edge-causal { border-color: #c07a9a; color: #a04a72; }
+.edge-reading { font-size: .8rem; color: var(--muted); font-style: italic; margin-top: .15rem; }
+
+/* FR-MH-17: per-page under-construction badge (md->html reverse builder) */
+#uc-banner{position:fixed;top:14px;right:14px;z-index:100000;display:inline-flex;align-items:center;
+  gap:.45em;padding:.5em .9em;background:#ffcf33;color:#1a1a1a;border:2px solid #1a1a1a;border-radius:10px;
+  font:700 .82rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:.03em;
+  text-transform:uppercase;box-shadow:0 3px 12px rgba(0,0,0,.28);pointer-events:none;user-select:none}
+@media (prefers-reduced-motion:no-preference){#uc-banner{animation:uc-bob 1.8s ease-in-out infinite}
+  @keyframes uc-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}}
+@media (max-width:760px){#uc-banner{top:10px;right:10px;font-size:.72rem;padding:.4em .7em}}
+</style>
+</head>
+<body>
+<!-- Generated by output-builder 1.0 from corpus: /private/var/folders/xw/2czr5dw570s6ch6fmb3rxllh0000gn/T/tmp.4Ih7Ms1p2U -->
+<a class="skip-link" href="#content">Skip to content</a>
+<button id="navToggle" class="nav-toggle" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">&#9776; Concepts</button>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Concept hierarchy">
+<div class="sidebar-head">
+<p class="brand-kicker">Wiki</p>
+<p class="brand-title">Concepts</p>
+<p class="brand-count">91 concepts</p>
+</div>
+<input id="filter" class="sidebar-filter" type="search" aria-label="Filter concepts by title, tag, or alias" placeholder="Filter concepts…">
+<ul class="tree" id="tree"><li><a href="fhwa-asphalt-pavement-guides.html">FHWA Asphalt Pavement Guides (Sustainability, Recycled Tire Rubber, LTPP Laboratory Testing)</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="sustainable-pavement-materials-and-mixtures.html">Sustainable Pavement Materials and Mixtures</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binders-and-mixtures.html">Asphalt Binders and Mixtures</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-production-and-utilization.html">Asphalt Production and Utilization</a></li><li><a href="binder-content-optimization-in-asphalt-mix-design.html">Binder Content Optimization in Asphalt Mix Design</a></li><li><a href="gtr-modified-asphalt-binder-design.html">GTR Modified Asphalt Binder Design</a></li><li><a href="reclaimed-asphalt-material-utilization-in-mixture-design.html">Reclaimed Asphalt Material Utilization in Mixture Design</a></li><li><a href="warm-mix-asphalt-production-management.html">Warm-Mix Asphalt Production Management</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="warm-mix-asphalt-production-technologies.html">Warm-Mix Asphalt Production Technologies</a></li></ul></details></li></ul></details></li><li><a href="sustainable-aggregate-selection-and-material-processing.html">Sustainable Aggregate Selection and Material Processing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-concrete-aggregate-properties-and-applications.html">Recycled Concrete Aggregate Properties and Applications</a></li></ul></details></li><li><a href="sustainable-concrete-mix-design.html">Sustainable Concrete Mix Design</a></li></ul></details></li><li><a href="sustainable-pavement-construction.html">Sustainable Pavement Construction</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="construction-emissions.html">Construction Emissions</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="construction-traffic-delays-and-emissions.html">Construction Traffic Delays and Emissions</a></li><li><a href="energy-efficiency-in-pavement-construction.html">Energy Efficiency in Pavement Construction</a></li></ul></details></li><li><a href="nondestructive-testing-in-asphalt-pavement-quality-assurance.html">Nondestructive Testing in Asphalt Pavement Quality Assurance</a></li><li><a href="pavement-construction-noise-and-emissions.html">Pavement Construction Noise and Emissions</a></li><li><a href="timely-joint-sawing.html">Timely Joint Sawing</a></li><li><a href="two-lift-paving-environmental-sustainability.html">Two-Lift Paving Environmental Sustainability</a></li></ul></details></li><li><a href="pavement-maintenance-rehabilitation-and-end-of-life.html">Pavement Maintenance, Rehabilitation and End of Life</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-end-of-life-options.html">Concrete Pavement End-of-Life Options</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-reuse.html">Concrete Pavement Reuse</a></li></ul></details></li><li><a href="foamed-asphalt-recycling-technique.html">Foamed Asphalt Recycling Technique</a></li><li><a href="sustainable-pavement-maintenance-practices.html">Sustainable Pavement Maintenance Practices</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-preservation-and-rehabilitation.html">Concrete Pavement Preservation and Rehabilitation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="bonding-quality-in-concrete-overlays.html">Bonding Quality in Concrete Overlays</a></li><li><a href="diamond-grinding-surface-texture-enhancement.html">Diamond Grinding Surface Texture Enhancement</a></li><li><a href="dowel-bar-load-transfer-enhancement.html">Dowel Bar Load Transfer Enhancement</a></li><li><a href="drainable-material-use-in-pavement-maintenance.html">Drainable Material Use in Pavement Maintenance</a></li><li><a href="slab-stabilization-and-repair-techniques.html">Slab Stabilization and Repair Techniques</a></li></ul></details></li><li><a href="asphalt-overlay-environmental-burden.html">Asphalt Overlay Environmental Burden</a></li><li><a href="crack-sealing-and-chip-sealing.html">Crack Sealing and Chip Sealing</a></li><li><a href="environmental-impact-of-preservation-treatments.html">Environmental Impact of Preservation Treatments</a></li><li><a href="hot-in-place-recycling-process.html">Hot In-Place Recycling Process</a></li><li><a href="ultra-thin-bonded-wearing-course-application.html">Ultra-Thin Bonded Wearing Course Application</a></li></ul></details></li></ul></details></li><li><a href="material-testing-methods.html">LTPP Laboratory Test Methods for Pavement Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binder-characterization.html">Laboratory Characterization of Asphalt Binders</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binder-rheological-testing.html">Asphalt Binder Rheological Testing</a></li><li><a href="asphalt-cement-recovery-and-testing.html">Asphalt Cement Recovery and Testing</a></li><li><a href="asphalt-viscosity-measurement.html">Asphalt Viscosity Measurement</a></li></ul></details></li><li><a href="seal-and-sealant-material-testing.html">Seal and Sealant Material Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="emulsified-asphalt-testing-procedures.html">Emulsified Asphalt Testing Procedures</a></li><li><a href="joint-sealant-evaluation-protocol.html">Joint Sealant Evaluation Protocol</a></li><li><a href="slurry-seal-testing-procedures.html">Slurry Seal Testing Procedures</a></li></ul></details></li><li><a href="aggregate-sieve-analysis-and-specific-gravity-testing.html">Aggregate Sieve Analysis and Specific Gravity Testing</a></li><li><a href="environmental-control-in-specimen-testing.html">Environmental Control in Specimen Testing</a></li><li><a href="pavement-material-sampling-and-testing.html">Pavement Material Sampling and Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="aggregate-sample-separation-protocol.html">Aggregate Sample Separation Protocol</a></li><li><a href="ltpp-subgrade-and-base-material-testing.html">LTPP Subgrade and Base Material Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-specimen-dimensional-reporting.html">LTPP Specimen Dimensional Reporting</a></li></ul></details></li><li><a href="mold-usage-in-testing-procedures.html">Mold Usage in Testing Procedures</a></li><li><a href="permeability-testing-of-unbound-granular-layers.html">Permeability Testing of Unbound Granular Layers</a></li></ul></details></li><li><a href="standardized-asphalt-concrete-testing-procedures.html">Standardized Asphalt Concrete Testing Procedures</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="resilient-modulus-testing.html">Resilient Modulus, Creep Compliance and Indirect Tensile Strength Testing of Asphalt Concrete (LTPP P07)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="mechanical-testing-data-organization-and-analysis.html">Mechanical Test Data Files and Deformation Analysis (LTPP P07)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-testing-data-file-standards.html">Asphalt Testing Data File Standards</a></li><li><a href="body-deformation-regression-analysis.html">Body Deformation Regression Analysis</a></li><li><a href="cycle-deformation-normalization.html">Cycle Deformation Normalization</a></li><li><a href="data-averaging-for-deformation-analysis.html">Data Averaging for Deformation Analysis</a></li><li><a href="subscript-convention-for-specimen-and-cycle-numbers.html">Subscript Convention for Specimen and Cycle Numbers</a></li></ul></details></li><li><a href="axial-load-measurement.html">Axial Load Measurement</a></li><li><a href="creep-testing-load-application.html">Creep Testing Load Application</a></li><li><a href="indirect-tensile-strength-calculation.html">Indirect Tensile Strength Calculation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="failure-load-determination.html">Failure Load Determination</a></li></ul></details></li></ul></details></li><li><a href="asphalt-concrete-testing-protocols.html">Asphalt Concrete Testing Protocols</a></li><li><a href="test-specimen-preparation.html">Test Specimen Preparation</a></li><li><a href="water-absorption-testing.html">Water Absorption Testing</a></li></ul></details></li><li><a href="standardized-concrete-testing-methods.html">Standardized Concrete Testing Methods</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="portland-cement-testing-protocols.html">Portland Cement Testing Protocols</a></li></ul></details></li></ul></details></li><li><a href="pavement-material-analysis-quality-control.html">Pavement Material Analysis Quality Control</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-test-assignment-and-protocol-usage.html">LTPP Test Assignment and Protocol Usage</a></li><li><a href="ltpp-test-documentation-and-reporting.html">LTPP Test Documentation and Reporting</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-laboratory-data-reporting.html">LTPP Laboratory Data Reporting</a></li><li><a href="sample-identification-and-test-documentation.html">Sample Identification and Test Documentation</a></li><li><a href="si-unit-expression-method.html">SI Unit Expression Method</a></li></ul></details></li><li><a href="pavement-layer-structure-analysis.html">Pavement Layer Structure Analysis</a></li><li><a href="sample-receipt-and-inspection-details.html">Sample Receipt and Inspection Details</a></li></ul></details></li><li><a href="sustainability-in-pavement-design.html">Sustainability in Pavement Design</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-reflectivity-impact-on-thermal-performance.html">Pavement Reflectivity Impact on Thermal Performance</a></li><li><a href="pavement-structural-responsiveness-and-fuel-efficiency.html">Pavement Structural Responsiveness and Fuel Efficiency</a></li><li><a href="permeable-pavement-stormwater-management.html">Permeable Pavement Stormwater Management</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="porous-pavement-structural-advantages.html">Porous Pavement Structural Advantages</a></li></ul></details></li></ul></details></li><li><a href="sustainability-in-pavement-life-cycle.html">Sustainability in Pavement Life Cycle</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-sustainability-practices.html">Pavement Sustainability Practices</a></li><li><a href="sustainability-measurement-and-risk-assessment.html">Sustainability Measurement and Risk Assessment</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-cost-analysis.html">Life-Cycle Cost Analysis</a></li><li><a href="pavement-life-cycle-assessment-frameworks.html">Pavement Life Cycle Assessment Frameworks</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="environmental-impact-allocation-in-pavement-systems.html" class="active" aria-current="page">Environmental Impact Allocation in Pavement Systems</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-material-benefit-allocation.html">Recycled Material Benefit Allocation</a></li></ul></details></li></ul></details></li><li><a href="sustainable-pavement-life-cycle-analysis.html">Sustainable Pavement Life Cycle Analysis</a></li></ul></details></li></ul></details></li></ul></details></li></ul>
+</nav>
+<main class="content" id="content" tabindex="-1">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">All concepts</a><span class="crumb-sep">›</span><a href="fhwa-asphalt-pavement-guides.html">FHWA Asphalt Pavement Guides (Sustainability, Recycled Tire Rubber, LTPP Laboratory Testing)</a><span class="crumb-sep">›</span><a href="sustainability-in-pavement-life-cycle.html">Sustainability in Pavement Life Cycle</a><span class="crumb-sep">›</span><a href="sustainability-measurement-and-risk-assessment.html">Sustainability Measurement and Risk Assessment</a><span class="crumb-sep">›</span><a href="pavement-life-cycle-assessment-frameworks.html">Pavement Life Cycle Assessment Frameworks</a><span class="crumb-sep">›</span><span class="crumb-current">Environmental Impact Allocation in Pavement Systems</span></nav>
+<article><h1>Environmental Impact Allocation in Pavement Systems</h1>
+<div class="meta"><div class="part-of">Part of: <a href="pavement-life-cycle-assessment-frameworks.html">Pavement Life Cycle Assessment Frameworks</a> <span class="edge edge-taxonomic" title="Environmental Impact Allocation in Pavement Systems is a topic under Pavement Life Cycle Assessment Frameworks.">is-subtopic-of</span></div><div class="edge-reading">Environmental Impact Allocation in Pavement Systems is a topic under Pavement Life Cycle Assessment Frameworks.</div><div><a class="tag" href="index.html?q=life-cycle-assessment">life-cycle-assessment</a><a class="tag" href="index.html?q=pavement-systems">pavement-systems</a><a class="tag" href="index.html?q=environmental-impact">environmental-impact</a><a class="tag" href="index.html?q=allocation-methods">allocation-methods</a><a class="tag" href="index.html?q=lca-phases">lca-phases</a></div><div>Created 2026-11-23 · Updated 2026-11-30</div></div>
+<p>Environmental impact allocation in pavement systems is a cradle‑to‑grave life‑cycle assessment (LCA) approach that distributes the environmental burdens of material extraction, production, service, and end‑of‑life among the multiple co‑products, recycled contents and service phases of a pavement [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. Its purpose is to steer material selection, design, construction, maintenance and recycling decisions toward the lowest overall environmental impact while ensuring fairness, avoiding double‑counting, and providing a transparent, physically or economically justified basis—such as mass, energy content or market value—applied consistently across all life‑cycle stages [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. The method works by defining LCA goals and scope, compiling inventory data, assessing impacts, and interpreting results to identify the most influential stages, then selecting and documenting an allocation rule that reflects the physical or economic reality of the flows and testing its influence through sensitivity analysis and ISO‑mandated reporting [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>].</p>
+<!-- HIER-DIAGRAM:START -->
+<p><a href="https://highways.dot.gov">FHWA</a> asphalt pavement guides covering <strong>“Environmental Impact Allocation in Pavement Systems”</strong> also include the following subtopics: <a href="recycled-material-benefit-allocation.html">Recycled Material Benefit Allocation</a>.</p>
+<figure class="hier-diagram">
+  <svg class="hd" viewBox="0 0 242 192" width="242" height="192" role="group" aria-label="Concept map: Environmental Impact Allocation in Pavement Systems and its subtopics" xmlns="http://www.w3.org/2000/svg">
+    <g class="hd-hub"><rect x="16" y="16" width="210" height="48" rx="6"/><text class="hd-hub-label" text-anchor="middle" dominant-baseline="central" font-size="14"><tspan x="121" y="32">Environmental Impact</tspan> <tspan x="121" y="48">Allocation in Pavement…</tspan></text></g>
+    <path class="hd-edge" d="M121 64 V 96 H 121 V 128"/>
+    <g class="hd-child" data-slug="recycled-material-benefit-allocation" data-desc="Recycled Material Benefit Allocation is a quantitative framework applied to closed‑loop pavement systems that assigns environmental credits and economic costs to reclaimed asphalt pavement or…"><title>Recycled Material Benefit Allocation is a quantitative framework applied to closed‑loop pavement systems that assigns environmental credits and economic costs to reclaimed asphalt pavement or…</title><a href="recycled-material-benefit-allocation.html"><rect x="46" y="128" width="150" height="48" rx="6"/><text class="hd-child-label" text-anchor="middle" dominant-baseline="central" font-size="13"><tspan x="121" y="144">Recycled Material</tspan> <tspan x="121" y="160">Benefit Allocation</tspan></text></a></g>
+  </svg>
+</figure>
+<!-- HIER-DIAGRAM:END -->
+
+<p>Environmental Impact Allocation in Pavement Systems incorporates <a href="recycled-material-benefit-allocation.html">Recycled Material Benefit Allocation</a> as a quantitative framework that assigns environmental credits and economic costs to reclaimed asphalt pavement or recycled concrete aggregate when reused in new or rehabilitated surfaces. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>] The allocation applies ISO 14044-compliant rules such as cut-off, substitution, or a 50/50 split to ensure recycling benefits are not double-counted while evaluating alternatives based on life-cycle inventories, transport distances, and functional performance. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+
+<nav class="page-toc" aria-label="On this page"><p class="page-toc-title">Contents</p><ul><li><a href="#purpose-and-decision-context">Purpose and decision context</a></li><li><a href="#scope-and-applicability">Scope and applicability</a></li><li><a href="#information-needs">Information needs</a></li><li><a href="#alternatives">Alternatives</a></li><li><a href="#decision-criteria">Decision criteria</a></li><li><a href="#analysis-methods-and-tools">Analysis methods and tools</a></li><li><a href="#stakeholders-and-constraints">Stakeholders and constraints</a></li><li><a href="#timing-and-implementation">Timing and implementation</a></li><li><a href="#outcomes-and-follow-up">Outcomes and follow-up</a></li><li><a href="#related-concepts">Related Concepts</a></li></ul></nav>
+<details class="sources-toggle"><summary>Sources (1)</summary><div class="sources-body"><a href="#ref-1">Towards Sustainable Pavement Systems: A Reference Document (2015)</a></div></details>
+<details class="subconcepts-toggle"><summary>Sub-concepts (1)</summary><div class="subconcepts-body"><a href="recycled-material-benefit-allocation.html">Recycled Material Benefit Allocation</a></div></details>
+<h2 id="purpose-and-decision-context">Purpose and decision context</h2>
+<p>Environmental impact allocation in pavement systems is intended to support the decision of selecting the most appropriate LCA allocation method for assigning burdens among the various co‑products, recycled contents and service phases of a pavement, thereby guiding choices of materials, design alternatives, construction and maintenance processes, and end‑of‑life strategies that will achieve the lowest overall environmental burden. By conducting a full life‑cycle assessment—defining goals and scope, compiling inventory data, assessing impacts, and interpreting results—stakeholders can identify the life‑cycle stages and impact categories where improvements are most effective, evaluate trade‑offs, and justify the allocation basis (mass, energy, or economic value) that best reflects the physical or economic reality of the outputs. The allocation approach may be mass‑based, economic‑value‑based, or a hybrid that combines both, and it must be applied consistently across production steps, recycling operations, and substitution credits while avoiding double‑counting and ensuring fairness. The decision is further constrained by methodological considerations such as realistic pavement service lives of 50–75 years and the need for transparent reporting and sensitivity analysis to demonstrate how the chosen allocation influences the overall LCA conclusions. Ultimately, the allocation framework directs manufacturers, governments and other decision‑makers toward actions, strategies and design selections that reduce emissions, resource use and other environmental impacts throughout the pavement’s cradle‑to‑grave life cycle. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 48–418)</small></p>
+<p>Environmental impact allocation in pavement systems exists to meet the fundamental need for a systematic, life‑cycle perspective that can identify, quantify, and fairly distribute the environmental burdens associated with pavement construction, service, and end‑of‑life. Because pavement production generates multiple co‑products—such as refinery outputs, recycled aggregates, and other by‑products—allocation of shared inputs and emissions must be performed in a transparent and justified manner. The allocation basis may be mass, energy content, economic value, or a hybrid combination of these, and the choice of basis can shift calculated impacts by as much as 25 percent, making accurate allocation essential for reliable assessments. By linking allocation to the physical properties of outgoing (or incoming) flows, the method ensures that credits for secondary or recycled materials are correctly applied, that waste versus product status is consistently defined, and that double‑counting is avoided. The overarching performance goal is to provide fairness across industries, incentivize practices that reduce environmental impact, and supply decision‑makers in industry, government, and non‑governmental organizations with credible information for strategic planning, product design, eco‑labeling, and environmental product declarations. Good practice requires clear justification of the allocation parameter, transparent reporting, and sensitivity analyses to confirm that the allocation choice does not unduly bias overall LCA conclusions. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 48–418)</small></p>
+<h2 id="scope-and-applicability">Scope and applicability</h2>
+<p>Allocation is considered relevant for any pavement project because every element of the pavement life‑cycle can be subject to it; the discussion specifically highlights material sourcing and the recycling that occurs at the end of a pavement’s service life, implying that allocation can be applied at any stage where materials are produced, used or reclaimed, regardless of the project’s type or the asset’s condition. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (p. 415)</small></p>
+<p>Environmental impact allocation through life‑cycle assessment should be set aside whenever the context of the study calls for a broader regulatory or policy analysis, such as projects that must comply with NEPA and require an Environmental Impact Statement or a risk assessment to evaluate significant prospective impacts and alternative actions. In those situations the detailed, alternatives‑focused approach of an EIS outweighs the more product‑oriented focus of LCA. Allocation is also unnecessary when the LCA model can be restructured so that each process belongs entirely to a single co‑product or when the system boundary can be expanded to include the otherwise allocated flows. By treating the co‑product as displacing an equivalent market product—known as system expansion—allocation can be avoided, a practice that is especially favored in consequential LCA. ISO standards further require a sensitivity analysis; if that analysis shows that avoiding allocation does not materially change the results, the non‑allocation route is preferred. Allocation becomes inappropriate when the material in question is a true waste with no positive economic value, because all environmental burdens should remain with the producing life cycle and the receiving pavement should be treated merely as a waste‑treatment step. Likewise, allocation models that invoke endless recycling loops or assign credits that extend beyond the realistic 50‑ to 75‑year service life of a pavement are considered poor practice; a single‑life‑cycle approach without speculative future credits is preferred. When substitution credits are employed, they must be applied consistently with the receiving system to avoid double counting, and if such consistency cannot be assured a more conservative, credit‑free allocation should be used. Finally, allocation is only worthwhile when a physically‑based relationship—such as chemical composition for landfill or incineration—can meaningfully differentiate the flows. For most pavement materials, which are essentially inert and have negligible economic value for energy recovery, detailed allocation based on physical properties does not affect the LCA outcome, and a simpler mass‑based or no‑allocation method is more appropriate. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 407–418)</small></p>
+<h2 id="information-needs">Information needs</h2>
+<p>Environmental impact allocation for pavement systems depends primarily on detailed material‑flow information rather than on site‑specific, traffic, or stakeholder data. The allocation model must quantify the mass of each refinery co‑product and capture its economic value or fuel content, together with the specific refinery processes that are common to or unique for the asphalt binder. It also requires data on the extraction and transport of the crude feedstock, which are shared among all products derived from the crude. When recycled or secondary materials are used, the analysis must record the monetary value of the waste stream, any negative costs such as acceptance or disposal fees, and the price obtained after processing, because these cost figures determine whether the material is treated as a waste or a co‑product and dictate the assignment of production and handling impacts. Information on the processing steps, transportation of the material, and any substitution credits for avoided primary material production is also needed to model the allocation correctly. In addition, the allocation should reflect the physical characteristics of the material streams entering each process; the preferred basis is the actual physical properties, and where a relationship more appropriate than simple mass exists—such as the chemical composition of a waste—should be used to allocate emissions. However, because most pavement materials are inert, detailed chemical or compositional data often have little influence on the allocation outcomes. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 74–418)</small></p>
+<h2 id="alternatives">Alternatives</h2>
+<p>When allocating the environmental burdens of pavement systems, analysts should compare a suite of feasible approaches that differ in how they apportion impacts among co‑products and recycled streams. The most common baseline is a pure mass‑based split, which distributes burdens in proportion to the weight of each output across all stages of the life cycle, from raw material extraction through refinery processing to asphalt mixing. An alternative is a pure economic‑value split, which assigns shares according to market prices of the co‑products, reflecting the business driver behind material flows. A hybrid method can be employed, using mass‑based allocation for some processes—such as the early stages of crude extraction and transport—while applying economic‑value allocation for later stages like asphalt production, thereby capturing the strengths of both metrics. Subdivision‑plus‑allocation techniques go further by first separating the production system into distinct subprocesses that can be wholly assigned to a single co‑product before applying either a mass or economic split, which can be especially useful when the physical and economic characteristics of outputs diverge. System expansion, also known as displacement or substitution, offers a way to avoid allocation altogether by expanding the system boundaries to include the avoided production of the displaced material, though this requires careful alignment with the receiving product’s system model. When allocation cannot be avoided, a rule‑based approach—choosing among mass, energy content, or economic value—must be justified, documented transparently, and tested for its influence on results. Specific to recycling, a strict conservative approach assigns all recycling and transport activities to the pavement that incorporates the recycled material while keeping the original product’s production burden within its own life cycle. If the waste stream possesses market value, it may be treated as a co‑product and allocated accordingly, or a substitution‑credit method can be applied to credit the avoided primary material production, provided the crediting is consistent with the receiving system. Finally, a multi‑life‑cycle modeling option can be used to capture repeated recycling benefits, but it should be applied cautiously because it can extend the modeled horizon beyond realistic human time scales and risk double‑counting. Comparing these alternatives—through sensitivity analyses that examine how each allocation choice reshapes impact scores—enables practitioners to select the method that best aligns with ISO‑defined goals such as incentivizing impact reduction, preventing double‑counting, and ensuring fairness and transparency. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 74–418)</small></p>
+<h2 id="decision-criteria">Decision criteria</h2>
+<p>The decision on how to allocate environmental impacts in pavement systems should be governed chiefly by sustainability – that is, by the goal of minimizing the life‑cycle environmental burden of the pavement.  LCA is employed to pinpoint opportunities for improving environmental performance, to guide decision makers, and to select indicators that reflect system‑wide effects, so the allocation framework must prioritize the reduction of impacts rather than safety, performance, cost, durability, schedule, accessibility, or public impact.  Within that sustainability‑driven context, the practical rule for apportioning burdens is to use the economic value of co‑products when a waste stream acquires a positive market value, allocating the associated production impacts to the receiving life cycle and applying substitution credits only when justified.  However, this economic‑value approach must be substantiated by a physical basis—mass or energy content—whenever a clear physicochemical relationship exists, because allocation based on such properties is the preferred method for reflecting the true share of environmental loads.  The allocation method must also avoid double‑counting, ensure fairness across industries, and be transparent so that all stakeholders can understand how the allocation influences the results.  In sum, sustainability is the controlling criterion, with cost/economic value serving as an operational mechanism that is applied only when it aligns with a physically justified share of the environmental load. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 407–418)</small></p>
+<p>The weighting of competing criteria for allocating environmental impacts in pavement systems should follow a hierarchical approach that first reflects the magnitude of the impacts identified by the life‑cycle assessment. Criteria linked to the life‑cycle stages or impact categories that contribute the greatest share of the total burden receive the highest priority, because directing improvement efforts toward those streams yields the largest overall benefit. Once the most significant impacts are addressed, the allocation scheme must ensure that no credit or burden is counted twice and that no important flow is omitted; this safeguard preserves the integrity of the inventory. After the technical soundness is secured, the method should aim for equity among the various material and energy exchanges that occur across industries, using allocation bases that mirror the actual physical relationships of the co‑products. Accordingly, the preferred bases are mass, energy content, or other physicochemical properties of the outgoing or incoming streams; only when a clear business justification exists should economic value be employed, and such a choice must be explicitly documented and tested. Transparency is the final pillar: the rationale for each weighting, the chosen allocation bases, and the results of any sensitivity analyses required by ISO 14044 must be disclosed so that all stakeholders can understand how the allocation influences the LCA outcomes. Where possible, allocation should be avoided by subdividing or expanding the system boundary, but when allocation is unavoidable the hierarchy—impact relevance, avoidance of double‑counting, fairness through physical‑property bases, optional economic allocation with justification, and full transparency—guides the weighting of the competing criteria. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 48–418)</small></p>
+<h2 id="analysis-methods-and-tools">Analysis methods and tools</h2>
+<p>The Environmental Impact Allocation approach relies on Life Cycle Assessment (LCA) as its core evaluation tool, providing a systematic, cradle‑to‑grave quantification of environmental impacts. While LCA is the primary method, the text notes that other assessment techniques such as environmental impact statements (EIS) or risk assessments can be employed when they are more suitable for a given situation. No other tools such as condition ratings, decision trees, life‑cycle cost analysis, or benefit‑cost analysis are mentioned. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 407–408)</small></p>
+<p>The outcomes of life‑cycle‑assessment based environmental impact allocation for pavement systems rest on a series of interrelated assumptions that together generate considerable uncertainty. First, it is assumed that the extraction and transport stages of crude oil within a refinery are shared among all co‑produced fuels and that allocation can be applied at distinct process steps, often using a hybrid scheme that combines mass‑based partitioning for some operations with energy‑ or economic‑value‑based sharing for others. The choice of allocation basis—whether mass, energy content, chemical composition, or market value—is presumed to adequately reflect each product’s share of upstream burdens, yet the inherent arbitrariness of this partitioning, especially when subprocess interactions are ignored, means that different bases can shift assigned impacts by as much as twenty‑five percent.</p>
+<p>A second set of assumptions concerns the treatment of co‑products and waste streams. Materials that retain economic value are classified as co‑products and receive a portion of production impacts, whereas waste flows without value are assumed to be inert and to contribute minimally to emissions, an expectation that may be violated if unexpected energy recovery occurs. All processing and transportation required for reuse or recycling are charged to the receiving pavement, while the original material retains its production burdens, and the modeling of repeated recycling cycles—sometimes extending beyond realistic service‑life horizons of fifty to seventy‑five years—adds further uncertainty.</p>
+<p>Guiding principles for allocation are also embedded as assumptions: the rules should incentivize practices that lower environmental impact, prevent double counting or omission of key inputs and outputs, ensure fairness across industries, and be transparent to stakeholders. International standards such as ISO 14044 presuppose that a sensitivity analysis will be performed to reveal how alternative allocation choices affect results, acknowledging that the decision to avoid allocation through process subdivision or system expansion versus applying direct allocation introduces methodological uncertainty. The complex and contentious nature of allocation, compounded by the wide variety of pavement processes and the substantial recycling involved, makes the final impact figures highly sensitive to these underlying assumptions. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 74–418)</small></p>
+<h2 id="stakeholders-and-constraints">Stakeholders and constraints</h2>
+<p>The allocation process starts with LCA practitioners who compile the life‑cycle inventory and calculate impact results, providing the technical input that defines the allocation rules and the consensus criteria for a fair, transparent assignment of environmental burdens. These practitioners work with other stakeholders to shape the criteria that aim to incentivize practices that reduce environmental impact. The Program Operator, which owns the Product Category Rule that specifies the format of the Environmental Product Declaration, reviews the LCA data and, after an independent third‑party verification confirms that the LCA complies with the PCR, makes the final decision and issues the approved EPD. Ultimately, the decision‑makers representing industry, government agencies, and non‑governmental organizations receive the LCA findings, use them to set priorities, select design alternatives, and formally approve the allocation approach. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 407–416)</small></p>
+<p>The selection of an allocation approach for pavement‑system environmental impacts is bounded primarily by the ISO 2006 Life‑Cycle Assessment standard, which establishes the overall LCA methodology, defines the system boundaries from raw‑material acquisition through disposal, and specifies the data requirements, allocation principles and performance thresholds that any analysis must meet. In addition, the hierarchy for assigning environmental flows set out in ISO 14040 must be followed, and ISO 14044 obliges practitioners to conduct sensitivity analyses on the chosen allocation rule, to ensure that double counting is avoided and that results remain transparent and comparable, particularly when a system boundary is crossed such as the reuse of recycled pavement material. The Product Category Rule adopted by the program operator further constrains the process by mandating the format of the Environmental Product Declaration, requiring third‑party verification, and tying the allocation method to the PCR specifications. Beyond standards, the National Environmental Policy Act imposes a policy constraint: when a pavement project is judged to have significant prospective impacts, NEPA requires the preparation of an Environmental Impact Statement, which can supersede or be required in addition to an LCA and therefore limits the circumstances under which an LCA‑based allocation may be employed. No specific permitting, funding, or design requirements are identified beyond these standards and the NEPA policy. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 48–416)</small></p>
+<h2 id="timing-and-implementation">Timing and implementation</h2>
+<p>The allocation decision should be made at the point the LCA model crosses a production‑system boundary—such as when a pavement’s service life ends and its material is recycled into a new system—so that allocation rules are applied before the inventory and impact‑assessment phases. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 415–416)</small></p>
+<p>Action is required whenever the LCA model encounters a transition that moves the analysis across a production‑system boundary. The most common of these transitions occur at the moment a pavement reaches the end of its service life and its constituent material is reclaimed for reuse; at that point the recycled material must be allocated to the new life‑cycle so that the environmental burdens are not counted twice and the incentive to select low‑impact recycling pathways is preserved. Similar allocation is needed whenever a manufacturing step yields more than one output, such as when a process creates a co‑product alongside the primary pavement material, or when waste‑treatment operations introduce streams that contain several inputs. In each of these cases allocation is applied because system expansion or substitution cannot remove the boundary crossing and the physical reality of the flows must be reflected. A second set of triggers is defined by the economic value of a waste stream. When a material that would otherwise be treated as waste gains a positive market value, the LCA must reclassify it as a co‑product and allocate the associated production impacts between the original producing life‑cycle and the receiving life‑cycle that uses the newly valuable product. The allocation is based on the difference between the negative cost assigned to the waste‑generating life‑cycle and the positive value assigned to the life‑cycle that consumes the co‑product. If the waste retains a negative cost and never acquires a market value, all of the environmental burdens remain assigned to the producing life‑cycle, and no allocation is triggered. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 415–418)</small></p>
+<h2 id="outcomes-and-follow-up">Outcomes and follow-up</h2>
+<p>Success in allocating environmental impacts for pavement systems is realized when the allocation framework consistently drives the adoption of lower‑impact practices, eliminates any double counting or omission of significant inputs and outputs, treats all industries with equitable fairness, and operates with full transparency for every stakeholder. This outcome is achieved only when the allocation rationale is anchored in a physical‑property basis—such as mass or energy content—or, where appropriate, a well‑documented economic basis, and the justification, data sources, and methodology are reported openly. The allocation’s influence on the overall life‑cycle results must be explicitly quantified, and a sensitivity analysis required by ISO standards must demonstrate how alternative allocation rules would alter those results. Moreover, an independent third‑party verification of the life‑cycle assessment and its Environmental Product Declaration, performed against the applicable Product Category Rule, must confirm compliance before the program operator formally issues the EPD. Progress toward these criteria is measured by conducting the mandated sensitivity analyses, auditing allocation data for any double‑counted or missing flows, evaluating the equity of the allocation across sectors, and reviewing the documented methodology to ensure it can be understood and scrutinized by all parties. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 415–418)</small></p>
+<p>To ensure that the outcomes of an LCA that allocates environmental impacts in pavement systems are reliable and can guide subsequent decisions, the results should first be anchored to an industry‑accepted Product Category Rule (PCR). The LCA is prepared in accordance with that PCR and the resulting Environmental Product Declaration (EPD) is then subjected to verification by an independent third party; the verification record becomes the documented baseline for the project. In parallel, ISO 14044 requires that a sensitivity analysis be carried out on the allocation rules, examining how alternative allocation bases such as mass, energy content, or economic value modify the impact totals. The analysis must be recorded together with a clear, objective justification for the selected allocation parameter and a transparent description of the allocation method. By systematically comparing the outcomes of different allocation schemes and noting the magnitude of change, practitioners can identify which assumptions exert the greatest influence on the results. The documented findings—including the baseline EPD, the sensitivity outcomes, and the rationale for the allocation choices—are then fed back into the definition of allocation criteria and the delineation of system boundaries for later pavement projects, thereby steering material selection, design, and construction practices toward lower environmental burdens while maintaining fairness and avoiding double counting. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 415–417)</small></p>
+<h2 id="related-concepts">Related Concepts</h2>
+<ul>
+<li><a href="recycled-material-benefit-allocation.html">Recycled Material Benefit Allocation</a></li>
+</ul>
+<section class="references" aria-labelledby="references-heading">
+<h2 id="references-heading">References</h2>
+<ol>
+<li id="ref-1">T. J. Van Dam, J. T. Harvey, S. T. Muench, K. D. Smith, M. B. Snyder, I. L. Al-Qadi, H. Ozer, J. Meijer, P. V. Ram, J. R. Roesler, and A. Kendall, &quot;Towards Sustainable Pavement Systems: A Reference Document,&quot; Applied Pavement Technology, Inc., Rep. FHWA-HIF-15-002, 2015.</li>
+</ol>
+</section></article>
+<style>
+/* FR-MH-D.3: hierarchy concept-map diagram (md->html reverse builder; per-page inject) */
+figure.hier-diagram { overflow-x: auto; margin: 1.5rem 0; }
+svg.hd { max-width: 100%; height: auto; display: block; margin-inline: auto;
+  font: 500 13px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+svg.hd text { text-anchor: middle; dominant-baseline: middle; }
+svg.hd .hd-hub rect { fill: var(--accent); stroke: var(--accent); }
+svg.hd .hd-hub text { fill: var(--bg); }
+svg.hd .hd-child rect { fill: var(--chip); stroke: var(--border); stroke-width: 1; }
+svg.hd .hd-child text { fill: var(--fg); }
+svg.hd .hd-edge { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+svg.hd .hd-stub { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 3 3; }
+svg.hd .hd-child { cursor: pointer; }
+svg.hd .hd-child a rect { transition: fill .12s ease, stroke .12s ease; }
+svg.hd .hd-child:hover rect,
+svg.hd .hd-child a:focus rect,
+svg.hd .hd-child a:focus-visible rect { fill: var(--chip); stroke: var(--link); stroke-width: 2; }
+.hd-tooltip { position: fixed; z-index: 10000; max-width: 22rem; padding: .45rem .7rem;
+  background: var(--fg); color: var(--bg); border: 1px solid var(--border); border-radius: 6px;
+  font-size: .8rem; line-height: 1.4; pointer-events: none; opacity: 0; visibility: hidden;
+  transition: opacity .12s ease; box-shadow: 0 3px 12px rgba(0, 0, 0, .28); }
+.hd-tooltip.hd-tooltip-show { opacity: 1; visibility: visible; }
+</style>
+<script>
+(function () {
+  var tip = null;
+  function ensureTip() {
+    if (!tip) {
+      tip = document.createElement("div");
+      tip.className = "hd-tooltip";
+      tip.setAttribute("role", "tooltip");
+      document.body.appendChild(tip);
+    }
+    return tip;
+  }
+  function show(node) {
+    var desc = node.getAttribute("data-desc");
+    if (!desc) return;
+    var t = ensureTip();
+    t.textContent = desc;
+    var r = node.getBoundingClientRect();
+    t.style.left = Math.max(8, Math.round(r.left)) + "px";
+    t.style.top = Math.round(r.bottom + 8) + "px";
+    t.classList.add("hd-tooltip-show");
+  }
+  function hide() { if (tip) tip.classList.remove("hd-tooltip-show"); }
+  var nodes = document.querySelectorAll(".hd-child");
+  for (var i = 0; i < nodes.length; i++) {
+    (function (node) {
+      node.addEventListener("mouseenter", function () { show(node); });
+      node.addEventListener("mouseleave", hide);
+      var focusTarget = node.querySelector("a") || node;
+      focusTarget.addEventListener("focus", function () { show(node); });
+      focusTarget.addEventListener("blur", hide);
+    })(nodes[i]);
+  }
+})();
+</script>
+<div id="uc-banner" role="status" title="This page is still being built and may change."><span aria-hidden="true">🚧</span> Under construction</div>
+</main>
+</div>
+<div id="lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="lb-cap"><button class="lb-close" aria-label="Close">×</button><img alt=""><div class="lb-cap" id="lb-cap"></div></div>
+<script>
+(function () {
+  var toggle = document.getElementById('navToggle');
+  var sidebar = document.getElementById('sidebar');
+  var mobile = window.matchMedia('(max-width: 760px)');
+  function setInert() { if (sidebar) { if (mobile.matches && !sidebar.classList.contains('open')) { sidebar.setAttribute('inert', ''); } else { sidebar.removeAttribute('inert'); } } }
+  setInert();
+  if (mobile.addEventListener) mobile.addEventListener('change', setInert);
+  if (toggle && sidebar) {
+    toggle.addEventListener('click', function () {
+      var open = sidebar.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        sidebar.removeAttribute('inert');
+        var first = sidebar.querySelector('input, a, summary');
+        if (first) first.focus();
+      } else {
+        setInert();
+        toggle.focus();
+      }
+    });
+    sidebar.addEventListener('click', function (e) {
+      if (e.target.closest('a') && mobile.matches) {
+        sidebar.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+        setInert();
+      }
+    });
+  }
+  var filter = document.getElementById('filter');
+  var tree = document.getElementById('tree');
+  if (filter && tree) {
+    var snapshot = new Set();
+    tree.querySelectorAll('details').forEach(function (d) { if (d.hasAttribute('open')) snapshot.add(d); });
+    filter.addEventListener('input', function () {
+      var q = filter.value.trim().toLowerCase();
+      var items = tree.querySelectorAll('li');
+      if (!q) {
+        items.forEach(function (li) { li.hidden = false; });
+        tree.querySelectorAll('details').forEach(function (d) { d.open = snapshot.has(d); });
+        return;
+      }
+      items.forEach(function (li) { li.hidden = true; });
+      tree.querySelectorAll('li > a').forEach(function (a) {
+        if (a.textContent.toLowerCase().indexOf(q) === -1) return;
+        var li = a.parentElement;
+        li.hidden = false;
+        var p = li.parentElement;
+        while (p && p !== tree) {
+          if (p.tagName === 'LI') p.hidden = false;
+          if (p.tagName === 'DETAILS') p.open = true;
+          p = p.parentElement;
+        }
+      });
+    });
+  }
+})();
+</script>
+<script>
+(function () {
+  var lb, img, cap, closeBtn, opener;
+  function capFor(el) { var f = el.closest('figure'), fc = f && f.querySelector('figcaption');
+    var p = el.closest('p'), em = p && p.querySelector('em');
+    return (fc ? fc.textContent.trim().replace(/\s*\[\d+\]$/, '') : '')
+      || (em ? em.textContent.trim() : '') || el.getAttribute('alt') || ''; }
+  function openLb(el, btn) { if (!lb) return; opener = btn; img.setAttribute('src', el.getAttribute('src'));
+    var c = capFor(el); img.setAttribute('alt', c); cap.textContent = c;
+    cap.style.display = c ? '' : 'none';
+    lb.classList.add('open'); lb.setAttribute('aria-hidden', 'false'); closeBtn.focus(); }
+  function closeLb() { if (!lb || !lb.classList.contains('open')) return; lb.classList.remove('open');
+    lb.setAttribute('aria-hidden', 'true'); img.removeAttribute('src');
+    if (opener) { opener.focus(); opener = null; } }
+  document.addEventListener('DOMContentLoaded', function () {
+    lb = document.getElementById('lightbox'); if (!lb) return;
+    img = lb.querySelector('img'); cap = lb.querySelector('.lb-cap'); closeBtn = lb.querySelector('.lb-close');
+    lb.addEventListener('click', closeLb);
+    document.querySelectorAll('article img').forEach(function (el) {
+      var c = capFor(el), btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'lb-open'; btn.textContent = 'Enlarge figure';
+      btn.setAttribute('aria-label', c ? 'Enlarge figure: ' + c : 'Enlarge figure');
+      el.insertAdjacentElement('afterend', btn);
+      btn.addEventListener('click', function () { openLb(el, btn); });
+      el.addEventListener('click', function () { openLb(el, btn); });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!lb.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLb();
+      else if (e.key === 'Tab') { e.preventDefault(); closeBtn.focus(); }
+    });
+  });
+})();
+</script>
+</body>
+</html>

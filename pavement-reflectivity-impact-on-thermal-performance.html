@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pavement Reflectivity Impact on Thermal Performance</title>
+<style>
+:root {
+  --bg: #ffffff;
+  --fg: #1c1c1c;
+  --ink: #1c1c1c;
+  --muted: #5b6472;
+  --sub: #5b6472;
+  --border: #e4e0da;
+  --line: #e4e0da;
+  --table-border: #8a857d;
+  --chip: #f1ede6;
+  --code: #f4f4f0;
+  --accent: #7a4a63;
+  --link: #2456c7;
+  --sidebar-bg: #23222a;
+  --sidebar-ink: #eae7e2;
+  --sidebar-sub: #9d97a8;
+  --sidebar-line: rgba(255, 255, 255, 0.1);
+  --sidebar-active: #c98fa8;
+  --sidebar-width: 300px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; padding: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+/* a11y: focus-visible (light content + dark sidebar) + skip link (FR-OB-14.1) */
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.sidebar :focus-visible { outline: 2px solid var(--sidebar-active); outline-offset: 2px; }
+.skip-link { position: absolute; left: -9999px; top: 0; background: var(--bg);
+  color: var(--link); padding: .5rem 1rem; border: 1px solid var(--border); z-index: 100; }
+.skip-link:focus { left: 0; }
+
+/* layout shell (adapted from example/00_table_of_contents.html) */
+.shell { display: flex; min-height: 100vh; }
+.sidebar { position: sticky; top: 0; align-self: flex-start; width: var(--sidebar-width);
+  flex: 0 0 var(--sidebar-width); height: 100vh; overflow-y: auto; background: var(--sidebar-bg);
+  color: var(--sidebar-ink); padding: 28px 20px 40px;
+  font-family: "Helvetica Neue", Arial, sans-serif; }
+.sidebar-head { margin-bottom: 18px; padding-bottom: 16px;
+  border-bottom: 1px solid var(--sidebar-line); }
+.brand-kicker { margin: 0 0 6px; letter-spacing: .14em; text-transform: uppercase;
+  font-size: .72rem; color: var(--sidebar-active); font-weight: 700; }
+.brand-title { margin: 0 0 8px; font-size: 1.1rem; line-height: 1.3; font-weight: 700;
+  color: var(--sidebar-ink); }
+.brand-count { margin: 0; font-size: .8rem; color: var(--sidebar-sub); }
+.sidebar-filter { width: 100%; padding: .5rem .7rem; margin: 0 0 16px; font: inherit;
+  font-size: .85rem; color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--sidebar-line); border-radius: 6px; }
+.sidebar-filter::placeholder { color: var(--sidebar-sub); }
+.content { flex: 1 1 auto; min-width: 0; padding: 48px 56px 120px; max-width: none; }
+.nav-toggle { display: none; }
+
+/* sidebar hierarchy tree: native <details>, indent capped for 375px (FR-OB-6.4) */
+.tree, .tree ul { list-style: none; margin: 0; padding: 0; }
+.tree li { padding: 1px 0; }
+.tree ul { margin-left: .3rem; padding-left: .6rem; border-left: 1px solid var(--sidebar-line); }
+.tree a { display: inline-block; color: var(--sidebar-sub); text-decoration: none;
+  padding: 3px 6px; border-radius: 5px; overflow-wrap: break-word; word-break: break-word; }
+.tree a:hover { color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06); }
+.tree a.active { color: var(--sidebar-ink); font-weight: 700;
+  border-left: 3px solid var(--sidebar-active); padding-left: 6px;
+  background: rgba(201, 143, 168, 0.16); }
+.tree details { display: inline; }
+.tree summary { list-style: none; cursor: pointer; color: var(--sidebar-sub);
+  user-select: none; padding: 0 4px; display: inline-block; }
+.tree summary::-webkit-details-marker { display: none; }
+.tree details[open] > summary { color: var(--sidebar-ink); }
+.tree li[hidden] { display: none; }
+
+/* content typography */
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+/* WCAG 1.4.1 (FR-OB-14.2, amended 2026-09-29): a link in running text is underlined, not
+   marked by colour alone. `:where` keeps the rule at the weight of `a`, so `sup a` and `.tag`
+   keep their own style; nav (breadcrumb, page TOC, sidebar) is chrome. */
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)) {
+  text-decoration: underline; }
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)):hover {
+  text-decoration-thickness: 2px; }
+h1 { font-size: 1.75rem; line-height: 1.25; margin: .1em 0 .4em;
+  border-bottom: 3px solid var(--accent); padding-bottom: .35em; color: var(--ink); }
+h2 { font-size: 1.25rem; color: var(--accent); margin-top: 2rem; padding-bottom: .3rem;
+  border-bottom: 1px solid var(--border); }
+h3 { font-size: 1.05rem; color: var(--sub); }
+p, li { color: var(--ink); }
+blockquote { margin: 1rem 0; padding: .1rem 1rem; border-left: 3px solid var(--border);
+  color: var(--muted); }
+hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+code { background: var(--code); padding: .1em .35em; border-radius: 4px; font-size: .9em; }
+pre { background: var(--code); padding: .75rem 1rem; border-radius: 6px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+
+/* tables keep display:table; each sits in a focusable, named div.table-scroll region that
+   scrolls instead (FR-OB-5.1, amended 2026-09-28) */
+table { border-collapse: collapse; }
+div.table-scroll { overflow-x: auto; margin: 1rem 0; }
+div.table-scroll:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+th, td { border: 1px solid var(--table-border); padding: .35rem .65rem; text-align: left; }
+th { background: var(--chip); color: var(--fg); }
+caption { text-align: left; font-weight: 600; padding-bottom: .35rem; color: var(--fg); }
+
+/* images capped to the content column (FR-OB-3.4) */
+img { max-width: 100%; height: auto; display: block; margin: 1rem 0;
+  border: 1px solid var(--border); border-radius: 4px; }
+article img { max-width: 100%; height: auto; }
+figure { margin: 1.4em 0; }
+figcaption { font-size: .86rem; color: var(--sub); margin-top: .5em; font-style: italic; }
+
+/* concept-viewer content classes, retuned to the light content palette */
+nav { margin-bottom: 1.5rem; font-size: .9rem; }
+.muted { color: var(--muted); }
+.meta { margin: .25rem 0 1.75rem; padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--border); font-size: .85rem; color: var(--muted); }
+.meta div { margin-top: .2rem; }
+.tag { display: inline-block; background: var(--chip); border: 1px solid var(--border);
+  border-radius: 999px; padding: 0 .6em; font-size: .74rem; color: var(--muted);
+  margin: 0 .15rem .15rem 0; white-space: nowrap; }
+a.tag:hover { text-decoration: none; color: var(--fg); border-color: var(--muted); }
+.src { font-size: .78em; color: var(--muted); }
+a.src { color: var(--link); }
+.missing { color: var(--muted); border-bottom: 1px dotted var(--muted); cursor: help; }
+.breadcrumb { color: var(--muted); }
+.breadcrumb a { color: var(--link); }
+.breadcrumb .crumb-sep { margin: 0 .35em; color: var(--muted); }
+.breadcrumb .crumb-current { color: var(--fg); }
+.part-of { color: var(--muted); }
+.part-of::before { content: "\2193 "; }
+.subconcepts { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts::before { content: "\25b8 "; }
+
+/* citation rules */
+sup a { text-decoration: none; color: var(--link); }
+.references { margin-top: 2.5rem; font-size: .9rem; }
+.references li { margin: .35rem 0; overflow-wrap: anywhere; }
+.references li:target { background: var(--chip); outline: 2px solid var(--accent); }
+.page-toc { border: 1px solid var(--border); border-radius: 6px; padding: .55rem .9rem;
+  margin: 1.25rem 0 1.75rem; background: var(--chip); font-size: .9rem; }
+.page-toc-title { margin: 0 0 .3rem; font-size: .72rem; text-transform: uppercase;
+  letter-spacing: .05em; color: var(--muted); }
+.page-toc ul { margin: 0; padding-left: 1.15rem; }
+.page-toc ul ul { padding-left: 1rem; }
+.page-toc li { margin: .12rem 0; }
+.sources-toggle { margin: .2rem 0; }
+.sources-toggle > summary { cursor: pointer; color: var(--muted); }
+.sources-toggle > summary:hover { color: var(--fg); }
+.sources-body { margin-top: .35rem; }
+.subconcepts-toggle { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts-toggle > summary { cursor: pointer; }
+.subconcepts-body { margin-top: .4rem; }
+
+/* responsive: off-canvas sidebar */
+@media (max-width: 900px) {
+  .content { padding: 40px 24px 100px; max-width: 100%; }
+}
+@media (max-width: 760px) {
+  .nav-toggle { display: block; position: fixed; top: 14px; left: 14px; z-index: 40;
+    background: var(--sidebar-bg); color: var(--sidebar-ink); border: none;
+    border-radius: 20px; padding: 10px 16px; font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: .85rem; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+  .shell { display: block; }
+  .sidebar { position: fixed; top: 0; left: 0; height: 100vh; z-index: 30;
+    transform: translateX(-100%); transition: transform .2s ease;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.3); }
+  .sidebar.open { transform: translateX(0); }
+  .content { padding: 84px 20px 100px; }
+}
+
+/* print */
+@media print {
+  .sidebar, .nav-toggle { display: none; }
+  .shell { display: block; }
+  .content { padding: 0; max-width: 100%; }
+}
+
+/* reduced motion (FR-OB-14.3) */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; animation: none !important; }
+}
+/* figures: neat max size + centered, with its caption; click-to-zoom lightbox overlay.
+   Inert on figure-free pages (no `article img` -> no handlers). Self-contained, no loads. */
+article img { max-width: 100%; max-height: 20rem; width: auto; height: auto;
+  margin: 1.1rem auto; display: block; cursor: zoom-in; border-radius: 6px;
+  border: 1px solid rgba(128,128,128,.28); }
+article p:has(img) { text-align: center; }
+article p:has(img) em { color: var(--sub); font-size: .9rem; line-height: 1.5; }
+#lightbox { position: fixed; inset: 0; z-index: 3000; display: none;
+  flex-direction: column; align-items: center; justify-content: center; gap: 1.1rem;
+  padding: 3rem 1.5rem; background: rgba(0,0,0,.9); cursor: zoom-out; }
+#lightbox.open { display: flex; }
+#lightbox img { max-width: 94vw; max-height: 80vh; width: auto; height: auto;
+  object-fit: contain; border-radius: 4px; box-shadow: 0 8px 44px rgba(0,0,0,.6); }
+#lightbox .lb-cap { color: #f1f1f1; max-width: 58rem; text-align: center;
+  font-size: .95rem; line-height: 1.5; }
+#lightbox .lb-close { position: fixed; top: .6rem; right: 1rem; color: #fff;
+  font: 400 2.2rem/1 system-ui, sans-serif; background: none; border: 0;
+  cursor: pointer; opacity: .85; }
+#lightbox .lb-close:focus-visible { outline: 2px solid #ffffff; }
+/* concept-compliance figures (FR-OB-14.8): the image centred and capped by `article img`; the
+   figcaption styled as the `<p><img><em>` caption line; the long description a native
+   disclosure (ring: :focus-visible). */
+figure.cmp-figure { text-align: center; }
+figure.cmp-figure figcaption { color: var(--sub); font-size: .9rem; line-height: 1.5;
+  font-style: italic; }
+details.cmp-longdesc > summary { cursor: pointer; color: var(--muted); }
+/* the lightbox opener LIGHTBOX_JS puts after each image: a native button, shown while it has
+   keyboard focus (mouse users click the image, as before) */
+.lb-open { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.lb-open:focus-visible { position: static; display: block; width: auto; height: auto;
+  margin: 0 auto 1rem; padding: .2rem .7rem; overflow: visible; clip-path: none;
+  font: inherit; font-size: .85rem; color: var(--link); background: var(--bg);
+  border: 1px solid var(--border); border-radius: 4px; cursor: zoom-in; }
+
+/* FR-MH-5.1: parent_relation typed-edge chip + reading sub-line (md->html reverse builder) */
+.edge { display: inline-block; margin-left: .5em; padding: 0 .55em; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--chip); color: var(--muted);
+  font-size: .72rem; white-space: nowrap; vertical-align: baseline; }
+.edge-taxonomic { border-color: #6b7fd7; color: #4a5fc0; }
+.edge-evaluative { border-color: #d78f6b; color: #b5673f; }
+.edge-attributive { border-color: #6bb2d7; color: #3f86b5; }
+.edge-compositional { border-color: #7ac07a; color: #4a9a4a; }
+.edge-causal { border-color: #c07a9a; color: #a04a72; }
+.edge-reading { font-size: .8rem; color: var(--muted); font-style: italic; margin-top: .15rem; }
+
+/* FR-MH-17: per-page under-construction badge (md->html reverse builder) */
+#uc-banner{position:fixed;top:14px;right:14px;z-index:100000;display:inline-flex;align-items:center;
+  gap:.45em;padding:.5em .9em;background:#ffcf33;color:#1a1a1a;border:2px solid #1a1a1a;border-radius:10px;
+  font:700 .82rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:.03em;
+  text-transform:uppercase;box-shadow:0 3px 12px rgba(0,0,0,.28);pointer-events:none;user-select:none}
+@media (prefers-reduced-motion:no-preference){#uc-banner{animation:uc-bob 1.8s ease-in-out infinite}
+  @keyframes uc-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}}
+@media (max-width:760px){#uc-banner{top:10px;right:10px;font-size:.72rem;padding:.4em .7em}}
+</style>
+</head>
+<body>
+<!-- Generated by output-builder 1.0 from corpus: /private/var/folders/xw/2czr5dw570s6ch6fmb3rxllh0000gn/T/tmp.4Ih7Ms1p2U -->
+<a class="skip-link" href="#content">Skip to content</a>
+<button id="navToggle" class="nav-toggle" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">&#9776; Concepts</button>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Concept hierarchy">
+<div class="sidebar-head">
+<p class="brand-kicker">Wiki</p>
+<p class="brand-title">Concepts</p>
+<p class="brand-count">91 concepts</p>
+</div>
+<input id="filter" class="sidebar-filter" type="search" aria-label="Filter concepts by title, tag, or alias" placeholder="Filter concepts…">
+<ul class="tree" id="tree"><li><a href="fhwa-asphalt-pavement-guides.html">FHWA Asphalt Pavement Guides (Sustainability, Recycled Tire Rubber, LTPP Laboratory Testing)</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="sustainable-pavement-materials-and-mixtures.html">Sustainable Pavement Materials and Mixtures</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binders-and-mixtures.html">Asphalt Binders and Mixtures</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-production-and-utilization.html">Asphalt Production and Utilization</a></li><li><a href="binder-content-optimization-in-asphalt-mix-design.html">Binder Content Optimization in Asphalt Mix Design</a></li><li><a href="gtr-modified-asphalt-binder-design.html">GTR Modified Asphalt Binder Design</a></li><li><a href="reclaimed-asphalt-material-utilization-in-mixture-design.html">Reclaimed Asphalt Material Utilization in Mixture Design</a></li><li><a href="warm-mix-asphalt-production-management.html">Warm-Mix Asphalt Production Management</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="warm-mix-asphalt-production-technologies.html">Warm-Mix Asphalt Production Technologies</a></li></ul></details></li></ul></details></li><li><a href="sustainable-aggregate-selection-and-material-processing.html">Sustainable Aggregate Selection and Material Processing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-concrete-aggregate-properties-and-applications.html">Recycled Concrete Aggregate Properties and Applications</a></li></ul></details></li><li><a href="sustainable-concrete-mix-design.html">Sustainable Concrete Mix Design</a></li></ul></details></li><li><a href="sustainable-pavement-construction.html">Sustainable Pavement Construction</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="construction-emissions.html">Construction Emissions</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="construction-traffic-delays-and-emissions.html">Construction Traffic Delays and Emissions</a></li><li><a href="energy-efficiency-in-pavement-construction.html">Energy Efficiency in Pavement Construction</a></li></ul></details></li><li><a href="nondestructive-testing-in-asphalt-pavement-quality-assurance.html">Nondestructive Testing in Asphalt Pavement Quality Assurance</a></li><li><a href="pavement-construction-noise-and-emissions.html">Pavement Construction Noise and Emissions</a></li><li><a href="timely-joint-sawing.html">Timely Joint Sawing</a></li><li><a href="two-lift-paving-environmental-sustainability.html">Two-Lift Paving Environmental Sustainability</a></li></ul></details></li><li><a href="pavement-maintenance-rehabilitation-and-end-of-life.html">Pavement Maintenance, Rehabilitation and End of Life</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-end-of-life-options.html">Concrete Pavement End-of-Life Options</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-reuse.html">Concrete Pavement Reuse</a></li></ul></details></li><li><a href="foamed-asphalt-recycling-technique.html">Foamed Asphalt Recycling Technique</a></li><li><a href="sustainable-pavement-maintenance-practices.html">Sustainable Pavement Maintenance Practices</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-preservation-and-rehabilitation.html">Concrete Pavement Preservation and Rehabilitation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="bonding-quality-in-concrete-overlays.html">Bonding Quality in Concrete Overlays</a></li><li><a href="diamond-grinding-surface-texture-enhancement.html">Diamond Grinding Surface Texture Enhancement</a></li><li><a href="dowel-bar-load-transfer-enhancement.html">Dowel Bar Load Transfer Enhancement</a></li><li><a href="drainable-material-use-in-pavement-maintenance.html">Drainable Material Use in Pavement Maintenance</a></li><li><a href="slab-stabilization-and-repair-techniques.html">Slab Stabilization and Repair Techniques</a></li></ul></details></li><li><a href="asphalt-overlay-environmental-burden.html">Asphalt Overlay Environmental Burden</a></li><li><a href="crack-sealing-and-chip-sealing.html">Crack Sealing and Chip Sealing</a></li><li><a href="environmental-impact-of-preservation-treatments.html">Environmental Impact of Preservation Treatments</a></li><li><a href="hot-in-place-recycling-process.html">Hot In-Place Recycling Process</a></li><li><a href="ultra-thin-bonded-wearing-course-application.html">Ultra-Thin Bonded Wearing Course Application</a></li></ul></details></li></ul></details></li><li><a href="material-testing-methods.html">LTPP Laboratory Test Methods for Pavement Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binder-characterization.html">Laboratory Characterization of Asphalt Binders</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binder-rheological-testing.html">Asphalt Binder Rheological Testing</a></li><li><a href="asphalt-cement-recovery-and-testing.html">Asphalt Cement Recovery and Testing</a></li><li><a href="asphalt-viscosity-measurement.html">Asphalt Viscosity Measurement</a></li></ul></details></li><li><a href="seal-and-sealant-material-testing.html">Seal and Sealant Material Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="emulsified-asphalt-testing-procedures.html">Emulsified Asphalt Testing Procedures</a></li><li><a href="joint-sealant-evaluation-protocol.html">Joint Sealant Evaluation Protocol</a></li><li><a href="slurry-seal-testing-procedures.html">Slurry Seal Testing Procedures</a></li></ul></details></li><li><a href="aggregate-sieve-analysis-and-specific-gravity-testing.html">Aggregate Sieve Analysis and Specific Gravity Testing</a></li><li><a href="environmental-control-in-specimen-testing.html">Environmental Control in Specimen Testing</a></li><li><a href="pavement-material-sampling-and-testing.html">Pavement Material Sampling and Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="aggregate-sample-separation-protocol.html">Aggregate Sample Separation Protocol</a></li><li><a href="ltpp-subgrade-and-base-material-testing.html">LTPP Subgrade and Base Material Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-specimen-dimensional-reporting.html">LTPP Specimen Dimensional Reporting</a></li></ul></details></li><li><a href="mold-usage-in-testing-procedures.html">Mold Usage in Testing Procedures</a></li><li><a href="permeability-testing-of-unbound-granular-layers.html">Permeability Testing of Unbound Granular Layers</a></li></ul></details></li><li><a href="standardized-asphalt-concrete-testing-procedures.html">Standardized Asphalt Concrete Testing Procedures</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="resilient-modulus-testing.html">Resilient Modulus, Creep Compliance and Indirect Tensile Strength Testing of Asphalt Concrete (LTPP P07)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="mechanical-testing-data-organization-and-analysis.html">Mechanical Test Data Files and Deformation Analysis (LTPP P07)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-testing-data-file-standards.html">Asphalt Testing Data File Standards</a></li><li><a href="body-deformation-regression-analysis.html">Body Deformation Regression Analysis</a></li><li><a href="cycle-deformation-normalization.html">Cycle Deformation Normalization</a></li><li><a href="data-averaging-for-deformation-analysis.html">Data Averaging for Deformation Analysis</a></li><li><a href="subscript-convention-for-specimen-and-cycle-numbers.html">Subscript Convention for Specimen and Cycle Numbers</a></li></ul></details></li><li><a href="axial-load-measurement.html">Axial Load Measurement</a></li><li><a href="creep-testing-load-application.html">Creep Testing Load Application</a></li><li><a href="indirect-tensile-strength-calculation.html">Indirect Tensile Strength Calculation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="failure-load-determination.html">Failure Load Determination</a></li></ul></details></li></ul></details></li><li><a href="asphalt-concrete-testing-protocols.html">Asphalt Concrete Testing Protocols</a></li><li><a href="test-specimen-preparation.html">Test Specimen Preparation</a></li><li><a href="water-absorption-testing.html">Water Absorption Testing</a></li></ul></details></li><li><a href="standardized-concrete-testing-methods.html">Standardized Concrete Testing Methods</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="portland-cement-testing-protocols.html">Portland Cement Testing Protocols</a></li></ul></details></li></ul></details></li><li><a href="pavement-material-analysis-quality-control.html">Pavement Material Analysis Quality Control</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-test-assignment-and-protocol-usage.html">LTPP Test Assignment and Protocol Usage</a></li><li><a href="ltpp-test-documentation-and-reporting.html">LTPP Test Documentation and Reporting</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-laboratory-data-reporting.html">LTPP Laboratory Data Reporting</a></li><li><a href="sample-identification-and-test-documentation.html">Sample Identification and Test Documentation</a></li><li><a href="si-unit-expression-method.html">SI Unit Expression Method</a></li></ul></details></li><li><a href="pavement-layer-structure-analysis.html">Pavement Layer Structure Analysis</a></li><li><a href="sample-receipt-and-inspection-details.html">Sample Receipt and Inspection Details</a></li></ul></details></li><li><a href="sustainability-in-pavement-design.html">Sustainability in Pavement Design</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-reflectivity-impact-on-thermal-performance.html" class="active" aria-current="page">Pavement Reflectivity Impact on Thermal Performance</a></li><li><a href="pavement-structural-responsiveness-and-fuel-efficiency.html">Pavement Structural Responsiveness and Fuel Efficiency</a></li><li><a href="permeable-pavement-stormwater-management.html">Permeable Pavement Stormwater Management</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="porous-pavement-structural-advantages.html">Porous Pavement Structural Advantages</a></li></ul></details></li></ul></details></li><li><a href="sustainability-in-pavement-life-cycle.html">Sustainability in Pavement Life Cycle</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-sustainability-practices.html">Pavement Sustainability Practices</a></li><li><a href="sustainability-measurement-and-risk-assessment.html">Sustainability Measurement and Risk Assessment</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-cost-analysis.html">Life-Cycle Cost Analysis</a></li><li><a href="pavement-life-cycle-assessment-frameworks.html">Pavement Life Cycle Assessment Frameworks</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="environmental-impact-allocation-in-pavement-systems.html">Environmental Impact Allocation in Pavement Systems</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-material-benefit-allocation.html">Recycled Material Benefit Allocation</a></li></ul></details></li></ul></details></li><li><a href="sustainable-pavement-life-cycle-analysis.html">Sustainable Pavement Life Cycle Analysis</a></li></ul></details></li></ul></details></li></ul></details></li></ul>
+</nav>
+<main class="content" id="content" tabindex="-1">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">All concepts</a><span class="crumb-sep">›</span><a href="fhwa-asphalt-pavement-guides.html">FHWA Asphalt Pavement Guides (Sustainability, Recycled Tire Rubber, LTPP Laboratory Testing)</a><span class="crumb-sep">›</span><a href="sustainability-in-pavement-design.html">Sustainability in Pavement Design</a><span class="crumb-sep">›</span><span class="crumb-current">Pavement Reflectivity Impact on Thermal Performance</span></nav>
+<article><h1>Pavement Reflectivity Impact on Thermal Performance</h1>
+<div class="meta"><div class="part-of">Part of: <a href="sustainability-in-pavement-design.html">Sustainability in Pavement Design</a> <span class="edge edge-taxonomic" title="Pavement Reflectivity Impact on Thermal Performance is a topic under Sustainability in Pavement Design.">is-subtopic-of</span></div><div class="edge-reading">Pavement Reflectivity Impact on Thermal Performance is a topic under Sustainability in Pavement Design.</div><div><a class="tag" href="index.html?q=pavement-reflectivity">pavement-reflectivity</a><a class="tag" href="index.html?q=thermal-performance">thermal-performance</a><a class="tag" href="index.html?q=energy-consumption">energy-consumption</a><a class="tag" href="index.html?q=urban-heat-islands">urban-heat-islands</a><a class="tag" href="index.html?q=lighting-efficiency">lighting-efficiency</a></div><div>Created 2026-11-23 · Updated 2026-12-01</div></div>
+<p>Pavement reflectivity, expressed as solar reflectance or albedo, is an inherent property of the pavement surface that governs the fraction of incoming short‑wave solar radiation that is reflected rather than absorbed. By raising albedo through high‑albedo aggregates, reflective or near‑infrared coatings, and photocatalytic TiO₂ additives, the amount of solar heat transferred to the pavement matrix is reduced, lowering surface and subsurface temperatures, mitigating thermal stresses such as rutting, and lessening the pavement’s contribution to the urban heat‑island effect. Because albedo evolves with binder oxidation, aggregate exposure, weathering, and maintenance actions, preserving a high reflectance over the service life is essential to retain these thermal‑performance benefits. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+
+<nav class="page-toc" aria-label="On this page"><p class="page-toc-title">Contents</p><ul><li><a href="#material-purpose-and-applicability">Material purpose and applicability</a></li><li><a href="#composition-and-characteristics">Composition and characteristics</a></li><li><a href="#key-material-properties">Key material properties</a></li><li><a href="#behavior-and-mechanisms">Behavior and mechanisms</a></li><li><a href="#durability-and-deterioration">Durability and deterioration</a></li><li><a href="#material-interactions-and-compatibility">Material interactions and compatibility</a></li><li><a href="#influence-of-production-and-placement">Influence of production and placement</a></li><li><a href="#selection-specification-and-improvement">Selection, specification, and improvement</a></li><li><a href="#performance-evaluation-and-implications">Performance evaluation and implications</a></li></ul></nav>
+<details class="sources-toggle"><summary>Sources (1)</summary><div class="sources-body"><a href="#ref-1">Towards Sustainable Pavement Systems: A Reference Document (2015)</a></div></details>
+
+<h2 id="material-purpose-and-applicability">Material purpose and applicability</h2>
+<p>Pavement reflectivity, expressed as solar reflectance or albedo, is an inherent property of the pavement surface that determines the fraction of incoming short‑wave solar radiation that is reflected rather than absorbed. In newly placed asphalt concrete the albedo is about 5 percent, meaning roughly 95 percent of incident solar energy is taken up by the upper few inches of the pavement; typical values for asphalt range from 0.04 to 0.16, whereas concrete pavements normally exhibit albedos between 0.18 and 0.35. Over time, oxidation of the binder and abrasion of the surface film cause the albedo of asphalt to rise, making it increasingly dependent on the color of the exposed aggregates, while concrete tends to lose reflectivity with age. By applying high‑albedo materials—light‑colored aggregates, high‑reflectance coatings (including those that boost near‑infrared reflectance), and photocatalytic titanium‑dioxide additives—the surface albedo can be raised to values comparable with concrete or higher. The elevated albedo reduces the amount of solar heat transferred to the pavement matrix, which in turn lowers surface and subsurface temperatures; on hot summer days a reflective pavement can reduce pavement temperature by as much as 27 °F (15 °C). This temperature reduction diminishes convective and long‑wave radiative heat fluxes to the surrounding air, curtails thermal stresses that cause rutting in the top 4 inches (102 mm) of asphalt, and lessens the pavement’s contribution to the urban heat‑island effect. The reflected short‑wave radiation also reaches nearby vertical surfaces, decreasing long‑wave heat gain on adjacent walls or vehicles while increasing short‑wave exposure, thereby lowering cooling loads for surrounding buildings and reducing associated energy consumption and greenhouse‑gas emissions. Because reflectivity can change with age, weathering, and surface contamination, maintaining a high albedo may become a consideration in maintenance and rehabilitation activities, and the environmental footprint of some highly reflective coatings must be weighed against their thermal benefits. In summary, pavement reflectivity functions as the primary thermal‑performance control mechanism within the pavement system, governing temperature cycles, heat exchange with the atmosphere, and broader urban climate impacts. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p>The following figure illustrates the daily heat flux from pavement surfaces during July 2012.</p>
+<!-- concept-compliance:begin fig=dc5f76a1 n=1 -->
+<figure class="cmp-figure" id="cmp-pavement-reflectivity-impact-on-thermal-performance-1">
+<img src="assets/pavement-reflectivity-impact-on-thermal-performance/dc5f76a1b8f444768cf665e9d20f84c940051942b192351781fbbbc9852d2196.jpg" alt="Heat flux from pavement surfaces for 1 full day during July 2012 (Li et al. 2013)." aria-describedby="cmp-pavement-reflectivity-impact-on-thermal-performance-1-ld">
+<figcaption>Heat flux from pavement surfaces for 1 full day during July 2012 (Li et al. 2013). [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</figcaption>
+</figure>
+<div id="cmp-pavement-reflectivity-impact-on-thermal-performance-1-ld" hidden>
+<p>Line chart plotting Heat Flux in W/m² on the y-axis (ranging from -200 to 1000) against time on the x-axis (from 00:00 on 07/11 to 00:00 on 07/12). The chart is labeled C1.</p>
+</div>
+<details class="cmp-longdesc">
+<summary>Text description of this figure</summary>
+<p>Line chart plotting Heat Flux in W/m² on the y-axis (ranging from -200 to 1000) against time on the x-axis (from 00:00 on 07/11 to 00:00 on 07/12). The chart is labeled C1.</p>
+</details>
+<!-- concept-compliance:end -->
+
+<p>The figure displays the diurnal variation of heat flux components for a conventional concrete pavement (C1), including emitted long-wave radiation, reflected short-wave solar radiation, convective heat transfer, and net heat flux. This data illustrates the thermal performance of a high-albedo pavement, where a large fraction of incoming solar energy is reflected rather than absorbed, thereby reducing the heat transferred to the pavement matrix.</p>
+<p><small>[1] — Ch. 6 (pp. 26–27), Ch. 11 (pp. 85–282)</small></p>
+<p>Pavement reflectivity is most relevant for asphalt‑concrete layers and surface treatments such as light‑colored chip seals when the design must mitigate high surface temperatures, especially in hot climates where heavy trucks travel at low speeds and rutting risk is tied to the temperature of the upper few inches of the pavement; in those cases increasing solar reflectivity—either through reflective asphalt treatments or reflective aggregates—can lower the temperature and thus the rutting potential. Slurry seals, chip seals, and fog seals inherit the reflectivity of the binder or aggregate they use, so their suitability depends on the chosen aggregate color and any pre‑coating. When the climate is not hot, the traffic does not involve slow‑moving heavy trucks, or the environmental impacts of reflective treatments are uncertain, selecting a different pavement material or a conventional asphalt mix without reflectivity enhancements may be more appropriate. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 85–86)</small></p>
+<h2 id="composition-and-characteristics">Composition and characteristics</h2>
+<p>Pavement reflectivity and its thermal performance are dictated by the intrinsic optical and thermal properties of the constituent materials and by the structural makeup of the pavement layer. The primary optical metric is albedo, the fraction of incoming short‑wave solar radiation that is reflected. Fresh asphalt concrete typically exhibits an albedo of about 0.05 (5 %), whereas newly placed concrete can reach albedos as high as 0.69, and specially formulated white cement with an iron‑oxide content of 0.2 % attains an albedo near 0.87. Conventional black asphalt pavements fall in the 0.04–0.16 range and gray concrete in the 0.18–0.35 range; values below 0.1 are associated with markedly higher surface temperatures. Albedo is controlled by the color and composition of the surface constituents. In asphalt, the dark petroleum‑derived binder dominates initially, but as the binder oxidizes and traffic abrasion removes the film, the underlying aggregate—its mineralogy and hue—becomes the dominant reflector. Light‑colored aggregates, low‑iron cements, and supplementary cementitious materials such as limestone (up to 15 % interground with clinker), fly ash, or slag raise albedo, while dark pigments, oxidized binders, traffic wear, and surface soiling lower it. Photocatalytic cements that incorporate TiO₂ nanoparticles are especially light‑colored and maintain high albedo by degrading surface contaminants. Alternative resin‑based or clear‑tree‑resin binders paired with light‑colored aggregates also produce bright exposed‑aggregate surfaces, and reflective chip seals, thin pigment layers, or near‑infrared coatings further increase solar reflectance.</p>
+<p>Thermal emittance, typically 0.80–0.95 for non‑metallic pavement surfaces, governs the efficiency with which absorbed heat is radiated back to the atmosphere. Thermal conductivity of pavement materials varies from roughly 0.8 to 2.0 W m⁻¹ K⁻¹ for both dense‑graded asphalt and concrete, while the specific heat of these dense materials is about 900 J kg⁻¹ K⁻¹. These properties, together with the pavement’s density, porosity, aggregate gradation, binder content, and moisture level, dictate the rate of heat flow into underlying layers and the energy required to raise pavement temperature. Dense microstructures produced by fine limestone particles acting as nucleation sites generate tightly packed cement matrices, whereas permeable pavements with intentional voids lower effective conductivity and specific heat, leading to higher peak temperatures when dry but enabling rapid cooling and evaporative cooling when near‑surface water is present. The presence of water in permeable systems further reduces peak temperatures through evapotranspiration.</p>
+<p>Aging trends differ between material types. Asphalt tends to become more reflective over time as oxidation and wear expose lighter aggregates, while concrete generally loses reflectivity as surface wear and weathering darken the material. Surface interventions—such as slurry seals, microsurfacing, diamond grinding, or the installation of pervious pavement—can either increase or decrease albedo depending on the technique. High‑reflectance treatments, including photocatalytic or proprietary coatings, can markedly boost reflectivity, although their production may entail a larger environmental footprint than conventional materials. Maintaining elevated solar reflectance therefore requires an integrated strategy that combines appropriate material selection, periodic surface maintenance, and supplemental measures such as shading from vegetation or adjacent vertical surfaces. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 6 (pp. 26–27), Ch. 11 (pp. 85–282)</small></p>
+<p>The thermal behavior of pavements is governed primarily by their solar reflectance, which is highly sensitive to the materials selected, their source, the way they are processed, and how they are proportioned. New asphalt concrete begins with a very low albedo—about five percent—so most incident sunlight is absorbed. As the binder oxidizes and traffic abrades the surface film, the underlying aggregate becomes exposed and the pavement’s reflectivity shifts to reflect the aggregate’s color. The reflectivity of chip seals follows the same principle, being largely dictated by the color of the aggregate chips, while light‑colored chip seals or other reflective surface treatments can raise albedo, lower pavement temperature, and help mitigate rutting risk. Conversely, treatments such as slurry seals or microsurfacing tend to keep albedo low, and fresh fog seals temporarily depress reflectivity.</p>
+<p>Concrete pavements start with higher reflectance than asphalt, typically ranging from 0.18 to 0.35 compared with 0.04 to 0.16 for asphalt. The albedo of unworn concrete is controlled chiefly by the cement and sand, with low‑iron cements producing lighter‑colored, higher‑reflectance surfaces. Incorporating supplementary cementitious materials modifies this baseline: slag cement consistently raises reflectance, while fly ash may either increase or decrease it depending on its own albedo. Up to fifteen percent limestone can be interground with Portland cement clinker; the finer limestone particles improve particle packing, yielding a denser microstructure that maintains mechanical performance while lightening the surface color and boosting albedo. Photocatalytic additives such as titanium‑dioxide nanoparticles produce very light‑colored cement with exceptionally high reflectance, directly lowering pavement and near‑surface temperatures and providing a self‑cleaning effect that helps preserve high albedo by removing surface contaminants. The proportion of these constituents governs the balance between reflectivity gains and durability.</p>
+<p>Beyond the base mix, surface‑applied technologies further influence reflectance. Near‑infrared reflective coatings can increase overall albedo without altering the visible color, creating a dark‑looking pavement that still reflects a substantial portion of solar energy and reduces surface temperature. Resin‑based binders, derived from clear tree resins, replace the conventional black petroleum‑derived asphalt binder, allowing the natural appearance of the aggregates to dominate and enhancing reflectivity. Photocatalytic titanium‑dioxide coatings similarly maintain high albedo over time. Preservation actions such as diamond grinding of concrete can either raise or lower albedo depending on the exposed aggregate hue, while aging trends cause asphalt to become more reflective and concrete to lose reflectivity.</p>
+<p>Secondary thermal properties—thermal emittance, conductivity, and specific heat—are affected by density, porosity, binder content, and moisture, all of which are functions of aggregate type, gradation, and mixture proportioning. Although these properties modulate heat storage and transfer, they are secondary to albedo in determining how pavements interact thermally with sunlight. Finally, compositional strategies that combine high reflectance with permeability, such as vegetated pavers built from plastic, metal, or concrete lattices, exploit both radiative cooling and evapotranspirative cooling, delivering especially pronounced temperature reductions when the pavement remains wet. Collectively, variations in material makeup, source material limits, processing techniques, and proportioning decisions constitute the principal levers for controlling pavement reflectivity and, consequently, their thermal performance and contribution to urban heat islands. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 85–282)</small></p>
+<h2 id="key-material-properties">Key material properties</h2>
+<p>Reflective pavement performance is governed by a suite of interrelated physical, mechanical, chemical and thermal characteristics. The dominant physical attribute is surface albedo, the fraction of incoming solar radiation that is reflected rather than absorbed. New asphalt concrete typically exhibits an albedo of about 5 %, while mature asphalt ranges from 0.04 to 0.16 and concrete from 0.18 to 0.35; design guidance commonly calls for raising pavement albedo by at least 0.15 for roadways and parking areas. Albedo is set by color, exposed aggregate, reflective pigments, supplementary cementitious materials and high‑reflectance surface treatments such as TiO₂‑based photocatalytic layers, which also help keep the surface clean by oxidizing organic films. Chemical changes over the service life—oxidation of the binder, abrasive wear that removes the asphalt film, and reactions of limestone with aluminate phases to form carboaluminate—modify surface lightness and can increase reflectance.</p>
+<p>Mechanical factors that affect the durability of the reflective response include surface smoothness, wear resistance and the ability of coatings, chip seals or microsurfacing to retain integrity under traffic loading and environmental exposure. Maintaining a smooth surface improves vehicle fuel economy and reduces emissions, whereas excessive roughness or darkening treatments diminish albedo and raise pavement temperature. The reflective layer must be preserved through periodic maintenance such as slurry seals, diamond grinding or re‑application of fresh coatings.</p>
+<p>Thermal behavior is controlled not only by albedo but also by thermal emittance, conductivity and specific heat. High thermal emittance promotes long‑wave radiative loss, while conductivity and specific heat dictate how rapidly absorbed energy is conducted into underlying layers or stored within the material. These thermal parameters depend on density, porosity, aggregate type, binder content and moisture. Permeable pavements, which contain surface voids, generally have lower albedo, reduced conductivity and lower specific heat, yet they can achieve additional cooling through evaporative processes when water is present; the benefit disappears as the surface dries. Permeability and the associated thermal properties also influence the risk of temperature‑induced distresses such as rutting in hot climates.</p>
+<p>Chemical constituents such as iron‑oxide in cement, low‑leaching rubberized or polymer‑modified binders, and TiO₂ nanoparticles contribute to overall reflectance without markedly altering intrinsic thermal properties. Photocatalytic cements, being lightly colored, provide very high albedo and can lower near‑surface temperatures while simultaneously reducing NOₓ concentrations.</p>
+<p>Together, these interdependent physical, mechanical, chemical and thermal properties determine the pavement’s temperature response, its contribution to urban heat‑island formation, vehicle fuel consumption, structural performance and the net radiative forcing of the built environment. Optimizing any of these attributes—raising albedo, enhancing thermal emittance, tailoring conductivity and heat capacity, controlling permeability, and managing surface wear—must be evaluated in the context of the specific project to achieve the desired thermal performance. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 6 (pp. 26–27), Ch. 11 (pp. 85–282)</small></p>
+<p>Properties of pavement reflectivity that determine thermal performance are quantified primarily through solar reflectance, or albedo, which is defined as the fraction of incident short‑wave radiation that is reflected. Albedo is measured with spectroradiometric or pyranometer instruments and reported as a unitless ratio ranging from zero (no reflection) to one (total reflection). Laboratory and field protocols assign albedo values to pavement surfaces, and these values are used to classify pavements as low‑reflectance (approximately 0.05–0.08) or high‑reflectance (0.30 or greater). Typical albedo ranges reported in the literature place new asphalt concrete at about 0.05 (5 percent), with values for conventional asphalt generally falling between 0.04 and 0.16, while conventional concrete spans 0.18 to 0.35 and specially formulated concrete can reach as high as 0.69. Because oxidation, abrasive wear, soiling, and maintenance treatments alter surface colour, albedo is tracked over the service life; asphalt tends to gain reflectivity with age, whereas concrete tends to lose it. In addition to albedo, the thermal performance of a pavement is described by its emittance, a unitless ratio (0–1) that indicates how efficiently the surface radiates energy relative to a black body, its thermal conductivity measured in watts per meter‑kelvin (W / m·K), and its specific heat capacity expressed in joules per kilogram‑kelvin (J / kg·K). These secondary properties are influenced by material density, porosity, binder content, and moisture, and they are incorporated into thermal and climate models that simulate short‑wave and long‑wave heat fluxes, surface temperature responses, and urban heat‑island mitigation. Field experiments commonly pair albedo measurements with continuous monitoring of pavement surface temperature and near‑surface air temperature (recorded about two inches above the slab) to relate temperature peaks directly to the measured reflectance. The resulting albedo values are also fed into regional climate models such as the WRF system to evaluate the broader energy‑use, greenhouse‑gas, and emissions implications of altering pavement reflectivity. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 85–282)</small></p>
+<h2 id="behavior-and-mechanisms">Behavior and mechanisms</h2>
+<p>During service the solar reflectance of pavements evolves in response to mechanical wear, moisture conditions, temperature fluctuations and chemical interactions. A newly placed dense‑graded asphalt pavement typically starts with a very low albedo, often below 0.05, but as the binder film oxidizes and traffic abrasion removes it, the underlying coarse aggregate becomes exposed, raising the albedo especially when light‑colored aggregates are used. Asphalt therefore becomes progressively more reflective with age, whereas concrete pavements generally lose reflectivity as weathering proceeds. The modest increase in reflectivity can lower the temperature of the upper 4 inches (102 mm) of the asphalt concrete layer, which in turn reduces the risk of rutting for heavy, slow‑moving trucks in hot climates. Moisture content also plays a key role: in permeable pavements the void structure reduces albedo, thermal conductivity and specific heat, leading to higher peak surface temperatures when the pavement is dry; however, the presence of near‑surface water triggers evaporative cooling that markedly cuts those peaks, an effect that disappears once the pavement dries. Chemical exposure through oxidation drives the reflectivity shift, yet common asphalt mixtures have been shown not to leach pollutants beyond regulatory limits even after simulated aging. Maintenance actions further modify albedo: slurry seals and microsurfacing tend to keep albedo low, while diamond grinding can either raise or lower reflectivity depending on the exposed aggregate color, and reflective coatings or photocatalytic materials can provide very high initial albedo but may carry a larger manufacturing footprint and have uncertain long‑term durability under traffic loading, temperature cycling and chemical exposure. Consequently, the thermal performance of reflective pavements reflects a dynamic balance among material composition, mechanical wear, moisture conditions, temperature changes and chemical interactions, with many aspects of reflectivity evolution still subject to ongoing investigation. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 85–282)</small></p>
+<p>The thermal response of a pavement is governed by a suite of interrelated physical, chemical, and mechanical processes that together dictate how much solar energy is reflected, absorbed, stored, and ultimately released.  Physically, the dominant control is surface albedo, the fraction of incident short‑wave radiation that is reflected.  Fresh asphalt concrete typically exhibits an albedo of about five percent, while the broader range for asphalt pavements lies between 0.04 and 0.16 and for concrete pavements between 0.18 and 0.35.  Light‑colored aggregates and pigments that preferentially reflect near‑infrared wavelengths raise albedo directly, and a smooth, exposed‑aggregate chip seal or finely finished concrete slab can increase the specular component of reflection compared with a rougher asphalt matrix.  Once solar energy is absorbed, it is partitioned among long‑wave radiative emission, conduction into underlying layers, convection to the passing air, and, where moisture is present, evaporative cooling.  The rates of conduction and the capacity for heat storage are set by the material’s thermal conductivity and specific heat, while thermal emittance governs the efficiency of long‑wave loss.  Shading from surrounding buildings, trees, clouds, and the geometry of urban canyons further modulates the incident flux and the trapping of reflected radiation, influencing near‑surface air temperature and heat exchange with adjacent vertical surfaces.</p>
+<p>Chemically, the intrinsic albedo of a pavement is a function of its composition.  In cementitious mixes, iron‑oxide content, the type of supplementary cementitious material, and the presence of light‑colored aggregates exert a disproportionate influence on overall reflectance.  Asphalt binders undergo oxidative aging, which gradually lightens the surface and raises albedo over time.  Photocatalytic additives, most commonly titanium‑dioxide nanoparticles, provide a chemical mechanism that uses solar energy to oxidize and remove soot, grime, and biological growth without being consumed, thereby preserving a high albedo.  These photocatalytic coatings, whether dispersed in cementitious binders or applied as thin surface layers, also confer a self‑cleaning function that sustains reflectivity under exposure to atmospheric pollutants.  Near‑infrared reflective coatings can be applied to dark pavements to boost reflectance in that spectral region, effectively increasing albedo without altering visible color.  Proprietary reflective coatings that incorporate such chemically active pigments similarly enhance solar reflectance, though their production adds a manufacturing footprint.</p>
+<p>Mechanically, the texture and exposure of the surface layer evolve through traffic abrasion, maintenance treatments, and the design of the aggregate matrix.  Abrasive action strips the asphalt binder film, exposing the underlying aggregate whose mineralogy and color dominate the reflective properties.  Surface treatments such as light‑colored chip seals, fog seals, diamond grinding, slurry seals, microsurfacing, and the incorporation of fine limestone particles in photocatalytic cement create a densely packed microstructure that smooths the surface and can increase specular reflection.  Resin‑based binders, such as clear‑tree‑resin polymers, replace conventional black petroleum‑derived asphalt and allow the natural color of the aggregates to dominate, improving reflectivity while providing durability under traffic loads.  The durability of these high‑albedo treatments—determined by material acquisition, construction practices, and resistance to wear—sets the lifespan of the reflective performance.  In permeable pavements, the introduction of surface voids reduces albedo, thermal conductivity, and specific heat capacity, but the retained moisture enables evaporative cooling as long as water is present; once the pavement dries, the cooling benefit disappears.</p>
+<p>These physical, chemical, and mechanical mechanisms interact with the broader urban context—pavement density, built‑up area size, tree canopy, building patterns, and regional climate—to modulate the contribution of pavements to urban heat islands and radiative forcing.  The net effect on surface temperature, energy consumption, and emissions therefore depends on the specific combination of material properties, surface treatments, and environmental conditions at a given site. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 6 (pp. 26–27), Ch. 11 (pp. 85–282)</small></p>
+<h2 id="durability-and-deterioration">Durability and deterioration</h2>
+<p>The ability of a pavement to reflect solar energy and thereby lower surface temperatures is progressively eroded by several interrelated deterioration mechanisms. In asphalt, the oxidation of the binder and the mechanical abrasion caused by traffic gradually strip the dark film that initially gives the surface a very low albedo—typically below 0.05 or about five percent reflectivity—exposing the underlying aggregate, which can be lighter and thus raise the albedo over time. Concrete pavements, although initially more reflective, suffer a converse trend as age‑related weathering and traffic abrasion wear away the surface, and the accumulation of grime, oil, and tire rubber darkens even the lightest‑colored concrete, reducing its reflectivity. Surface‑treatment practices such as chip seals, fog seals, slurry seals, microsurfacing, and diamond grinding can temporarily modify the albedo, either increasing or decreasing it depending on the aggregate color and the condition of the applied layer, but their longevity is uncertain because traffic wear, environmental exposure, and the re‑exposure of the binder can quickly diminish their effect. Photocatalytic cements and titanium‑dioxide‑based coatings have been shown to help maintain a high albedo by breaking down surface contaminants, yet the long‑term durability of these treatments under high‑traffic conditions remains unproven, and their production footprints are still under investigation. Permeable pavements rely on near‑surface moisture for evaporative cooling, so once the pavement dries out the temperature‑reducing benefit vanishes, further limiting the durability of any reflectivity advantage. Emerging infrared‑reflective coatings that aim to keep dark pavements bright in the near‑infrared spectrum are still experimental, and their effectiveness and service life have not been fully demonstrated. Consequently, the combined effects of binder oxidation, abrasive wear, aggregate exposure, soiling, weathering, drying of permeable layers, and the uncertain performance of brightening treatments create significant durability concerns for maintaining pavement reflectivity and its associated thermal performance over the service life of the infrastructure. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 6 (pp. 26–27), Ch. 11 (pp. 85–282)</small></p>
+<p>The susceptibility of pavement reflectivity to deterioration is governed chiefly by the characteristics of the surface material and the conditions to which it is exposed. Fresh dense‑graded asphalt typically begins with a very low albedo—on the order of five percent or less—and its reflectance can increase as the binder oxidizes and traffic abrasion removes the asphalt film, exposing the underlying aggregate. When that aggregate is light‑colored, low‑iron, or otherwise high‑albedo, the resulting surface can retain a higher solar reflectance; conversely, exposure of dark‑colored binders or aggregates, whether through wear or the application of treatments that leave fresh binder exposed such as fog seals, slurry seals, sand seals, or microsurfacing, tends to darken the pavement and lower the albedo. Chip‑seal and other surface treatments that incorporate reflective aggregates or infrared‑reflective pigments can boost reflectivity, but they remain subject to oxidative aging and mechanical wear that gradually erode performance. Concrete pavements start with a higher albedo than asphalt, yet weathering and aging generally cause their reflectivity to decline, while asphalt often becomes more reflective over time; preservation or rehabilitation actions—diamond grinding of light‑aggregate concrete, or the use of high‑reflectance coatings—can modify these trends in either direction. Materials that incorporate light‑colored aggregates, low‑iron cements, high‑albedo supplementary cementitious materials such as slag or white cement, or photocatalytic titanium dioxide also help resist albedo loss because the TiO₂ actively decomposes grime, oil, tire rubber, soot, and biological growth that would otherwise darken the surface. Resin‑based binders that replace conventional black petroleum‑derived asphalt can further preserve the natural appearance of the aggregates and maintain higher reflectance. However, the durability of many reflective coatings and photocatalytic treatments on heavily trafficked pavements has not been conclusively demonstrated, indicating a higher susceptibility under high‑traffic exposure. Environmental exposure also plays a critical role: accumulation of road grime, oil, tire rubber, soot, mold, or other contaminants reduces reflectivity, especially on surfaces that are not self‑cleaning; the presence of near‑surface water on permeable pavements enables evapotranspiration that sustains cooling benefits, but once the pavement dries the temperature‑reduction advantage disappears, making performance more vulnerable under dry conditions. Shade provided by vegetation or solar panels can limit direct solar heating, reducing thermal stress and slowing the loss of reflectivity. In sum, the interplay of material composition—binder color, aggregate hue and mineralogy, use of reflective or photocatalytic additives—and exposure factors such as oxidation, abrasion, contaminant buildup, moisture availability, and traffic intensity determines how rapidly pavement reflectivity deteriorates and thus how long the thermal‑performance benefits are retained. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 85–282)</small></p>
+<h2 id="material-interactions-and-compatibility">Material interactions and compatibility</h2>
+<p>New asphalt concrete typically exhibits an albedo of about 5 %, meaning roughly 95 % of incident solar radiation is absorbed. As the binder oxidizes and traffic abrasion removes the thin asphalt film, the surface reflectivity shifts to become a function of the underlying aggregate’s color and mineralogy. Consequently, chip‑seal reflectivity follows that of the aggregate chips, while slurry seals retain the binder’s lower reflectance until the binder weathers. Beyond albedo, the aggregate mineralogy and the pavement’s permeability influence heat capacity and thermal conductivity, which together modulate surface temperature and, in hot climates, the risk of rutting. In concrete, the albedo of the cement paste and sand dominates the overall surface reflectance, with cement color—controlled largely by iron‑oxide content—having a disproportionately strong effect; as the concrete wears, the exposed aggregate further modifies reflectance. Supplementary cementitious materials alter this balance: fly ash can either raise or lower reflectance depending on its own albedo, while slag or white cement consistently increase it, and added pigments generally reduce it. Photocatalytic cements that embed TiO₂ nanoparticles produce a lightly‑colored, high‑albedo surface; the high reflectance directly lowers pavement and near‑surface temperatures, and the TiO₂ simultaneously drives a photocatalytic reduction of NOₓ, preserving cleanliness and sustaining albedo. In Type IL Portland‑limestone cement, intergrinding limestone with clinker creates finer limestone particles that improve particle packing and act as dispersed nucleation sites for hydration products, yielding a denser microstructure that supports the durability of the reflective surface. Substituting traditional black asphalt with clear, resin‑based or other reflective polymer binders, especially when paired with light‑colored aggregates, directly raises solar reflectance and reduces heat absorption. Thin‑film coatings or pigments that shift surface color or boost near‑infrared reflectivity further enhance albedo, although their long‑term durability under traffic loading remains uncertain. Thus, the thermal performance of a pavement is a coupled outcome of binder aging, aggregate characteristics, cement chemistry, supplementary materials, and surface treatments, all of which interact to determine reflectivity and consequent heat exchange with the environment. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 85–273)</small></p>
+<h2 id="influence-of-production-and-placement">Influence of production and placement</h2>
+<p>Finishing operations that modify the pavement surface have a clear impact on solar reflectance and thus on thermal performance: treatments that expose dark asphalt binder (e.g., fog seals, slurry seals) lower albedo and raise pavement and near‑surface air temperatures, while applying light‑colored aggregate, infrared‑reflective pigments, or high‑albedo coatings increases reflectance, reduces peak temperatures and can lessen rutting or cracking risk. Diamond grinding of concrete can also raise albedo when light aggregate is exposed, but may reduce it if the aggregate is dark. The source does not discuss how mixing, placement, compaction, or curing affect reflectivity, so their influence is not addressed. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 262–268)</small></p>
+<p>Construction decisions that establish the pavement’s initial color and optical composition dominate its long‑term thermal response because they fix the albedo that controls how much solar energy is absorbed. In asphalt, the fresh mix starts with an albedo of roughly five percent, so the binder itself absorbs most radiation; as the surface oxidizes and traffic abrades the binder film, the exposed aggregate color becomes the primary determinant of reflectivity. Consequently, selecting light‑colored, low‑iron aggregates for chip seals and avoiding chips that have been pre‑coated to mimic the dark appearance of fresh binder are critical. Likewise, surface treatments that lay fresh asphalt, such as fog seals, temporarily depress the albedo and should be limited. For concrete, the cement’s iron content exerts a disproportionate influence: a cement with 3.5 % iron oxide yields an albedo near 0.32, whereas a low‑iron white cement with 0.2 % iron oxide can reach an albedo of 0.87. Using such low‑iron cement, light‑colored coarse aggregate, and refraining from dark pigments or low‑reflectance supplementary cementitious materials (e.g., certain fly ash) preserves a high initial albedo. Alternative binders, such as resin‑based or other reflective synthetic binders, allow the natural brightness of the aggregates to dominate the surface appearance. Thin‑film reflective coatings or pigments can further raise albedo, but their longevity under traffic abrasion is uncertain; photocatalytic titanium‑dioxide coatings can mitigate surface darkening by breaking down contaminants, yet their long‑term performance on high‑traffic pavements remains unproven. While mixture density, binder content, and moisture affect thermal emittance, conductivity, and specific heat, these secondary properties are only modestly altered by construction‑induced variations compared with the dominant effect of albedo. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 85–273)</small></p>
+<h2 id="selection-specification-and-improvement">Selection, specification, and improvement</h2>
+<p>When specifying a pavement for thermal performance, the process begins by establishing a target solar reflectance that reflects the project’s cooling objectives.  Albedo is the dominant material property, with typical values ranging from about 0.04 to 0.16 for asphalt and from 0.18 to 0.35 for concrete, and designers commonly require an increase of at least 0.15 in albedo for roadways and parking areas to achieve measurable temperature reductions.  To meet these targets, the selection of low‑iron or white cement, light‑colored aggregates, reflective chip seals, high‑reflectance coatings, or supplementary cementitious materials such as slag or fly ash is prescribed, recognizing that the latter can either raise or lower concrete reflectivity depending on composition.  Although heat capacity, thermal conductivity, thermal emittance, and permeability influence how quickly absorbed heat is stored or transferred, their values vary only modestly among dense‑graded asphalt and concrete, making albedo the primary lever for cooling.  Permeable pavement structures may be incorporated when surface water is reliably present, because the combination of high reflectance with evapotranspiration can further lower peak pavement temperatures, although the benefit vanishes once the surface dries and the durability of such hybrid systems remains experimental.  Site‑specific factors—including the extent of paved area, pavement density, building height‑to‑street‑width ratios, tree canopy, shading from structures, latitude, cloud cover, and regional climate—must be evaluated to determine the amount of direct solar radiation the surface will receive and to avoid unintended glare or increased cooling loads for adjacent buildings.  A life‑cycle perspective is required to ensure that the thermal advantages outweigh any adverse impacts; designers assess the environmental burden of reflective materials, their durability, compatibility with recycling, and maintenance practices that could darken the surface, often employing life‑cycle assessment to compare greenhouse‑gas, energy‑use, and air‑pollution effects of high‑albedo coatings, photocatalytic products, or conventional alternatives.  The specification must also guarantee that the chosen surface can retain its reflectance over the pavement’s service life, accounting for aging, weathering, and any rehabilitation activities that might alter its performance.  Complementary measures such as pervious pavement layers or shading devices are considered as part of a systems approach, and the final decision is grounded in site‑specific research and the current state of knowledge.  All of these criteria align with legislative mandates for sustainable pavements that mitigate the urban heat‑island effect. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 6 (pp. 26–27), Ch. 11 (pp. 85–282)</small></p>
+<p>Improving the thermal performance of pavements centers on raising surface albedo, the proportion of solar radiation reflected rather than absorbed. Albedo values range from zero to one, and the higher the value the cooler the pavement under sunlight. Selecting high‑albedo binders and aggregates is therefore the most direct strategy. White cement with an iron‑oxide content of about 0.2 % can achieve an albedo of 0.87, far exceeding ordinary Portland cement with 3.5 % iron oxide that records an albedo of only 0.32. Similarly, slag cement provides a solar reflectance markedly higher than conventional cement or fly ash, and Type IL Portland‑limestone cement, which intergrinds up to 15 % limestone, improves particle packing and yields a denser microstructure while also delivering a lightly colored, high‑reflectance surface. When blended with high‑volume supplementary cementitious materials, these cements can substantially lower the greenhouse‑gas footprint of concrete pavements.</p>
+<p>For asphalt, surface treatments that increase solar reflectivity—such as light‑colored chip seals, pigmented surface seals, or specialized reflective coatings—can reduce the temperature of the top few inches and thereby mitigate rutting risk in hot climates. Photocatalytic titanium‑dioxide coatings, applicable to both asphalt and concrete, not only boost reflectivity but also react with airborne pollutants and keep the surface clean, preserving high albedo over time. Rubberized or polymer‑modified asphalt mixtures and open‑graded designs further improve thermal behavior while meeting leaching standards, offering durable alternatives that resist heat‑related distress.</p>
+<p>Beyond the binder and aggregate, controlling mixture density, porosity, and moisture content influences thermal emittance, conductivity, and specific heat, providing secondary gains in heat mitigation. Diamond grinding of concrete can be employed to expose lighter aggregate, adjusting surface reflectivity according to the aggregate color. Infrared‑reflective pigments incorporated into proprietary coatings increase near‑infrared reflectance without altering visible color, creating dark‑looking yet cooler surfaces.</p>
+<p>Integrating high‑reflectance surfaces with permeable pavement structures amplifies cooling through evaporative effects when near‑surface water is present; the combination of high albedo and permeability has been shown to be especially effective. Vegetated permeable pavers—constructed from plastic, metal, or concrete lattices that support traffic and host grass—simultaneously manage stormwater and reduce urban heat islands. Providing shade through vegetation or solar‑panel canopies further limits solar heating.</p>
+<p>Quality‑control measures are essential to sustain the intended performance. Monitoring iron content in cement, aggregate color, and the durability of reflective coatings ensures that albedo remains high throughout service life. Established methods exist for measuring solar reflectance, but robust QA/QC protocols for these measurements need further development. Life‑cycle analysis should be applied to highly reflective additives, such as photocatalytic pigments and proprietary coatings, to balance their thermal benefits against any manufacturing environmental footprint. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 85–282)</small></p>
+<h2 id="performance-evaluation-and-implications">Performance evaluation and implications</h2>
+<p>Evaluation of the thermal impact of pavement reflectivity draws on a combination of laboratory measurements, controlled field experiments, and long‑term monitoring. Laboratory work establishes baseline albedo values: fresh asphalt concrete exhibits an albedo of roughly 5 % (≈0.05), while laboratory‑derived ranges for asphalt span 0.04–0.16 and for concrete 0.18–0.35, with newly placed concrete sometimes reaching as high as 0.69. Photocatalytic cements, which are lightly coloured and possess very high reflectance, have been shown in laboratory tests to lower pavement and near‑surface temperatures, and these benefits have been corroborated in European field projects. Simulated aging tests on asphalt demonstrate that oxidation and abrasive traffic wear gradually increase the surface albedo, a trend confirmed by field observations of aging pavements. Conversely, concrete tends to lose reflectivity with weathering, although preservation treatments such as slurry seals, diamond grinding, or chip seals can modify the albedo in either direction. Field evidence includes the nine instrumented test sections—four‑meter squares of asphalt, concrete and interlocking pavers—monitored for more than a year, which revealed a strong correlation between low albedo and higher peak pavement temperatures. A specific field experiment in Davis, California (Li 2012) recorded a temperature reduction of about 27 °F (15 °C) on a high‑albedo surface relative to a low‑albedo control on a hot summer day, while an adjacent painted wall experienced a modest warming of roughly 5 °F (3 °C) due to increased reflected short‑wave radiation. Additional field studies of permeable pavements have shown that when the surface is wet, temperatures are lower than on comparable impermeable surfaces, but the cooling advantage disappears as the pavement dries, indicating a moisture‑dependent performance threshold. Long‑term performance monitoring tracks the evolution of solar reflectance as pavements age, oxidize, and undergo maintenance. The observed increase in asphalt albedo over time and the concurrent decrease in concrete reflectivity underscore the importance of traffic wear and weathering in shaping thermal performance. Laboratory methods for measuring solar reflectance are established, though quality‑assurance protocols are still being refined. Ongoing research seeks to link these albedo trends to broader urban heat‑island effects, with simulation studies consistently indicating that low pavement reflectance contributes to elevated urban temperatures. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p>The following figure illustrates the effect of albedo on pavement surface temperature in Davis, California, as recorded during the field experiment described above.</p>
+<!-- concept-compliance:begin fig=ca2d332c n=2 -->
+<figure class="cmp-figure" id="cmp-pavement-reflectivity-impact-on-thermal-performance-2">
+<img src="assets/pavement-reflectivity-impact-on-thermal-performance/ca2d332c383f8f561d47f4fc77a39a48922bac9b925422c3ba93bb5cce4dde8b.jpg" alt="Scatter plot showing pavement surface temperature decreases as albedo increases." aria-describedby="cmp-pavement-reflectivity-impact-on-thermal-performance-2-ld">
+<figcaption>Scatter plot of pavement surface temperature versus albedo for various test sections in Davis, California. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</figcaption>
+</figure>
+<div id="cmp-pavement-reflectivity-impact-on-thermal-performance-2-ld" hidden>
+<p>A scatter plot displays the relationship between pavement surface temperature and albedo. The vertical axis represents Pavement Surface Temperature in degrees Celsius, ranging from 30 to 70. The horizontal axis represents Albedo, ranging from 0 to 0.35. Blue diamond markers indicate data points for various test sections. The data shows a negative correlation: as albedo increases, surface temperature decreases.</p>
+</div>
+<details class="cmp-longdesc">
+<summary>Text description of this figure</summary>
+<p>A scatter plot displays the relationship between pavement surface temperature and albedo. The vertical axis represents Pavement Surface Temperature in degrees Celsius, ranging from 30 to 70. The horizontal axis represents Albedo, ranging from 0 to 0.35. Blue diamond markers indicate data points for various test sections. The data shows a negative correlation: as albedo increases, surface temperature decreases.</p>
+</details>
+<!-- concept-compliance:end -->
+
+<p>The figure displays a scatter plot with pavement surface temperature on the vertical axis and albedo on the horizontal axis. The data points demonstrate a strong negative correlation, where higher albedo values correspond to lower pavement surface temperatures.</p>
+<p><small>[1] — Ch. 11 (pp. 85–282)</small></p>
+<p>Pavement surface solar reflectance, expressed as albedo, governs the proportion of incident solar energy that is absorbed versus reflected, and thereby controls surface temperature, thermal stresses, and overall pavement performance. New asphalt concrete typically exhibits a very low albedo of about five percent, meaning roughly ninety‑five percent of solar radiation is absorbed, which raises temperatures in the upper 102 mm of the pavement and increases the likelihood of thermal distress such as rutting, thermal cracking, and binder aging. As the binder oxidizes and traffic abrades the surface film, the albedo gradually improves, becoming governed by the color of the exposed aggregate. Light‑colored chip seals, reflective or infrared‑reflective coatings, and specially formulated binders can further raise surface albedo, reducing peak pavement temperatures and consequently lowering the risk of rutting and cracking, especially under heavy‑truck traffic in hot climates. Concrete pavements start with higher albedo values—typically ranging from 0.18 to 0.35 and up to 0.69 for white cement—so they remain cooler and experience less temperature‑induced distress, although aging, abrasion, and soiling can diminish their reflectivity over time. Maintenance actions that darken the surface, such as fog seals, slurry seals, or microsurfacing, lower albedo and can exacerbate temperature‑related damage, whereas treatments that expose light aggregate—reflective chip seals, diamond grinding of light aggregate, infrared‑reflective coatings, or pervious surfaces combined with high reflectance—raise albedo, lower peak temperatures, and help mitigate rutting and cracking. Photocatalytic cement, which incorporates TiO₂ nanoparticles, creates a lightly colored, high‑albedo surface that remains clean through self‑cleaning action, sustaining reflectivity and reducing the frequency of cleaning and other maintenance activities. The cooling advantage of high‑albedo pavements is amplified when the surface is permeable, because retained moisture enables evaporative cooling; however, this benefit disappears as the pavement dries, so designers often pair high reflectance with permeability or incorporate shading devices such as vegetation or solar panels. Raising albedo also redirects short‑wave radiation toward nearby vertical surfaces, increasing short‑wave flux on walls, vehicles, and pedestrians while decreasing long‑wave flux, a factor that must be accounted for in design and maintenance planning. Because the magnitude of temperature reduction depends on site‑specific variables—including urban area size, pavement density, tree canopy, building geometry, shading, and climate—designers are advised to evaluate reflectivity on a case‑by‑case basis rather than rely on universal performance rules. Life‑cycle considerations, encompassing material acquisition, construction, and the longevity of albedo‑enhancing treatments, are critical when specifying reflective pavements. Maintenance plans should aim to preserve high solar reflectance over the service life, selecting rehabilitation techniques that maintain or increase albedo according to the material type—avoiding low‑albedo slurry seals on asphalt, using diamond grinding on concrete with light aggregate, or applying durable reflective coatings where traffic loads permit. The durability of many reflectivity‑enhancing treatments, such as infrared‑reflective coatings and high‑albedo polymer binders, remains uncertain, influencing design decisions and maintenance scheduling. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p>The figure below illustrates how the solar reflectance of conventional asphalt and concrete pavements changes over time.</p>
+<!-- concept-compliance:begin fig=33ec03e6 n=3 -->
+<figure class="cmp-figure" id="cmp-pavement-reflectivity-impact-on-thermal-performance-3">
+<img src="assets/pavement-reflectivity-impact-on-thermal-performance/33ec03e6f896cd310f8bf4b84cf57b885414da19a46bfe032b3dba3e5723651f.jpg" alt="Chart showing solar reflectance of asphalt and concrete pavements over 6 years." aria-describedby="cmp-pavement-reflectivity-impact-on-thermal-performance-3-ld">
+<figcaption>Typical pavement solar reflectance of conventional asphalt and concrete pavements over time (EPA 2008). [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</figcaption>
+</figure>
+<div id="cmp-pavement-reflectivity-impact-on-thermal-performance-3-ld" hidden>
+<p>Line chart plotting Solar Reflectance (percent) on the y-axis against Pavement Age (Years) on the x-axis, ranging from 1 to 6 years. The y-axis ranges from 0 to 45 percent.</p>
+<p>The chart displays two shaded bands representing the range of reflectance for different pavement types. The upper band, labeled Concrete pavements, shows a downward trend, starting between 35 and 40 percent at 1 year and decreasing to between 25 and 35 percent at 6 years. The lower band, labeled Asphalt pavements, shows an upward trend, starting between 5 and 10 percent at 1 year and increasing to between 10 and 20 percent at 6 years.</p>
+</div>
+<details class="cmp-longdesc">
+<summary>Text description of this figure</summary>
+<p>Line chart plotting Solar Reflectance (percent) on the y-axis against Pavement Age (Years) on the x-axis, ranging from 1 to 6 years. The y-axis ranges from 0 to 45 percent.</p>
+<p>The chart displays two shaded bands representing the range of reflectance for different pavement types. The upper band, labeled Concrete pavements, shows a downward trend, starting between 35 and 40 percent at 1 year and decreasing to between 25 and 35 percent at 6 years. The lower band, labeled Asphalt pavements, shows an upward trend, starting between 5 and 10 percent at 1 year and increasing to between 10 and 20 percent at 6 years.</p>
+</details>
+<!-- concept-compliance:end -->
+
+<p>The figure plots solar reflectance as a function of pavement age, showing that asphalt pavements begin with a low reflectance range that gradually increases over time. Concrete pavements exhibit a significantly higher initial reflectance range that decreases as the pavement ages. The solar reflectance of both asphalt and concrete pavements changes over time.</p>
+<p><small>[1] — Ch. 6 (pp. 26–27), Ch. 11 (pp. 85–282)</small></p>
+<section class="references" aria-labelledby="references-heading">
+<h2 id="references-heading">References</h2>
+<ol>
+<li id="ref-1">T. J. Van Dam, J. T. Harvey, S. T. Muench, K. D. Smith, M. B. Snyder, I. L. Al-Qadi, H. Ozer, J. Meijer, P. V. Ram, J. R. Roesler, and A. Kendall, &quot;Towards Sustainable Pavement Systems: A Reference Document,&quot; Applied Pavement Technology, Inc., Rep. FHWA-HIF-15-002, 2015.</li>
+</ol>
+</section></article>
+<div id="uc-banner" role="status" title="This page is still being built and may change."><span aria-hidden="true">🚧</span> Under construction</div>
+</main>
+</div>
+<div id="lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="lb-cap"><button class="lb-close" aria-label="Close">×</button><img alt=""><div class="lb-cap" id="lb-cap"></div></div>
+<script>
+(function () {
+  var toggle = document.getElementById('navToggle');
+  var sidebar = document.getElementById('sidebar');
+  var mobile = window.matchMedia('(max-width: 760px)');
+  function setInert() { if (sidebar) { if (mobile.matches && !sidebar.classList.contains('open')) { sidebar.setAttribute('inert', ''); } else { sidebar.removeAttribute('inert'); } } }
+  setInert();
+  if (mobile.addEventListener) mobile.addEventListener('change', setInert);
+  if (toggle && sidebar) {
+    toggle.addEventListener('click', function () {
+      var open = sidebar.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        sidebar.removeAttribute('inert');
+        var first = sidebar.querySelector('input, a, summary');
+        if (first) first.focus();
+      } else {
+        setInert();
+        toggle.focus();
+      }
+    });
+    sidebar.addEventListener('click', function (e) {
+      if (e.target.closest('a') && mobile.matches) {
+        sidebar.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+        setInert();
+      }
+    });
+  }
+  var filter = document.getElementById('filter');
+  var tree = document.getElementById('tree');
+  if (filter && tree) {
+    var snapshot = new Set();
+    tree.querySelectorAll('details').forEach(function (d) { if (d.hasAttribute('open')) snapshot.add(d); });
+    filter.addEventListener('input', function () {
+      var q = filter.value.trim().toLowerCase();
+      var items = tree.querySelectorAll('li');
+      if (!q) {
+        items.forEach(function (li) { li.hidden = false; });
+        tree.querySelectorAll('details').forEach(function (d) { d.open = snapshot.has(d); });
+        return;
+      }
+      items.forEach(function (li) { li.hidden = true; });
+      tree.querySelectorAll('li > a').forEach(function (a) {
+        if (a.textContent.toLowerCase().indexOf(q) === -1) return;
+        var li = a.parentElement;
+        li.hidden = false;
+        var p = li.parentElement;
+        while (p && p !== tree) {
+          if (p.tagName === 'LI') p.hidden = false;
+          if (p.tagName === 'DETAILS') p.open = true;
+          p = p.parentElement;
+        }
+      });
+    });
+  }
+})();
+</script>
+<script>
+(function () {
+  var lb, img, cap, closeBtn, opener;
+  function capFor(el) { var f = el.closest('figure'), fc = f && f.querySelector('figcaption');
+    var p = el.closest('p'), em = p && p.querySelector('em');
+    return (fc ? fc.textContent.trim().replace(/\s*\[\d+\]$/, '') : '')
+      || (em ? em.textContent.trim() : '') || el.getAttribute('alt') || ''; }
+  function openLb(el, btn) { if (!lb) return; opener = btn; img.setAttribute('src', el.getAttribute('src'));
+    var c = capFor(el); img.setAttribute('alt', c); cap.textContent = c;
+    cap.style.display = c ? '' : 'none';
+    lb.classList.add('open'); lb.setAttribute('aria-hidden', 'false'); closeBtn.focus(); }
+  function closeLb() { if (!lb || !lb.classList.contains('open')) return; lb.classList.remove('open');
+    lb.setAttribute('aria-hidden', 'true'); img.removeAttribute('src');
+    if (opener) { opener.focus(); opener = null; } }
+  document.addEventListener('DOMContentLoaded', function () {
+    lb = document.getElementById('lightbox'); if (!lb) return;
+    img = lb.querySelector('img'); cap = lb.querySelector('.lb-cap'); closeBtn = lb.querySelector('.lb-close');
+    lb.addEventListener('click', closeLb);
+    document.querySelectorAll('article img').forEach(function (el) {
+      var c = capFor(el), btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'lb-open'; btn.textContent = 'Enlarge figure';
+      btn.setAttribute('aria-label', c ? 'Enlarge figure: ' + c : 'Enlarge figure');
+      el.insertAdjacentElement('afterend', btn);
+      btn.addEventListener('click', function () { openLb(el, btn); });
+      el.addEventListener('click', function () { openLb(el, btn); });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!lb.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLb();
+      else if (e.key === 'Tab') { e.preventDefault(); closeBtn.focus(); }
+    });
+  });
+})();
+</script>
+</body>
+</html>

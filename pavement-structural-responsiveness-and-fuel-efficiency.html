@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pavement Structural Responsiveness and Fuel Efficiency</title>
+<style>
+:root {
+  --bg: #ffffff;
+  --fg: #1c1c1c;
+  --ink: #1c1c1c;
+  --muted: #5b6472;
+  --sub: #5b6472;
+  --border: #e4e0da;
+  --line: #e4e0da;
+  --table-border: #8a857d;
+  --chip: #f1ede6;
+  --code: #f4f4f0;
+  --accent: #7a4a63;
+  --link: #2456c7;
+  --sidebar-bg: #23222a;
+  --sidebar-ink: #eae7e2;
+  --sidebar-sub: #9d97a8;
+  --sidebar-line: rgba(255, 255, 255, 0.1);
+  --sidebar-active: #c98fa8;
+  --sidebar-width: 300px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; padding: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+/* a11y: focus-visible (light content + dark sidebar) + skip link (FR-OB-14.1) */
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.sidebar :focus-visible { outline: 2px solid var(--sidebar-active); outline-offset: 2px; }
+.skip-link { position: absolute; left: -9999px; top: 0; background: var(--bg);
+  color: var(--link); padding: .5rem 1rem; border: 1px solid var(--border); z-index: 100; }
+.skip-link:focus { left: 0; }
+
+/* layout shell (adapted from example/00_table_of_contents.html) */
+.shell { display: flex; min-height: 100vh; }
+.sidebar { position: sticky; top: 0; align-self: flex-start; width: var(--sidebar-width);
+  flex: 0 0 var(--sidebar-width); height: 100vh; overflow-y: auto; background: var(--sidebar-bg);
+  color: var(--sidebar-ink); padding: 28px 20px 40px;
+  font-family: "Helvetica Neue", Arial, sans-serif; }
+.sidebar-head { margin-bottom: 18px; padding-bottom: 16px;
+  border-bottom: 1px solid var(--sidebar-line); }
+.brand-kicker { margin: 0 0 6px; letter-spacing: .14em; text-transform: uppercase;
+  font-size: .72rem; color: var(--sidebar-active); font-weight: 700; }
+.brand-title { margin: 0 0 8px; font-size: 1.1rem; line-height: 1.3; font-weight: 700;
+  color: var(--sidebar-ink); }
+.brand-count { margin: 0; font-size: .8rem; color: var(--sidebar-sub); }
+.sidebar-filter { width: 100%; padding: .5rem .7rem; margin: 0 0 16px; font: inherit;
+  font-size: .85rem; color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--sidebar-line); border-radius: 6px; }
+.sidebar-filter::placeholder { color: var(--sidebar-sub); }
+.content { flex: 1 1 auto; min-width: 0; padding: 48px 56px 120px; max-width: none; }
+.nav-toggle { display: none; }
+
+/* sidebar hierarchy tree: native <details>, indent capped for 375px (FR-OB-6.4) */
+.tree, .tree ul { list-style: none; margin: 0; padding: 0; }
+.tree li { padding: 1px 0; }
+.tree ul { margin-left: .3rem; padding-left: .6rem; border-left: 1px solid var(--sidebar-line); }
+.tree a { display: inline-block; color: var(--sidebar-sub); text-decoration: none;
+  padding: 3px 6px; border-radius: 5px; overflow-wrap: break-word; word-break: break-word; }
+.tree a:hover { color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06); }
+.tree a.active { color: var(--sidebar-ink); font-weight: 700;
+  border-left: 3px solid var(--sidebar-active); padding-left: 6px;
+  background: rgba(201, 143, 168, 0.16); }
+.tree details { display: inline; }
+.tree summary { list-style: none; cursor: pointer; color: var(--sidebar-sub);
+  user-select: none; padding: 0 4px; display: inline-block; }
+.tree summary::-webkit-details-marker { display: none; }
+.tree details[open] > summary { color: var(--sidebar-ink); }
+.tree li[hidden] { display: none; }
+
+/* content typography */
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+/* WCAG 1.4.1 (FR-OB-14.2, amended 2026-09-29): a link in running text is underlined, not
+   marked by colour alone. `:where` keeps the rule at the weight of `a`, so `sup a` and `.tag`
+   keep their own style; nav (breadcrumb, page TOC, sidebar) is chrome. */
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)) {
+  text-decoration: underline; }
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)):hover {
+  text-decoration-thickness: 2px; }
+h1 { font-size: 1.75rem; line-height: 1.25; margin: .1em 0 .4em;
+  border-bottom: 3px solid var(--accent); padding-bottom: .35em; color: var(--ink); }
+h2 { font-size: 1.25rem; color: var(--accent); margin-top: 2rem; padding-bottom: .3rem;
+  border-bottom: 1px solid var(--border); }
+h3 { font-size: 1.05rem; color: var(--sub); }
+p, li { color: var(--ink); }
+blockquote { margin: 1rem 0; padding: .1rem 1rem; border-left: 3px solid var(--border);
+  color: var(--muted); }
+hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+code { background: var(--code); padding: .1em .35em; border-radius: 4px; font-size: .9em; }
+pre { background: var(--code); padding: .75rem 1rem; border-radius: 6px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+
+/* tables keep display:table; each sits in a focusable, named div.table-scroll region that
+   scrolls instead (FR-OB-5.1, amended 2026-09-28) */
+table { border-collapse: collapse; }
+div.table-scroll { overflow-x: auto; margin: 1rem 0; }
+div.table-scroll:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+th, td { border: 1px solid var(--table-border); padding: .35rem .65rem; text-align: left; }
+th { background: var(--chip); color: var(--fg); }
+caption { text-align: left; font-weight: 600; padding-bottom: .35rem; color: var(--fg); }
+
+/* images capped to the content column (FR-OB-3.4) */
+img { max-width: 100%; height: auto; display: block; margin: 1rem 0;
+  border: 1px solid var(--border); border-radius: 4px; }
+article img { max-width: 100%; height: auto; }
+figure { margin: 1.4em 0; }
+figcaption { font-size: .86rem; color: var(--sub); margin-top: .5em; font-style: italic; }
+
+/* concept-viewer content classes, retuned to the light content palette */
+nav { margin-bottom: 1.5rem; font-size: .9rem; }
+.muted { color: var(--muted); }
+.meta { margin: .25rem 0 1.75rem; padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--border); font-size: .85rem; color: var(--muted); }
+.meta div { margin-top: .2rem; }
+.tag { display: inline-block; background: var(--chip); border: 1px solid var(--border);
+  border-radius: 999px; padding: 0 .6em; font-size: .74rem; color: var(--muted);
+  margin: 0 .15rem .15rem 0; white-space: nowrap; }
+a.tag:hover { text-decoration: none; color: var(--fg); border-color: var(--muted); }
+.src { font-size: .78em; color: var(--muted); }
+a.src { color: var(--link); }
+.missing { color: var(--muted); border-bottom: 1px dotted var(--muted); cursor: help; }
+.breadcrumb { color: var(--muted); }
+.breadcrumb a { color: var(--link); }
+.breadcrumb .crumb-sep { margin: 0 .35em; color: var(--muted); }
+.breadcrumb .crumb-current { color: var(--fg); }
+.part-of { color: var(--muted); }
+.part-of::before { content: "\2193 "; }
+.subconcepts { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts::before { content: "\25b8 "; }
+
+/* citation rules */
+sup a { text-decoration: none; color: var(--link); }
+.references { margin-top: 2.5rem; font-size: .9rem; }
+.references li { margin: .35rem 0; overflow-wrap: anywhere; }
+.references li:target { background: var(--chip); outline: 2px solid var(--accent); }
+.page-toc { border: 1px solid var(--border); border-radius: 6px; padding: .55rem .9rem;
+  margin: 1.25rem 0 1.75rem; background: var(--chip); font-size: .9rem; }
+.page-toc-title { margin: 0 0 .3rem; font-size: .72rem; text-transform: uppercase;
+  letter-spacing: .05em; color: var(--muted); }
+.page-toc ul { margin: 0; padding-left: 1.15rem; }
+.page-toc ul ul { padding-left: 1rem; }
+.page-toc li { margin: .12rem 0; }
+.sources-toggle { margin: .2rem 0; }
+.sources-toggle > summary { cursor: pointer; color: var(--muted); }
+.sources-toggle > summary:hover { color: var(--fg); }
+.sources-body { margin-top: .35rem; }
+.subconcepts-toggle { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts-toggle > summary { cursor: pointer; }
+.subconcepts-body { margin-top: .4rem; }
+
+/* responsive: off-canvas sidebar */
+@media (max-width: 900px) {
+  .content { padding: 40px 24px 100px; max-width: 100%; }
+}
+@media (max-width: 760px) {
+  .nav-toggle { display: block; position: fixed; top: 14px; left: 14px; z-index: 40;
+    background: var(--sidebar-bg); color: var(--sidebar-ink); border: none;
+    border-radius: 20px; padding: 10px 16px; font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: .85rem; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+  .shell { display: block; }
+  .sidebar { position: fixed; top: 0; left: 0; height: 100vh; z-index: 30;
+    transform: translateX(-100%); transition: transform .2s ease;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.3); }
+  .sidebar.open { transform: translateX(0); }
+  .content { padding: 84px 20px 100px; }
+}
+
+/* print */
+@media print {
+  .sidebar, .nav-toggle { display: none; }
+  .shell { display: block; }
+  .content { padding: 0; max-width: 100%; }
+}
+
+/* reduced motion (FR-OB-14.3) */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; animation: none !important; }
+}
+/* figures: neat max size + centered, with its caption; click-to-zoom lightbox overlay.
+   Inert on figure-free pages (no `article img` -> no handlers). Self-contained, no loads. */
+article img { max-width: 100%; max-height: 20rem; width: auto; height: auto;
+  margin: 1.1rem auto; display: block; cursor: zoom-in; border-radius: 6px;
+  border: 1px solid rgba(128,128,128,.28); }
+article p:has(img) { text-align: center; }
+article p:has(img) em { color: var(--sub); font-size: .9rem; line-height: 1.5; }
+#lightbox { position: fixed; inset: 0; z-index: 3000; display: none;
+  flex-direction: column; align-items: center; justify-content: center; gap: 1.1rem;
+  padding: 3rem 1.5rem; background: rgba(0,0,0,.9); cursor: zoom-out; }
+#lightbox.open { display: flex; }
+#lightbox img { max-width: 94vw; max-height: 80vh; width: auto; height: auto;
+  object-fit: contain; border-radius: 4px; box-shadow: 0 8px 44px rgba(0,0,0,.6); }
+#lightbox .lb-cap { color: #f1f1f1; max-width: 58rem; text-align: center;
+  font-size: .95rem; line-height: 1.5; }
+#lightbox .lb-close { position: fixed; top: .6rem; right: 1rem; color: #fff;
+  font: 400 2.2rem/1 system-ui, sans-serif; background: none; border: 0;
+  cursor: pointer; opacity: .85; }
+#lightbox .lb-close:focus-visible { outline: 2px solid #ffffff; }
+/* concept-compliance figures (FR-OB-14.8): the image centred and capped by `article img`; the
+   figcaption styled as the `<p><img><em>` caption line; the long description a native
+   disclosure (ring: :focus-visible). */
+figure.cmp-figure { text-align: center; }
+figure.cmp-figure figcaption { color: var(--sub); font-size: .9rem; line-height: 1.5;
+  font-style: italic; }
+details.cmp-longdesc > summary { cursor: pointer; color: var(--muted); }
+/* the lightbox opener LIGHTBOX_JS puts after each image: a native button, shown while it has
+   keyboard focus (mouse users click the image, as before) */
+.lb-open { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.lb-open:focus-visible { position: static; display: block; width: auto; height: auto;
+  margin: 0 auto 1rem; padding: .2rem .7rem; overflow: visible; clip-path: none;
+  font: inherit; font-size: .85rem; color: var(--link); background: var(--bg);
+  border: 1px solid var(--border); border-radius: 4px; cursor: zoom-in; }
+
+/* FR-MH-5.1: parent_relation typed-edge chip + reading sub-line (md->html reverse builder) */
+.edge { display: inline-block; margin-left: .5em; padding: 0 .55em; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--chip); color: var(--muted);
+  font-size: .72rem; white-space: nowrap; vertical-align: baseline; }
+.edge-taxonomic { border-color: #6b7fd7; color: #4a5fc0; }
+.edge-evaluative { border-color: #d78f6b; color: #b5673f; }
+.edge-attributive { border-color: #6bb2d7; color: #3f86b5; }
+.edge-compositional { border-color: #7ac07a; color: #4a9a4a; }
+.edge-causal { border-color: #c07a9a; color: #a04a72; }
+.edge-reading { font-size: .8rem; color: var(--muted); font-style: italic; margin-top: .15rem; }
+
+/* FR-MH-17: per-page under-construction badge (md->html reverse builder) */
+#uc-banner{position:fixed;top:14px;right:14px;z-index:100000;display:inline-flex;align-items:center;
+  gap:.45em;padding:.5em .9em;background:#ffcf33;color:#1a1a1a;border:2px solid #1a1a1a;border-radius:10px;
+  font:700 .82rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:.03em;
+  text-transform:uppercase;box-shadow:0 3px 12px rgba(0,0,0,.28);pointer-events:none;user-select:none}
+@media (prefers-reduced-motion:no-preference){#uc-banner{animation:uc-bob 1.8s ease-in-out infinite}
+  @keyframes uc-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}}
+@media (max-width:760px){#uc-banner{top:10px;right:10px;font-size:.72rem;padding:.4em .7em}}
+</style>
+</head>
+<body>
+<!-- Generated by output-builder 1.0 from corpus: /private/var/folders/xw/2czr5dw570s6ch6fmb3rxllh0000gn/T/tmp.4Ih7Ms1p2U -->
+<a class="skip-link" href="#content">Skip to content</a>
+<button id="navToggle" class="nav-toggle" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">&#9776; Concepts</button>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Concept hierarchy">
+<div class="sidebar-head">
+<p class="brand-kicker">Wiki</p>
+<p class="brand-title">Concepts</p>
+<p class="brand-count">91 concepts</p>
+</div>
+<input id="filter" class="sidebar-filter" type="search" aria-label="Filter concepts by title, tag, or alias" placeholder="Filter concepts…">
+<ul class="tree" id="tree"><li><a href="fhwa-asphalt-pavement-guides.html">FHWA Asphalt Pavement Guides (Sustainability, Recycled Tire Rubber, LTPP Laboratory Testing)</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="sustainable-pavement-materials-and-mixtures.html">Sustainable Pavement Materials and Mixtures</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binders-and-mixtures.html">Asphalt Binders and Mixtures</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-production-and-utilization.html">Asphalt Production and Utilization</a></li><li><a href="binder-content-optimization-in-asphalt-mix-design.html">Binder Content Optimization in Asphalt Mix Design</a></li><li><a href="gtr-modified-asphalt-binder-design.html">GTR Modified Asphalt Binder Design</a></li><li><a href="reclaimed-asphalt-material-utilization-in-mixture-design.html">Reclaimed Asphalt Material Utilization in Mixture Design</a></li><li><a href="warm-mix-asphalt-production-management.html">Warm-Mix Asphalt Production Management</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="warm-mix-asphalt-production-technologies.html">Warm-Mix Asphalt Production Technologies</a></li></ul></details></li></ul></details></li><li><a href="sustainable-aggregate-selection-and-material-processing.html">Sustainable Aggregate Selection and Material Processing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-concrete-aggregate-properties-and-applications.html">Recycled Concrete Aggregate Properties and Applications</a></li></ul></details></li><li><a href="sustainable-concrete-mix-design.html">Sustainable Concrete Mix Design</a></li></ul></details></li><li><a href="sustainable-pavement-construction.html">Sustainable Pavement Construction</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="construction-emissions.html">Construction Emissions</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="construction-traffic-delays-and-emissions.html">Construction Traffic Delays and Emissions</a></li><li><a href="energy-efficiency-in-pavement-construction.html">Energy Efficiency in Pavement Construction</a></li></ul></details></li><li><a href="nondestructive-testing-in-asphalt-pavement-quality-assurance.html">Nondestructive Testing in Asphalt Pavement Quality Assurance</a></li><li><a href="pavement-construction-noise-and-emissions.html">Pavement Construction Noise and Emissions</a></li><li><a href="timely-joint-sawing.html">Timely Joint Sawing</a></li><li><a href="two-lift-paving-environmental-sustainability.html">Two-Lift Paving Environmental Sustainability</a></li></ul></details></li><li><a href="pavement-maintenance-rehabilitation-and-end-of-life.html">Pavement Maintenance, Rehabilitation and End of Life</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-end-of-life-options.html">Concrete Pavement End-of-Life Options</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-reuse.html">Concrete Pavement Reuse</a></li></ul></details></li><li><a href="foamed-asphalt-recycling-technique.html">Foamed Asphalt Recycling Technique</a></li><li><a href="sustainable-pavement-maintenance-practices.html">Sustainable Pavement Maintenance Practices</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-preservation-and-rehabilitation.html">Concrete Pavement Preservation and Rehabilitation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="bonding-quality-in-concrete-overlays.html">Bonding Quality in Concrete Overlays</a></li><li><a href="diamond-grinding-surface-texture-enhancement.html">Diamond Grinding Surface Texture Enhancement</a></li><li><a href="dowel-bar-load-transfer-enhancement.html">Dowel Bar Load Transfer Enhancement</a></li><li><a href="drainable-material-use-in-pavement-maintenance.html">Drainable Material Use in Pavement Maintenance</a></li><li><a href="slab-stabilization-and-repair-techniques.html">Slab Stabilization and Repair Techniques</a></li></ul></details></li><li><a href="asphalt-overlay-environmental-burden.html">Asphalt Overlay Environmental Burden</a></li><li><a href="crack-sealing-and-chip-sealing.html">Crack Sealing and Chip Sealing</a></li><li><a href="environmental-impact-of-preservation-treatments.html">Environmental Impact of Preservation Treatments</a></li><li><a href="hot-in-place-recycling-process.html">Hot In-Place Recycling Process</a></li><li><a href="ultra-thin-bonded-wearing-course-application.html">Ultra-Thin Bonded Wearing Course Application</a></li></ul></details></li></ul></details></li><li><a href="material-testing-methods.html">LTPP Laboratory Test Methods for Pavement Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binder-characterization.html">Laboratory Characterization of Asphalt Binders</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binder-rheological-testing.html">Asphalt Binder Rheological Testing</a></li><li><a href="asphalt-cement-recovery-and-testing.html">Asphalt Cement Recovery and Testing</a></li><li><a href="asphalt-viscosity-measurement.html">Asphalt Viscosity Measurement</a></li></ul></details></li><li><a href="seal-and-sealant-material-testing.html">Seal and Sealant Material Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="emulsified-asphalt-testing-procedures.html">Emulsified Asphalt Testing Procedures</a></li><li><a href="joint-sealant-evaluation-protocol.html">Joint Sealant Evaluation Protocol</a></li><li><a href="slurry-seal-testing-procedures.html">Slurry Seal Testing Procedures</a></li></ul></details></li><li><a href="aggregate-sieve-analysis-and-specific-gravity-testing.html">Aggregate Sieve Analysis and Specific Gravity Testing</a></li><li><a href="environmental-control-in-specimen-testing.html">Environmental Control in Specimen Testing</a></li><li><a href="pavement-material-sampling-and-testing.html">Pavement Material Sampling and Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="aggregate-sample-separation-protocol.html">Aggregate Sample Separation Protocol</a></li><li><a href="ltpp-subgrade-and-base-material-testing.html">LTPP Subgrade and Base Material Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-specimen-dimensional-reporting.html">LTPP Specimen Dimensional Reporting</a></li></ul></details></li><li><a href="mold-usage-in-testing-procedures.html">Mold Usage in Testing Procedures</a></li><li><a href="permeability-testing-of-unbound-granular-layers.html">Permeability Testing of Unbound Granular Layers</a></li></ul></details></li><li><a href="standardized-asphalt-concrete-testing-procedures.html">Standardized Asphalt Concrete Testing Procedures</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="resilient-modulus-testing.html">Resilient Modulus, Creep Compliance and Indirect Tensile Strength Testing of Asphalt Concrete (LTPP P07)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="mechanical-testing-data-organization-and-analysis.html">Mechanical Test Data Files and Deformation Analysis (LTPP P07)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-testing-data-file-standards.html">Asphalt Testing Data File Standards</a></li><li><a href="body-deformation-regression-analysis.html">Body Deformation Regression Analysis</a></li><li><a href="cycle-deformation-normalization.html">Cycle Deformation Normalization</a></li><li><a href="data-averaging-for-deformation-analysis.html">Data Averaging for Deformation Analysis</a></li><li><a href="subscript-convention-for-specimen-and-cycle-numbers.html">Subscript Convention for Specimen and Cycle Numbers</a></li></ul></details></li><li><a href="axial-load-measurement.html">Axial Load Measurement</a></li><li><a href="creep-testing-load-application.html">Creep Testing Load Application</a></li><li><a href="indirect-tensile-strength-calculation.html">Indirect Tensile Strength Calculation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="failure-load-determination.html">Failure Load Determination</a></li></ul></details></li></ul></details></li><li><a href="asphalt-concrete-testing-protocols.html">Asphalt Concrete Testing Protocols</a></li><li><a href="test-specimen-preparation.html">Test Specimen Preparation</a></li><li><a href="water-absorption-testing.html">Water Absorption Testing</a></li></ul></details></li><li><a href="standardized-concrete-testing-methods.html">Standardized Concrete Testing Methods</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="portland-cement-testing-protocols.html">Portland Cement Testing Protocols</a></li></ul></details></li></ul></details></li><li><a href="pavement-material-analysis-quality-control.html">Pavement Material Analysis Quality Control</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-test-assignment-and-protocol-usage.html">LTPP Test Assignment and Protocol Usage</a></li><li><a href="ltpp-test-documentation-and-reporting.html">LTPP Test Documentation and Reporting</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-laboratory-data-reporting.html">LTPP Laboratory Data Reporting</a></li><li><a href="sample-identification-and-test-documentation.html">Sample Identification and Test Documentation</a></li><li><a href="si-unit-expression-method.html">SI Unit Expression Method</a></li></ul></details></li><li><a href="pavement-layer-structure-analysis.html">Pavement Layer Structure Analysis</a></li><li><a href="sample-receipt-and-inspection-details.html">Sample Receipt and Inspection Details</a></li></ul></details></li><li><a href="sustainability-in-pavement-design.html">Sustainability in Pavement Design</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-reflectivity-impact-on-thermal-performance.html">Pavement Reflectivity Impact on Thermal Performance</a></li><li><a href="pavement-structural-responsiveness-and-fuel-efficiency.html" class="active" aria-current="page">Pavement Structural Responsiveness and Fuel Efficiency</a></li><li><a href="permeable-pavement-stormwater-management.html">Permeable Pavement Stormwater Management</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="porous-pavement-structural-advantages.html">Porous Pavement Structural Advantages</a></li></ul></details></li></ul></details></li><li><a href="sustainability-in-pavement-life-cycle.html">Sustainability in Pavement Life Cycle</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-sustainability-practices.html">Pavement Sustainability Practices</a></li><li><a href="sustainability-measurement-and-risk-assessment.html">Sustainability Measurement and Risk Assessment</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-cost-analysis.html">Life-Cycle Cost Analysis</a></li><li><a href="pavement-life-cycle-assessment-frameworks.html">Pavement Life Cycle Assessment Frameworks</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="environmental-impact-allocation-in-pavement-systems.html">Environmental Impact Allocation in Pavement Systems</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-material-benefit-allocation.html">Recycled Material Benefit Allocation</a></li></ul></details></li></ul></details></li><li><a href="sustainable-pavement-life-cycle-analysis.html">Sustainable Pavement Life Cycle Analysis</a></li></ul></details></li></ul></details></li></ul></details></li></ul>
+</nav>
+<main class="content" id="content" tabindex="-1">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">All concepts</a><span class="crumb-sep">›</span><a href="fhwa-asphalt-pavement-guides.html">FHWA Asphalt Pavement Guides (Sustainability, Recycled Tire Rubber, LTPP Laboratory Testing)</a><span class="crumb-sep">›</span><a href="sustainability-in-pavement-design.html">Sustainability in Pavement Design</a><span class="crumb-sep">›</span><span class="crumb-current">Pavement Structural Responsiveness and Fuel Efficiency</span></nav>
+<article><h1>Pavement Structural Responsiveness and Fuel Efficiency</h1>
+<div class="meta"><div class="part-of">Part of: <a href="sustainability-in-pavement-design.html">Sustainability in Pavement Design</a> <span class="edge edge-taxonomic" title="Pavement Structural Responsiveness and Fuel Efficiency is a topic under Sustainability in Pavement Design.">is-subtopic-of</span></div><div class="edge-reading">Pavement Structural Responsiveness and Fuel Efficiency is a topic under Sustainability in Pavement Design.</div><div><a class="tag" href="index.html?q=pavement-related-rolling-resistance">pavement-related-rolling-resistance</a><a class="tag" href="index.html?q=fuel-efficiency">fuel-efficiency</a><a class="tag" href="index.html?q=environmental-impact">environmental-impact</a><a class="tag" href="index.html?q=structural-responsiveness">structural-responsiveness</a><a class="tag" href="index.html?q=pavement-construction">pavement-construction</a></div><div>Created 2026-11-23 · Updated 2026-11-23</div></div>
+<p>Pavement Structural Responsiveness and Fuel Efficiency is a concept that directs agency decisions on smoothness acceptance criteria—expressed as International Roughness Index (IRI) limits—through design, construction, and maintenance specifications so that the pavement’s deformation response to vehicle loads remains low, minimizing rolling resistance and thereby reducing vehicle fuel consumption and emissions[1]. It integrates requirements for continuous paving, appropriate material stiffness, layer thickness, and cementitious binders, together with incentive‑disincentive provisions and real‑time quality‑assurance measurements (e.g., lightweight inertial profilers and rolling‑wheel deflectometers), to keep the as‑built and in‑service IRI below traffic‑adjusted trigger values (approximately 177 in/mi for 2,500–12,000 passenger‑car equivalents) and to limit structural deformation[1]. By balancing the embodied energy and greenhouse‑gas impacts of construction against the use‑phase fuel‑saving benefits, the concept selects pavement structures, smoothness specifications, and maintenance schedules that optimize net energy use and environmental impact over the pavement’s life cycle[1].</p>
+
+<nav class="page-toc" aria-label="On this page"><p class="page-toc-title">Contents</p><ul><li><a href="#purpose-and-decision-context">Purpose and decision context</a></li><li><a href="#scope-and-applicability">Scope and applicability</a></li><li><a href="#information-needs">Information needs</a></li><li><a href="#alternatives">Alternatives</a></li><li><a href="#decision-criteria">Decision criteria</a></li><li><a href="#analysis-methods-and-tools">Analysis methods and tools</a></li><li><a href="#stakeholders-and-constraints">Stakeholders and constraints</a></li><li><a href="#timing-and-implementation">Timing and implementation</a></li><li><a href="#outcomes-and-follow-up">Outcomes and follow-up</a></li></ul></nav>
+<details class="sources-toggle"><summary>Sources (1)</summary><div class="sources-body"><a href="#ref-1">Towards Sustainable Pavement Systems: A Reference Document (2015)</a></div></details>
+
+<h2 id="purpose-and-decision-context">Purpose and decision context</h2>
+<p>The Pavement Structural Responsiveness and Fuel Efficiency concept is intended to guide agency decisions on establishing and applying smoothness acceptance criteria—expressed as International Roughness Index (IRI) limits—in design, construction, and maintenance specifications so that the resulting pavement achieves and retains low rolling resistance, thereby reducing vehicle fuel consumption and emissions. It directs agencies to adopt smoothness specifications with incentive and disincentive provisions, select appropriate measurement methods such as lightweight inertial profilers, and implement construction practices that maintain continuous paving, control lower‑course irregularities, and keep sufficient material in the paver hopper. By doing so, the decision whether a newly built or rehabilitated high‑traffic pavement meets the prescribed smoothness threshold can be made, which determines acceptance, pay‑factor incentives or penalties, and any corrective actions required during quality assurance. The concept also informs the timing of preservation, rehabilitation, or reconstruction treatments by establishing IRI trigger values—approximately 177 inches per mile (2.8 m/km) for directional daily traffic flows between 2,500 and 12,000 passenger‑car equivalents, with lower trigger levels for higher traffic volumes—so that the emissions and energy costs of construction are balanced against the fuel‑saving benefits in the use phase. Ultimately, the decision supported by the concept is the selection of pavement structures, smoothness specifications, and maintenance schedules that optimize net energy use and environmental impact over the pavement’s life cycle. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 155–234)</small></p>
+<p>The Pavement Structural Responsiveness and Fuel Efficiency concept addresses the problem that rolling resistance generated by pavement roughness, macrotexture, and the deformation of pavement layers adds a measurable amount of fuel consumption and associated greenhouse‑gas emissions for every vehicle that travels on the network. Because each 1 m/km increase in International Roughness Index raises passenger‑car fuel use by about 2 %, especially on high‑traffic corridors, the need is to design, construct, and maintain pavements that present the lowest possible resistance to wheel loads. The performance goal is to achieve and preserve a high level of smoothness—expressed as a low IRI value—while limiting the structural responsiveness of the pavement through appropriate layer thicknesses, stiffnesses, and the use of cementitious binders, which have been identified as having the single largest impact on energy consumption. To meet this goal, construction specifications must incorporate IRI‑based smoothness acceptance criteria, continuous paving operations that minimize paver stops, and corrective actions on lower courses to eliminate irregularities. Real‑time quality‑assurance procedures that monitor density, smoothness, and other key characteristics are required, together with incentive and disincentive provisions that encourage compliance. For high‑volume routes the IRI trigger for maintenance must be set lower, and timely rehabilitation actions such as diamond grinding or other low‑material‑use treatments are applied before roughness thresholds are exceeded. The overall objective is to balance the life‑cycle environmental impacts of pavement construction and maintenance with the fuel‑use savings achieved during the use phase, thereby reducing total energy consumption and greenhouse‑gas emissions across the network. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 47–340)</small></p>
+<h2 id="scope-and-applicability">Scope and applicability</h2>
+<p>Pavement Structural Responsiveness and Fuel Efficiency is appropriate for any highway project in which the smoothness of the riding surface is a performance objective, especially on high‑traffic‑volume routes. At the design stage the concept is applied by embedding an IRI target in the construction specifications and by using mechanistic‑empirical models that account for expected traffic speeds, wheel loads, climate, pavement type, material stiffness, layer thicknesses and the use of viscoelastic binders. These design decisions set the initial deformation response of the pavement and therefore its rolling‑resistance characteristics, which can evolve over time. During construction—particularly the placement and compaction of asphalt‑concrete layers—continuous paving operations, avoidance of paver stops, and adequate hopper fill are required to obtain the prescribed initial smoothness; quality‑assurance plans that cover production, placement and compaction and treat smoothness as a critical pay item ensure that the material and workmanship meet the IRI acceptance levels. The approach is most beneficial for new or rehabilitated high‑volume roadways, where the fuel‑economy gains from low rolling resistance outweigh differences in material or technique. In the maintenance, rehabilitation, preservation or reconstruction phases, the concept guides the selection of smoothing treatments such as grinding, thin overlays or slab replacement, especially when the in‑service IRI exceeds trigger values—approximately 177 in/mi for corridors carrying 2,500 to 12,000 daily passenger‑car equivalents. Applying such treatments before advanced cracking develops, or when utility‑cut induced roughness is present, can reduce life‑cycle energy use and emissions. For lower‑volume facilities (below about 2,500 passenger‑car equivalents) the use‑phase fuel savings are unlikely to offset the emissions associated with material production and construction, so the concept is less critical. Across the pavement life‑cycle, network‑level monitoring using high‑speed laser texture measurements and rolling‑wheel deflectometers supports the ongoing assessment of structural responsiveness and informs the timing of interventions to minimize overall energy consumption and environmental impact. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 155–234)</small></p>
+<p>Relying on pavement structural responsiveness to achieve fuel‑efficiency gains is inappropriate whenever the underlying conditions limit the magnitude of rolling‑resistance reductions or when other lifecycle impacts dominate. On low‑traffic facilities—generally those carrying fewer than about 2,500 passenger‑car equivalents per direction per day—the emissions associated with producing and placing the pavement outweigh any use‑phase fuel savings that could be realized from smoother or more responsive surfaces. In such contexts a strategy that minimizes material use or emphasizes preservation rather than aggressive roughness‑reduction treatments is preferable. Similarly, when the pavement structure is inherently stiff or thick, such as thick concrete slabs or layers with high stiffness, the deformation response to vehicle loads is already limited, so modifying structural responsiveness yields little additional fuel benefit. Rehabilitation treatments that do not alter the load‑bearing layers also provide negligible changes in structural response, making the approach ineffective. High travel speeds further diminish the relevance of structural responsiveness because aerodynamic drag becomes the dominant source of fuel consumption, and surface‑texture effects are only significant for heavy trucks at low speeds. In cold climates or for light, fast‑moving vehicles, the differences in rolling resistance among pavement types are minimal, again reducing the value of a responsiveness‑focused design. The framework also loses applicability when the necessary pavement properties—stiffness, layer thickness, temperature‑dependent viscoelastic behavior, moisture conditions—are not quantified for the project, or when the available models have not been calibrated or validated with field data across the full range of structures, speeds, loads, and climates. In these cases, alternative approaches that concentrate on maintaining existing smoothness, improving macro‑texture, or addressing drainage and conventional rolling‑resistance measures are more appropriate. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 155–231)</small></p>
+<h2 id="information-needs">Information needs</h2>
+<p>Assessing pavement structural responsiveness for fuel‑efficiency demands a multidimensional data set that spans condition, site, traffic, cost, environmental, and stakeholder domains. Condition data must quantify roughness through the International Roughness Index and capture macro‑texture via mean profile or texture depth, together with measurements of viscoelastic energy dissipation, deflection (including falling‑weight deflectometer or rolling‑wheel deflectometer records), in‑place density or air‑void content, layer thicknesses, material stiffness, segregation, joint construction quality and subgrade density. Direct rolling‑resistance tests performed at highway speed complement profile testing to link smoothness to vehicle fuel consumption. Site information includes pavement type, presence of directional textures, quality of utility‑cut repairs, subgrade, subbase and base support conditions, ambient and mixture temperatures, storm‑water disposition, heat capacity or conductivity, surface reflectivity and the broader climatic regime that governs moisture and temperature effects on structural responsiveness. Detailed mixture characteristics are required, notably the cement binder type and content—for example a Type III mix may contain 801 lb/yd³ (475 kg/m³) compared with 657 lb/yd³ (380 kg/m³) for a CSA mix—and any accelerator dosage, such as 63 lb/yd³ (37 kg/m³), which can markedly influence the embodied‑energy and greenhouse‑gas profile. Traffic data must describe vehicle classifications, wheel loads, speeds, average daily volumes, directional daily passenger‑car equivalents, truck share, hourly patterns and projected growth; these parameters drive rolling‑resistance energy loss and determine appropriate IRI trigger values, with an optimal IRI of roughly 177 inches per mile for directional daily traffic between 2,500 and 12,000 passenger‑car equivalents, and a threshold below which use‑phase fuel savings cannot offset construction‑related emissions. Cost information encompasses vehicle operating costs, fuel consumption, life‑cycle expenses, pay‑factor incentives or penalties, and the timing of preservation or rehabilitation relative to distress development, while lifecycle inventory data for material production, construction, use and end‑of‑life feed mechanistic‑empirical models that predict smoothness evolution and fuel‑use impacts over the pavement’s service life. Environmental inputs require quantification of embodied energy and greenhouse‑gas emissions for each material option, the use of models such as EPA’s MOVES to translate fuel‑use changes into emissions, and accounting for the total number of vehicles traversing the segment during the use phase; the accelerator dosage example illustrates how material choices can produce significant environmental impacts. Finally, stakeholder input defines smoothness‑over‑life performance criteria, acceptance thresholds in specifications (typically expressed in IRI), maintenance priorities, agency‑specific design, construction and maintenance practices—including contractor QA plans, resident‑engineer inspections and MAP‑21 performance‑tracking requirements—so that model predictions can be validated against field observations. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 47–340)</small></p>
+<p>For pavement structural responsiveness to be a reliable predictor of vehicle fuel efficiency, the underlying information must meet a very high standard of accuracy, currency, and completeness. The data set must contain detailed, validated characterizations of the pavement’s mechanical properties—including stiffness, layer thickness, and viscoelastic behavior—under the full spectrum of temperature, speed, traffic load, and moisture conditions that occur in practice. Because the interaction of these variables directly influences rolling resistance, any omission or outdated value compromises model calibration and validation, rendering subsequent environmental impact calculations unreliable. Completeness extends beyond the structural parameters to encompass the entire life‑cycle of the pavement, requiring up‑to‑date lifecycle inventory data for material production, construction, maintenance, and end‑of‑life phases. Models must therefore integrate both smoothness and structural responsiveness across the pavement’s service life, enabling designers to select materials and configurations—particularly cementitious binders—that minimize rolling resistance. To satisfy these thresholds, each project must be analyzed separately, explicitly accounting for the intersecting effects of structural responsiveness, traffic volume and speed, pavement temperature, and the moisture state of underlying unbound layers, which can vary widely with daily and seasonal climatic fluctuations. Continuous updates to measurement technologies, such as high‑speed wheel deflectometers, and improvements in mechanistic‑empirical modeling are essential to keep the information current and to support optimized maintenance and design decisions that reduce fuel consumption and emissions. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 225–234)</small></p>
+<h2 id="alternatives">Alternatives</h2>
+<p>The feasible set of alternatives that should be compared when assessing how pavement structural responsiveness influences vehicle fuel use includes a series of material, treatment, performance‑metric and timing dimensions. First, the relative impact of surface roughness, quantified by the International Roughness Index, must be contrasted with that of macro‑texture, and the smoothness achieved by different rehabilitation approaches—high‑quality smooth rehabilitation versus lower‑quality work, or grinding combined with slab replacement versus an asphalt overlay—should be evaluated while keeping the underlying structural response unchanged. Second, the analysis should span the three principal structural families—conventional asphalt, Portland‑cement concrete, and composite systems in which an asphalt surface is placed over concrete—examining how variations in layer thickness, the use of material modifiers, and the resulting deflection characteristics affect rolling resistance under a matrix of traffic speeds, vehicle loads and pavement temperatures. Third, the suite of preservation, rehabilitation and reconstruction treatments applied to both asphalt and concrete pavements should be compared using traffic‑dependent IRI trigger thresholds; the optimal IRI level declines as daily passenger‑car equivalents increase, with a reference trigger of 177 inches per mile (2.8 m/km) for traffic volumes between 2,500 and 12,000 PCU, and the net energy and emissions benefits must be weighed against the construction and material impacts for low, moderate and high traffic scenarios. Fourth, alternative programmatic options such as adopting IRI‑based construction smoothness specifications, selecting the timing of maintenance, rehabilitation or reconstruction, employing advanced mechanistic‑empirical models that predict smoothness and structural responsiveness over the pavement life cycle, and deploying emerging measurement technologies—high‑speed laser texture surveys or rolling‑wheel deflectometers for assessing deflection and rolling resistance—should be examined, each requiring life‑cycle inventory data and calibration with experimental rolling‑resistance measurements. Finally, material‑level comparisons should be made between a high‑cement Type III full‑depth repair mix containing a large accelerator dose (801 lb/yd³, 475 kg/m³) and a lower‑cement calcium‑sulfo‑aluminate mix (657 lb/yd³, 380 kg/m³), together with the effect of different diamond‑grinding smoothness levels, using energy use and greenhouse‑gas emissions as performance metrics and focusing on high‑traffic routes where the life‑cycle benefits are most pronounced. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 221–340)</small></p>
+<h2 id="decision-criteria">Decision criteria</h2>
+<p>The decision on pavement structural responsiveness and fuel efficiency should be governed primarily by performance, sustainability, and cost. Performance is expressed through the pavement’s ability to achieve and retain low International Roughness Index (IRI) values, because smoothness has a strong, documented link to rolling‑resistance, vehicle fuel use and greenhouse‑gas emissions. The optimum IRI trigger level declines as traffic volume rises, and for directional daily traffic below about 2,500 passenger‑car equivalents the fuel‑use savings from roughness‑reduction treatments are generally smaller than the greenhouse‑gas emissions associated with material production and construction, indicating limited net environmental benefit on low‑traffic sites. Sustainability requires that the energy and emissions saved during the use phase outweigh the embodied impacts of construction, materials and maintenance; this balance becomes especially critical on high‑traffic corridors where the fuel‑use penalty of roughness is amplified. Cost considerations, especially life‑cycle and maintenance expenditures reflected in contract pay items and corrective‑action triggers, also steer the choice because failure to meet smoothness specifications can invoke expensive remedial work. Safety, ensured by adequate macrotexture that provides wet‑pavement friction and reduces hydroplaning, and durability, reflected in long‑life designs that limit reconstruction frequency, act as supporting criteria that reinforce the primary goals. Schedule, accessibility and broader public‑impact factors are not emphasized for this objective, as the dominant environmental and economic outcomes are driven by performance, sustainability and cost. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 155–340)</small></p>
+<p>When deciding how to balance pavement structural responsiveness against fuel‑efficiency objectives, the weighting scheme must be driven first by the traffic context of the facility.  On high‑volume, high‑speed corridors the dominant factor is the ability of the surface to remain smooth; low International Roughness Index (IRI) values produce the largest reductions in use‑phase energy use and greenhouse‑gas emissions, so smoothness receives the highest priority and should be codified in construction specifications as an IRI acceptance level.  The required IRI threshold declines as traffic increases, with a practical trigger around 2,500 passenger‑car equivalents (PCE) per day; for directional daily traffic between 2,500 and 12,000 PCE an IRI of roughly 177 inches per mile (2.8 m km‑¹) is indicated.  Below that traffic level, the emissions associated with material production and construction dominate, so the weighting shifts toward minimizing material use and selecting lower‑impact binders, while smoothness criteria are given less emphasis.</p>
+<p>Beyond smoothness, structural responsiveness—defined by pavement stiffness, layer thickness, viscoelastic behavior, subgrade support, and temperature‑moisture conditions—should be weighted higher where vehicle speeds are high, loads are heavy, and climates are hot, because its influence on rolling resistance is more sensitive to speed and load than roughness or macrotexture.  Nevertheless, its effect is highly variable; therefore each project must evaluate the interaction of traffic volume, speed, temperature, and moisture before assigning it a weight relative to cost or durability goals.  Macrotexture, measured by mean profile depth or texture depth, is consistently less influential on fuel consumption, showing a linear but modest effect that is only statistically significant for heavy trucks operating at low speeds; consequently it occupies a secondary tier in the hierarchy.</p>
+<p>Material selection remains a secondary consideration.  Although the cementitious binder and accelerating admixture can affect the energy intensity of the treatment, the net differences in life‑cycle energy use and emissions are small compared with the benefits of achieving and preserving a smooth surface, especially on heavily traveled routes.  Using the minimum amount of material and opting for lower‑cement, low‑accelerator binders further supports environmental goals, but only after the smoothness and structural responsiveness criteria have been satisfied.</p>
+<p>In practice, the prioritization process follows a traffic‑volume‑based hierarchy: for high‑traffic facilities the order is (1) low IRI smoothness, (2) structural responsiveness tuned to speed, load, and climate, (3) macrotexture where heavy‑truck performance is a concern, and (4) material‑production impacts.  For low‑traffic roads the reverse ordering applies, giving greater weight to material‑related emissions and construction impacts while accepting higher IRI values.  Because the relative contributions of roughness, macrotexture, and structural responsiveness to rolling resistance can change over a pavement’s life, the weighting must be revisited periodically and adjusted to the network’s baseline conditions, traffic composition, and climatic context. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 155–340)</small></p>
+<h2 id="analysis-methods-and-tools">Analysis methods and tools</h2>
+<p>The assessment of pavement structural responsiveness and its impact on vehicle fuel efficiency is built on a suite of statistical, measurement, and simulation tools rather than formal decision‑tree or cost‑benefit frameworks. Highway agencies typically apply a percent‑within‑limits (PWL) approach to quantify how much of the constructed pavement’s quality attributes—such as in‑place density—fall inside the prescribed specification range, and they verify as‑built smoothness through profile testing, recognizing the strong link between smoothness and fuel consumption. Condition‑rating is anchored in the International Roughness Index (IRI), which is derived from laser‑profiler data collected during profiling operations. To translate roughness and texture into fuel‑use and emissions outcomes, the evaluation employs the World Bank’s HDM‑4 vehicle‑operating‑cost model, calibrated with field measurements from representative vehicle fleets, and couples its outputs with the EPA’s MOVES emissions model. Scenario‑based sensitivity analyses explore how variations in smoothness levels and traffic growth affect the projected benefits. Pavement management systems further integrate IRI‑based construction smoothness specifications with mechanistic‑empirical models that forecast smoothness evolution over the pavement’s life cycle, guiding the timing of maintenance, rehabilitation, and reconstruction to achieve net energy‑use reductions. Advanced measurement technologies—including rolling‑wheel deflectometers for structural response and high‑speed laser scanners for texture—support these predictive models. The methodology does not incorporate formal decision trees, risk‑assessment procedures, or benefit‑cost analyses. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 196–234)</small></p>
+<p>The analysis rests on a series of interrelated assumptions about how pavement construction, material properties, and operational conditions translate into rolling resistance and thus vehicle fuel use. It assumes that key construction‑quality attributes—such as in‑place density, air‑void content and the initial smoothness measured by IRI—are directly linked to long‑term pavement performance and to fuel consumption, so that meeting specification limits through rigorous quality‑assurance will produce lower use‑phase emissions. The modeling framework further assumes that the structural responsiveness of a pavement is governed primarily by layer thickness, material stiffness and the viscoelastic behavior of the surface binder, treating concrete as essentially elastic and representing asphalt stiffness as a function of temperature, speed and aging. The HDM‑4 fuel‑consumption model, calibrated with North‑American vehicle data, is taken to hold the structural response constant across preservation treatments, while IRI is used as the sole roughness metric and construction smoothness is represented by historical IRI distributions expressed as mean ± 2 σ. Traffic growth is limited to a 0–3 % scenario over ten years and driver speed response to smoother surfaces is assumed to be minimal. The analysis also presumes that emissions and energy costs associated with material production and construction are identical across scenarios, and that preservation treatments do not alter the pavement type or its structural responsiveness, attributing any fuel‑efficiency gains solely to changes in surface roughness and traffic volume.</p>
+<p>Uncertainty arises at several levels. Real‑time measurement of density, air voids and smoothness is limited, forcing reliance on statistical percent‑within‑limits methods and on post‑construction IRI data, which can vary between laser profilers for asphalt and concrete. The relationship between smoothness and fuel use is modest and may be offset by speed increases observed in field studies, especially when driver behavior data from other regions are applied. The structural responsiveness itself can change over time due to seasonal temperature swings, moisture conditions in unbound layers, progressive aging of asphalt and evolving macro‑texture, making a single set of temperature, thickness, material composition, vehicle load, speed and dry‑pavement assumptions insufficient. Models have not been calibrated or validated with comprehensive field data that capture combined effects of traffic speed, temperature, traffic volume and moisture, nor with aging or deteriorating pavements, leading to substantial uncertainty in predicted fuel‑economy benefits. Experimental replication is often limited to fewer than ten runs, and the influence of macro‑texture remains statistically uncertain. Moreover, the threshold IRI values that trigger net fuel‑use benefits depend on traffic flow; for directional daily traffic below about 2,500 passenger‑car equivalents, use‑phase savings are generally less than the embodied emissions of construction, and the optimal IRI trigger decreases as traffic increases. Finally, the confidence in fuel‑use reductions is constrained by the need for improved mechanistic‑empirical models, more accurate lifecycle inventory data, and emerging methods for directly measuring rolling resistance. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 196–234)</small></p>
+<h2 id="stakeholders-and-constraints">Stakeholders and constraints</h2>
+<p>Input on pavement structural responsiveness and its effect on fuel efficiency comes from the contractor’s QA plan and the agency’s specifications, which define required smoothness, density, and other quality characteristics. The resident engineer, acting on inspection data and statistical PWL evaluations, makes the acceptance decision and approves payment, using the measured smoothness and in‑place density against the specification limits as thresholds that directly influence fuel consumption performance. Highway agencies set the overall criteria and may adjust pay factors based on the evaluated quality characteristics. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 196–197)</small></p>
+<p>The selection of pavement structures, materials, and construction practices that aim to enhance structural responsiveness and reduce rolling resistance is bounded by a suite of permits, standards, policies, funding rules, and design requirements. Federal legislation such as MAP‑21 obliges state pavement‑management systems to monitor performance metrics, effectively tying the receipt of federal funds to measurable outcomes in smoothness and structural behavior. Highway agencies translate these mandates into explicit smoothness specifications, most often expressed through the International Roughness Index (IRI). For high‑volume traffic facilities, which derive the greatest fuel‑efficiency benefits, agencies require higher initial smoothness and set IRI target ranges—for example, a high‑quality rehabilitation is defined as a mean IRI two standard deviations below the average, roughly 57 to 72 in/mi, while a trigger IRI of about 177 in/mi applies to corridors carrying between 2,500 and 12,000 passenger‑car equivalents per direction. Below roughly 2,500 PCU, life‑cycle emissions from construction outweigh any use‑phase fuel savings, limiting the justification for roughness‑reduction treatments. Acceptance criteria also incorporate percent‑within‑limits (PWL) statistical methods that evaluate in‑place density, air‑void limits, and initial smoothness, with pay adjustments linked to compliance. Construction specifications mandate operational practices such as continuous paving‑train operation, minimization of paver stops, and correction of lower‑course irregularities by adding or removing material, and they require the use of lightweight inertial profilers or high‑speed laser texture surveys to verify initial smoothness. Design standards prescribe the structural section—including layer thicknesses, material stiffness, and binder type—because these parameters govern the visco‑elastic response under varying temperatures, speeds, and wheel loads. For high‑speed routes, a minimum surface macrotexture or sufficient permeability must be provided to maintain friction, and macrotexture is further controlled through the selection of surface types that minimize positive texture for both concrete and asphalt. Agency‑mandated material specifications further constrain choices: in California, Caltrans requires a calcium‑sulfo‑aluminate (CSA) cement mixture for early‑opening full‑depth repairs, while the broader AASHTO framework permits a Type III Portland cement blend under the M‑85 standard. Finally, prescribed finishing operations—most notably diamond grinding—are required to achieve the mandated smoothness levels, recognizing that as‑constructed roughness directly influences rolling resistance, vehicle fuel consumption, and associated greenhouse‑gas emissions. Collectively, these permits, standards, policies, funding rules, and design requirements delineate the permissible range of pavement mixes, structural configurations, and construction practices that can be employed to attain the desired structural responsiveness and fuel‑efficiency outcomes. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 155–340)</small></p>
+<h2 id="timing-and-implementation">Timing and implementation</h2>
+<p>The optimal moment to decide how pavement structural responsiveness will be leveraged for fuel efficiency is during the early planning and design stages, before construction specifications are finalized. At this point the project team can embed smoothness acceptance criteria—preferably expressed as an International Roughness Index (IRI) target—into the construction documents, ensuring that new or rehabilitated high‑traffic facilities are built with the initial smoothness needed to sustain low rolling resistance throughout their service life. Selecting appropriate pavement types, material stiffness, and layer thicknesses at this stage establishes the baseline response to vehicle loads; thicker and stiffer layers are especially effective, with changes in thickness having a greater impact on deformation than equivalent changes in stiffness. These early design choices set the conditions under which later maintenance, rehabilitation, or reconstruction actions will be evaluated. Once the pavement is in service, agencies should monitor IRI and traffic volumes and schedule preservation treatments only when the measured roughness exceeds traffic‑adjusted trigger values—specifically, an IRI of about 177 inches per mile for corridors carrying between 2,500 and 12,000 daily passenger‑car equivalents. Below roughly 2,500 PCU, the fuel‑saving benefits of roughness reduction do not outweigh the emissions associated with construction, making treatment unjustified. By using pavement management systems equipped with mechanistic‑empirical models that predict smoothness evolution and by having reliable life‑cycle inventory data, agencies can time interventions to achieve net reductions in vehicle energy use and greenhouse‑gas emissions across the pavement’s life‑cycle. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 155–234)</small></p>
+<p>Action is initiated at several points along the pavement life cycle. During construction, the contract must specify a smoothness acceptance level, typically expressed as an International Roughness Index (IRI) limit. When the newly placed or rehabilitated surface achieves that IRI, especially on high‑traffic facilities, the pavement is deemed to have met the initial smoothness threshold and subsequent design and maintenance plans are set in motion to preserve that level for the service life. Conversely, if the as‑constructed smoothness falls short of the specified IRI, or if in‑place density or air‑void measurements fail to satisfy the percent‑within‑limits (PWL) criteria, the quality‑assurance plan requires immediate corrective work, such as re‑compaction or material replacement, and payment is withheld until the deficiency is remedied. Missing a scheduled profile‑testing inspection deadline likewise triggers remedial measures before acceptance. After the pavement enters service, agencies monitor roughness on a regular (annual or bi‑annual) cycle using high‑speed laser profilers. When the measured IRI exceeds the trigger values linked to the traffic volume, action is required. For corridors carrying 2,500 to 12,000 passenger‑car equivalents per direction per day, the trigger is roughly 177 inches per mile (2.8 m/km); on high‑volume routes the practical threshold is about 190 inches per mile (3 m/km), while low‑quality rehabilitations are considered unacceptable above 140‑144 inches per mile. Exceeding these limits is known to raise passenger‑car fuel use by about 2 % per 1 m/km increase in IRI, so agencies initiate preservation or rehabilitation treatments before the roughness reaches levels that would cause measurable fuel penalties or before advanced cracking develops. In addition to overall roughness, specific surface characteristics can also trigger action. If macrotexture falls below the minimum required for high‑speed vehicles, resurfacing or texturing treatments are mandated. When the structural responsiveness of the asphalt—reflected in changes to stiffness or effective thickness—begins to deviate from design expectations, particularly during the first five years after placement when aging is most rapid, agencies may adjust the pavement thickness or stiffness through targeted rehabilitation to restore low rolling resistance. Similarly, any design or rehabilitation decision that results in pavement thickness or stiffness outside the acceptable range prompts redesign or additional treatment. Finally, traffic volume determines whether a roughness‑reduction treatment is justified. When daily traffic falls below about 2,500 passenger‑car equivalents, the life‑cycle energy and greenhouse‑gas savings from smoothing are generally outweighed by the emissions associated with material production and construction, so no action is taken. As traffic volumes increase, the acceptable IRI threshold declines, requiring progressively smoother conditions on higher‑traffic corridors to achieve net environmental benefits. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 155–229)</small></p>
+<p>Carrying out the selected option requires a coordinated set of personnel, equipment, and timing that spans the entire life‑cycle of the pavement project. A comprehensive quality‑assurance (QA) plan must be staffed by contractor QA personnel and a resident engineer who together conduct inspection, sampling, testing, and statistical evaluation of critical characteristics such as in‑place density and smoothness. The plan is applied continuously through the production, placement, and compaction phases of asphalt concrete work, with real‑time monitoring tools—including ground‑penetrating radar, intelligent compaction systems, and infrared thermography—used to verify that each layer meets the prescribed density, temperature, thickness, and joint construction criteria. Upon completion of construction, profile testing is performed to confirm that the smoothness specifications, often evaluated with percent‑within‑limits (PWL) statistical methods, have been achieved before the pavement is accepted. In parallel, a high‑speed profiling program must be established, deploying vehicles equipped with laser profilers that are selected to match the pavement type; different laser technologies are required for asphalt and concrete surfaces to avoid bias in the International Roughness Index (IRI). These profiling runs are scheduled on a regular cycle—typically annually or every two years—to generate wheel‑path data that monitor the IRI and support ongoing fuel‑efficiency assessments. The schedule also calls for any utility upgrades to be completed before the rehabilitation activities begin, ensuring that the construction‑smoothness QA program can operate without interference. By aligning QA activities with each construction stage and integrating periodic high‑speed profiling, the required resources and timing together provide the data and control needed to realize the fuel‑efficiency benefits of smoother, more responsive pavements. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 196–225)</small></p>
+<h2 id="outcomes-and-follow-up">Outcomes and follow-up</h2>
+<p>Success is achieved when a pavement placed on a high‑traffic corridor retains the smoothness and structural characteristics that keep rolling resistance low enough for the fuel‑saving and greenhouse‑gas‑reducing benefits to outweigh the energy and emissions embodied in its construction and any later rehabilitation. For new or rehabilitated facilities the target is an initial International Roughness Index (IRI) at the low end of the typical range—approximately 57 to 72 in/mi (0.9 to 1.2 m/km) for high‑quality work and ideally near 63 in/mi (1.6 m/km)—and the pavement must be kept from deteriorating toward the 190 in/mi level at which passenger‑car fuel use would rise by about five percent. Where the directional daily traffic is between 2,500 and 12,000 passenger‑car equivalents, an IRI of about 177 in/mi (2.8 m/km) serves as the trigger that yields a net positive emissions balance; below 2,500 PC‑eq the use‑phase savings generally cannot recoup construction emissions, so a treatment would not be deemed successful. The design must provide sufficient layer thickness and material stiffness—concrete modulus in the range of 4.3 to 7.3 million lb/in² and asphalt modulus between 43 000 and 4.3 million lb/in²—to limit structural deformation under traffic loads, while macrotexture is kept at the minimum level required for safety so that it does not add appreciable rolling resistance. Success is verified through a comprehensive measurement program. Construction specifications embed smoothness acceptance criteria expressed in IRI, and quality‑assurance activities monitor in‑place density (air‑voids) and initial smoothness, with compliance demonstrated by high percent‑within‑limits (PWL) values. Continuous paving operations, minimization of paver stops, and maintaining adequate material in the hopper are essential practices for attaining the required smoothness, and agencies reinforce compliance with incentive and disincentive provisions. Immediately after placement, lightweight inertial profilers—or profilographs where required—record the as‑built IRI, and periodic laser‑profiler surveys track IRI and macrotexture trends over the life cycle. Structural responsiveness is quantified by falling‑weight deflectometer tests, rolling‑wheel deflectometer measurements at highway speeds, and high‑speed laser‑based deflection surveys, providing the stiffness and viscoelastic response needed to parameterize mechanistic‑empirical models such as HDM‑4 coupled with MOVES. Direct rolling‑resistance tests, coast‑down runs, and fuel‑use monitoring on representative vehicles supply observed fuel‑consumption data that are compared with model predictions. Life‑cycle energy‑use inventories and greenhouse‑gas accounting integrate the measured rolling‑resistance forces, fuel‑use reductions, projected traffic volumes, and speed distributions. When the integrated fuel‑saving and emissions‑reducing performance, demonstrated through the combined PWL statistics, IRI and macrotexture monitoring, deflection testing, and life‑cycle fuel‑consumption accounting, exceeds the embodied environmental costs of the pavement, the project is declared successful. In this way success is defined by a pavement that meets or exceeds smoothness and density specifications, retains low IRI values appropriate to its traffic level, exhibits limited structural deformation through appropriate thickness and stiffness, and demonstrably delivers net life‑cycle fuel‑economy and emissions benefits. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 155–234)</small></p>
+<p>Monitoring of pavement structural responsiveness and its effect on fuel efficiency should be anchored in quantitative smoothness and deflection measurements taken at construction and throughout the service life. Agencies specify smoothness acceptance levels in the design specifications, preferably expressed as International Roughness Index (IRI) values, and embed these criteria in the contract documents. Initial smoothness is captured with lightweight inertial profilers or high‑speed laser‑equipped vehicles, while rolling‑wheel deflectometers and falling‑weight deflectometers provide data on structural response such as layer stiffness, thickness, and viscoelastic behavior under varying temperature, moisture, traffic speed and load conditions. The measured IRI, macro‑texture (MPD/MTD) and deflection values are recorded in a formal quality‑assurance plan that also logs in‑place density, air voids and layer thickness; compliance is evaluated using percent‑within‑limits (PWL) statistics and linked to incentive or disincentive provisions that adjust pay factors for contractors. These data are entered into the agency’s pavement‑management database where they are updated on an annual or bi‑annual cycle, producing IRI trends that are fed into calibrated fuel‑consumption models such as HDM‑4 coupled with MOVES. By applying the established relationship that a 1 m/km increase in IRI raises passenger‑car fuel use by roughly 2 percent, agencies can set performance targets—e.g., a mean IRI minus two standard deviations for high‑quality rehabilitation—and prioritize maintenance on high‑volume corridors where the fuel‑saving impact is greatest. The documented outcomes, together with field experiments that isolate vehicle fuel use across a range of vehicle types, speeds, loads and climates, support the validation of mechanistic rolling‑resistance models. Validated models then inform revisions to design specifications, material selection, construction practices such as continuous paving and adequate hopper material, and the timing of utility cuts, rehabilitation and reconstruction, ensuring that later decisions consistently aim to preserve low roughness, minimize rolling resistance and reduce vehicle emissions. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 155–234)</small></p>
+<section class="references" aria-labelledby="references-heading">
+<h2 id="references-heading">References</h2>
+<ol>
+<li id="ref-1">T. J. Van Dam, J. T. Harvey, S. T. Muench, K. D. Smith, M. B. Snyder, I. L. Al-Qadi, H. Ozer, J. Meijer, P. V. Ram, J. R. Roesler, and A. Kendall, &quot;Towards Sustainable Pavement Systems: A Reference Document,&quot; Applied Pavement Technology, Inc., Rep. FHWA-HIF-15-002, 2015.</li>
+</ol>
+</section></article>
+<div id="uc-banner" role="status" title="This page is still being built and may change."><span aria-hidden="true">🚧</span> Under construction</div>
+</main>
+</div>
+<div id="lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="lb-cap"><button class="lb-close" aria-label="Close">×</button><img alt=""><div class="lb-cap" id="lb-cap"></div></div>
+<script>
+(function () {
+  var toggle = document.getElementById('navToggle');
+  var sidebar = document.getElementById('sidebar');
+  var mobile = window.matchMedia('(max-width: 760px)');
+  function setInert() { if (sidebar) { if (mobile.matches && !sidebar.classList.contains('open')) { sidebar.setAttribute('inert', ''); } else { sidebar.removeAttribute('inert'); } } }
+  setInert();
+  if (mobile.addEventListener) mobile.addEventListener('change', setInert);
+  if (toggle && sidebar) {
+    toggle.addEventListener('click', function () {
+      var open = sidebar.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        sidebar.removeAttribute('inert');
+        var first = sidebar.querySelector('input, a, summary');
+        if (first) first.focus();
+      } else {
+        setInert();
+        toggle.focus();
+      }
+    });
+    sidebar.addEventListener('click', function (e) {
+      if (e.target.closest('a') && mobile.matches) {
+        sidebar.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+        setInert();
+      }
+    });
+  }
+  var filter = document.getElementById('filter');
+  var tree = document.getElementById('tree');
+  if (filter && tree) {
+    var snapshot = new Set();
+    tree.querySelectorAll('details').forEach(function (d) { if (d.hasAttribute('open')) snapshot.add(d); });
+    filter.addEventListener('input', function () {
+      var q = filter.value.trim().toLowerCase();
+      var items = tree.querySelectorAll('li');
+      if (!q) {
+        items.forEach(function (li) { li.hidden = false; });
+        tree.querySelectorAll('details').forEach(function (d) { d.open = snapshot.has(d); });
+        return;
+      }
+      items.forEach(function (li) { li.hidden = true; });
+      tree.querySelectorAll('li > a').forEach(function (a) {
+        if (a.textContent.toLowerCase().indexOf(q) === -1) return;
+        var li = a.parentElement;
+        li.hidden = false;
+        var p = li.parentElement;
+        while (p && p !== tree) {
+          if (p.tagName === 'LI') p.hidden = false;
+          if (p.tagName === 'DETAILS') p.open = true;
+          p = p.parentElement;
+        }
+      });
+    });
+  }
+})();
+</script>
+<script>
+(function () {
+  var lb, img, cap, closeBtn, opener;
+  function capFor(el) { var f = el.closest('figure'), fc = f && f.querySelector('figcaption');
+    var p = el.closest('p'), em = p && p.querySelector('em');
+    return (fc ? fc.textContent.trim().replace(/\s*\[\d+\]$/, '') : '')
+      || (em ? em.textContent.trim() : '') || el.getAttribute('alt') || ''; }
+  function openLb(el, btn) { if (!lb) return; opener = btn; img.setAttribute('src', el.getAttribute('src'));
+    var c = capFor(el); img.setAttribute('alt', c); cap.textContent = c;
+    cap.style.display = c ? '' : 'none';
+    lb.classList.add('open'); lb.setAttribute('aria-hidden', 'false'); closeBtn.focus(); }
+  function closeLb() { if (!lb || !lb.classList.contains('open')) return; lb.classList.remove('open');
+    lb.setAttribute('aria-hidden', 'true'); img.removeAttribute('src');
+    if (opener) { opener.focus(); opener = null; } }
+  document.addEventListener('DOMContentLoaded', function () {
+    lb = document.getElementById('lightbox'); if (!lb) return;
+    img = lb.querySelector('img'); cap = lb.querySelector('.lb-cap'); closeBtn = lb.querySelector('.lb-close');
+    lb.addEventListener('click', closeLb);
+    document.querySelectorAll('article img').forEach(function (el) {
+      var c = capFor(el), btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'lb-open'; btn.textContent = 'Enlarge figure';
+      btn.setAttribute('aria-label', c ? 'Enlarge figure: ' + c : 'Enlarge figure');
+      el.insertAdjacentElement('afterend', btn);
+      btn.addEventListener('click', function () { openLb(el, btn); });
+      el.addEventListener('click', function () { openLb(el, btn); });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!lb.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLb();
+      else if (e.key === 'Tab') { e.preventDefault(); closeBtn.focus(); }
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aggregate Sieve Analysis and Specific Gravity Testing</title>
+<style>
+:root {
+  --bg: #ffffff;
+  --fg: #1c1c1c;
+  --ink: #1c1c1c;
+  --muted: #5b6472;
+  --sub: #5b6472;
+  --border: #e4e0da;
+  --line: #e4e0da;
+  --table-border: #8a857d;
+  --chip: #f1ede6;
+  --code: #f4f4f0;
+  --accent: #7a4a63;
+  --link: #2456c7;
+  --sidebar-bg: #23222a;
+  --sidebar-ink: #eae7e2;
+  --sidebar-sub: #9d97a8;
+  --sidebar-line: rgba(255, 255, 255, 0.1);
+  --sidebar-active: #c98fa8;
+  --sidebar-width: 300px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; padding: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+/* a11y: focus-visible (light content + dark sidebar) + skip link (FR-OB-14.1) */
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.sidebar :focus-visible { outline: 2px solid var(--sidebar-active); outline-offset: 2px; }
+.skip-link { position: absolute; left: -9999px; top: 0; background: var(--bg);
+  color: var(--link); padding: .5rem 1rem; border: 1px solid var(--border); z-index: 100; }
+.skip-link:focus { left: 0; }
+
+/* layout shell (adapted from example/00_table_of_contents.html) */
+.shell { display: flex; min-height: 100vh; }
+.sidebar { position: sticky; top: 0; align-self: flex-start; width: var(--sidebar-width);
+  flex: 0 0 var(--sidebar-width); height: 100vh; overflow-y: auto; background: var(--sidebar-bg);
+  color: var(--sidebar-ink); padding: 28px 20px 40px;
+  font-family: "Helvetica Neue", Arial, sans-serif; }
+.sidebar-head { margin-bottom: 18px; padding-bottom: 16px;
+  border-bottom: 1px solid var(--sidebar-line); }
+.brand-kicker { margin: 0 0 6px; letter-spacing: .14em; text-transform: uppercase;
+  font-size: .72rem; color: var(--sidebar-active); font-weight: 700; }
+.brand-title { margin: 0 0 8px; font-size: 1.1rem; line-height: 1.3; font-weight: 700;
+  color: var(--sidebar-ink); }
+.brand-count { margin: 0; font-size: .8rem; color: var(--sidebar-sub); }
+.sidebar-filter { width: 100%; padding: .5rem .7rem; margin: 0 0 16px; font: inherit;
+  font-size: .85rem; color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--sidebar-line); border-radius: 6px; }
+.sidebar-filter::placeholder { color: var(--sidebar-sub); }
+.content { flex: 1 1 auto; min-width: 0; padding: 48px 56px 120px; max-width: none; }
+.nav-toggle { display: none; }
+
+/* sidebar hierarchy tree: native <details>, indent capped for 375px (FR-OB-6.4) */
+.tree, .tree ul { list-style: none; margin: 0; padding: 0; }
+.tree li { padding: 1px 0; }
+.tree ul { margin-left: .3rem; padding-left: .6rem; border-left: 1px solid var(--sidebar-line); }
+.tree a { display: inline-block; color: var(--sidebar-sub); text-decoration: none;
+  padding: 3px 6px; border-radius: 5px; overflow-wrap: break-word; word-break: break-word; }
+.tree a:hover { color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06); }
+.tree a.active { color: var(--sidebar-ink); font-weight: 700;
+  border-left: 3px solid var(--sidebar-active); padding-left: 6px;
+  background: rgba(201, 143, 168, 0.16); }
+.tree details { display: inline; }
+.tree summary { list-style: none; cursor: pointer; color: var(--sidebar-sub);
+  user-select: none; padding: 0 4px; display: inline-block; }
+.tree summary::-webkit-details-marker { display: none; }
+.tree details[open] > summary { color: var(--sidebar-ink); }
+.tree li[hidden] { display: none; }
+
+/* content typography */
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+/* WCAG 1.4.1 (FR-OB-14.2, amended 2026-09-29): a link in running text is underlined, not
+   marked by colour alone. `:where` keeps the rule at the weight of `a`, so `sup a` and `.tag`
+   keep their own style; nav (breadcrumb, page TOC, sidebar) is chrome. */
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)) {
+  text-decoration: underline; }
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)):hover {
+  text-decoration-thickness: 2px; }
+h1 { font-size: 1.75rem; line-height: 1.25; margin: .1em 0 .4em;
+  border-bottom: 3px solid var(--accent); padding-bottom: .35em; color: var(--ink); }
+h2 { font-size: 1.25rem; color: var(--accent); margin-top: 2rem; padding-bottom: .3rem;
+  border-bottom: 1px solid var(--border); }
+h3 { font-size: 1.05rem; color: var(--sub); }
+p, li { color: var(--ink); }
+blockquote { margin: 1rem 0; padding: .1rem 1rem; border-left: 3px solid var(--border);
+  color: var(--muted); }
+hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+code { background: var(--code); padding: .1em .35em; border-radius: 4px; font-size: .9em; }
+pre { background: var(--code); padding: .75rem 1rem; border-radius: 6px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+
+/* tables keep display:table; each sits in a focusable, named div.table-scroll region that
+   scrolls instead (FR-OB-5.1, amended 2026-09-28) */
+table { border-collapse: collapse; }
+div.table-scroll { overflow-x: auto; margin: 1rem 0; }
+div.table-scroll:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+th, td { border: 1px solid var(--table-border); padding: .35rem .65rem; text-align: left; }
+th { background: var(--chip); color: var(--fg); }
+caption { text-align: left; font-weight: 600; padding-bottom: .35rem; color: var(--fg); }
+
+/* images capped to the content column (FR-OB-3.4) */
+img { max-width: 100%; height: auto; display: block; margin: 1rem 0;
+  border: 1px solid var(--border); border-radius: 4px; }
+article img { max-width: 100%; height: auto; }
+figure { margin: 1.4em 0; }
+figcaption { font-size: .86rem; color: var(--sub); margin-top: .5em; font-style: italic; }
+
+/* concept-viewer content classes, retuned to the light content palette */
+nav { margin-bottom: 1.5rem; font-size: .9rem; }
+.muted { color: var(--muted); }
+.meta { margin: .25rem 0 1.75rem; padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--border); font-size: .85rem; color: var(--muted); }
+.meta div { margin-top: .2rem; }
+.tag { display: inline-block; background: var(--chip); border: 1px solid var(--border);
+  border-radius: 999px; padding: 0 .6em; font-size: .74rem; color: var(--muted);
+  margin: 0 .15rem .15rem 0; white-space: nowrap; }
+a.tag:hover { text-decoration: none; color: var(--fg); border-color: var(--muted); }
+.src { font-size: .78em; color: var(--muted); }
+a.src { color: var(--link); }
+.missing { color: var(--muted); border-bottom: 1px dotted var(--muted); cursor: help; }
+.breadcrumb { color: var(--muted); }
+.breadcrumb a { color: var(--link); }
+.breadcrumb .crumb-sep { margin: 0 .35em; color: var(--muted); }
+.breadcrumb .crumb-current { color: var(--fg); }
+.part-of { color: var(--muted); }
+.part-of::before { content: "\2193 "; }
+.subconcepts { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts::before { content: "\25b8 "; }
+
+/* citation rules */
+sup a { text-decoration: none; color: var(--link); }
+.references { margin-top: 2.5rem; font-size: .9rem; }
+.references li { margin: .35rem 0; overflow-wrap: anywhere; }
+.references li:target { background: var(--chip); outline: 2px solid var(--accent); }
+.page-toc { border: 1px solid var(--border); border-radius: 6px; padding: .55rem .9rem;
+  margin: 1.25rem 0 1.75rem; background: var(--chip); font-size: .9rem; }
+.page-toc-title { margin: 0 0 .3rem; font-size: .72rem; text-transform: uppercase;
+  letter-spacing: .05em; color: var(--muted); }
+.page-toc ul { margin: 0; padding-left: 1.15rem; }
+.page-toc ul ul { padding-left: 1rem; }
+.page-toc li { margin: .12rem 0; }
+.sources-toggle { margin: .2rem 0; }
+.sources-toggle > summary { cursor: pointer; color: var(--muted); }
+.sources-toggle > summary:hover { color: var(--fg); }
+.sources-body { margin-top: .35rem; }
+.subconcepts-toggle { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts-toggle > summary { cursor: pointer; }
+.subconcepts-body { margin-top: .4rem; }
+
+/* responsive: off-canvas sidebar */
+@media (max-width: 900px) {
+  .content { padding: 40px 24px 100px; max-width: 100%; }
+}
+@media (max-width: 760px) {
+  .nav-toggle { display: block; position: fixed; top: 14px; left: 14px; z-index: 40;
+    background: var(--sidebar-bg); color: var(--sidebar-ink); border: none;
+    border-radius: 20px; padding: 10px 16px; font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: .85rem; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+  .shell { display: block; }
+  .sidebar { position: fixed; top: 0; left: 0; height: 100vh; z-index: 30;
+    transform: translateX(-100%); transition: transform .2s ease;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.3); }
+  .sidebar.open { transform: translateX(0); }
+  .content { padding: 84px 20px 100px; }
+}
+
+/* print */
+@media print {
+  .sidebar, .nav-toggle { display: none; }
+  .shell { display: block; }
+  .content { padding: 0; max-width: 100%; }
+}
+
+/* reduced motion (FR-OB-14.3) */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; animation: none !important; }
+}
+/* figures: neat max size + centered, with its caption; click-to-zoom lightbox overlay.
+   Inert on figure-free pages (no `article img` -> no handlers). Self-contained, no loads. */
+article img { max-width: 100%; max-height: 20rem; width: auto; height: auto;
+  margin: 1.1rem auto; display: block; cursor: zoom-in; border-radius: 6px;
+  border: 1px solid rgba(128,128,128,.28); }
+article p:has(img) { text-align: center; }
+article p:has(img) em { color: var(--sub); font-size: .9rem; line-height: 1.5; }
+#lightbox { position: fixed; inset: 0; z-index: 3000; display: none;
+  flex-direction: column; align-items: center; justify-content: center; gap: 1.1rem;
+  padding: 3rem 1.5rem; background: rgba(0,0,0,.9); cursor: zoom-out; }
+#lightbox.open { display: flex; }
+#lightbox img { max-width: 94vw; max-height: 80vh; width: auto; height: auto;
+  object-fit: contain; border-radius: 4px; box-shadow: 0 8px 44px rgba(0,0,0,.6); }
+#lightbox .lb-cap { color: #f1f1f1; max-width: 58rem; text-align: center;
+  font-size: .95rem; line-height: 1.5; }
+#lightbox .lb-close { position: fixed; top: .6rem; right: 1rem; color: #fff;
+  font: 400 2.2rem/1 system-ui, sans-serif; background: none; border: 0;
+  cursor: pointer; opacity: .85; }
+#lightbox .lb-close:focus-visible { outline: 2px solid #ffffff; }
+/* concept-compliance figures (FR-OB-14.8): the image centred and capped by `article img`; the
+   figcaption styled as the `<p><img><em>` caption line; the long description a native
+   disclosure (ring: :focus-visible). */
+figure.cmp-figure { text-align: center; }
+figure.cmp-figure figcaption { color: var(--sub); font-size: .9rem; line-height: 1.5;
+  font-style: italic; }
+details.cmp-longdesc > summary { cursor: pointer; color: var(--muted); }
+/* the lightbox opener LIGHTBOX_JS puts after each image: a native button, shown while it has
+   keyboard focus (mouse users click the image, as before) */
+.lb-open { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.lb-open:focus-visible { position: static; display: block; width: auto; height: auto;
+  margin: 0 auto 1rem; padding: .2rem .7rem; overflow: visible; clip-path: none;
+  font: inherit; font-size: .85rem; color: var(--link); background: var(--bg);
+  border: 1px solid var(--border); border-radius: 4px; cursor: zoom-in; }
+
+/* FR-MH-5.1: parent_relation typed-edge chip + reading sub-line (md->html reverse builder) */
+.edge { display: inline-block; margin-left: .5em; padding: 0 .55em; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--chip); color: var(--muted);
+  font-size: .72rem; white-space: nowrap; vertical-align: baseline; }
+.edge-taxonomic { border-color: #6b7fd7; color: #4a5fc0; }
+.edge-evaluative { border-color: #d78f6b; color: #b5673f; }
+.edge-attributive { border-color: #6bb2d7; color: #3f86b5; }
+.edge-compositional { border-color: #7ac07a; color: #4a9a4a; }
+.edge-causal { border-color: #c07a9a; color: #a04a72; }
+.edge-reading { font-size: .8rem; color: var(--muted); font-style: italic; margin-top: .15rem; }
+
+/* FR-MH-17: per-page under-construction badge (md->html reverse builder) */
+#uc-banner{position:fixed;top:14px;right:14px;z-index:100000;display:inline-flex;align-items:center;
+  gap:.45em;padding:.5em .9em;background:#ffcf33;color:#1a1a1a;border:2px solid #1a1a1a;border-radius:10px;
+  font:700 .82rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:.03em;
+  text-transform:uppercase;box-shadow:0 3px 12px rgba(0,0,0,.28);pointer-events:none;user-select:none}
+@media (prefers-reduced-motion:no-preference){#uc-banner{animation:uc-bob 1.8s ease-in-out infinite}
+  @keyframes uc-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}}
+@media (max-width:760px){#uc-banner{top:10px;right:10px;font-size:.72rem;padding:.4em .7em}}
+</style>
+</head>
+<body>
+<!-- Generated by output-builder 1.0 from corpus: /private/var/folders/xw/2czr5dw570s6ch6fmb3rxllh0000gn/T/tmp.4Ih7Ms1p2U -->
+<a class="skip-link" href="#content">Skip to content</a>
+<button id="navToggle" class="nav-toggle" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">&#9776; Concepts</button>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Concept hierarchy">
+<div class="sidebar-head">
+<p class="brand-kicker">Wiki</p>
+<p class="brand-title">Concepts</p>
+<p class="brand-count">91 concepts</p>
+</div>
+<input id="filter" class="sidebar-filter" type="search" aria-label="Filter concepts by title, tag, or alias" placeholder="Filter concepts…">
+<ul class="tree" id="tree"><li><a href="fhwa-asphalt-pavement-guides.html">FHWA Asphalt Pavement Guides (Sustainability, Recycled Tire Rubber, LTPP Laboratory Testing)</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="sustainable-pavement-materials-and-mixtures.html">Sustainable Pavement Materials and Mixtures</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binders-and-mixtures.html">Asphalt Binders and Mixtures</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-production-and-utilization.html">Asphalt Production and Utilization</a></li><li><a href="binder-content-optimization-in-asphalt-mix-design.html">Binder Content Optimization in Asphalt Mix Design</a></li><li><a href="gtr-modified-asphalt-binder-design.html">GTR Modified Asphalt Binder Design</a></li><li><a href="reclaimed-asphalt-material-utilization-in-mixture-design.html">Reclaimed Asphalt Material Utilization in Mixture Design</a></li><li><a href="warm-mix-asphalt-production-management.html">Warm-Mix Asphalt Production Management</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="warm-mix-asphalt-production-technologies.html">Warm-Mix Asphalt Production Technologies</a></li></ul></details></li></ul></details></li><li><a href="sustainable-aggregate-selection-and-material-processing.html">Sustainable Aggregate Selection and Material Processing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-concrete-aggregate-properties-and-applications.html">Recycled Concrete Aggregate Properties and Applications</a></li></ul></details></li><li><a href="sustainable-concrete-mix-design.html">Sustainable Concrete Mix Design</a></li></ul></details></li><li><a href="sustainable-pavement-construction.html">Sustainable Pavement Construction</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="construction-emissions.html">Construction Emissions</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="construction-traffic-delays-and-emissions.html">Construction Traffic Delays and Emissions</a></li><li><a href="energy-efficiency-in-pavement-construction.html">Energy Efficiency in Pavement Construction</a></li></ul></details></li><li><a href="nondestructive-testing-in-asphalt-pavement-quality-assurance.html">Nondestructive Testing in Asphalt Pavement Quality Assurance</a></li><li><a href="pavement-construction-noise-and-emissions.html">Pavement Construction Noise and Emissions</a></li><li><a href="timely-joint-sawing.html">Timely Joint Sawing</a></li><li><a href="two-lift-paving-environmental-sustainability.html">Two-Lift Paving Environmental Sustainability</a></li></ul></details></li><li><a href="pavement-maintenance-rehabilitation-and-end-of-life.html">Pavement Maintenance, Rehabilitation and End of Life</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-end-of-life-options.html">Concrete Pavement End-of-Life Options</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-reuse.html">Concrete Pavement Reuse</a></li></ul></details></li><li><a href="foamed-asphalt-recycling-technique.html">Foamed Asphalt Recycling Technique</a></li><li><a href="sustainable-pavement-maintenance-practices.html">Sustainable Pavement Maintenance Practices</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-preservation-and-rehabilitation.html">Concrete Pavement Preservation and Rehabilitation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="bonding-quality-in-concrete-overlays.html">Bonding Quality in Concrete Overlays</a></li><li><a href="diamond-grinding-surface-texture-enhancement.html">Diamond Grinding Surface Texture Enhancement</a></li><li><a href="dowel-bar-load-transfer-enhancement.html">Dowel Bar Load Transfer Enhancement</a></li><li><a href="drainable-material-use-in-pavement-maintenance.html">Drainable Material Use in Pavement Maintenance</a></li><li><a href="slab-stabilization-and-repair-techniques.html">Slab Stabilization and Repair Techniques</a></li></ul></details></li><li><a href="asphalt-overlay-environmental-burden.html">Asphalt Overlay Environmental Burden</a></li><li><a href="crack-sealing-and-chip-sealing.html">Crack Sealing and Chip Sealing</a></li><li><a href="environmental-impact-of-preservation-treatments.html">Environmental Impact of Preservation Treatments</a></li><li><a href="hot-in-place-recycling-process.html">Hot In-Place Recycling Process</a></li><li><a href="ultra-thin-bonded-wearing-course-application.html">Ultra-Thin Bonded Wearing Course Application</a></li></ul></details></li></ul></details></li><li><a href="material-testing-methods.html">LTPP Laboratory Test Methods for Pavement Materials</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binder-characterization.html">Laboratory Characterization of Asphalt Binders</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binder-rheological-testing.html">Asphalt Binder Rheological Testing</a></li><li><a href="asphalt-cement-recovery-and-testing.html">Asphalt Cement Recovery and Testing</a></li><li><a href="asphalt-viscosity-measurement.html">Asphalt Viscosity Measurement</a></li></ul></details></li><li><a href="seal-and-sealant-material-testing.html">Seal and Sealant Material Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="emulsified-asphalt-testing-procedures.html">Emulsified Asphalt Testing Procedures</a></li><li><a href="joint-sealant-evaluation-protocol.html">Joint Sealant Evaluation Protocol</a></li><li><a href="slurry-seal-testing-procedures.html">Slurry Seal Testing Procedures</a></li></ul></details></li><li><a href="aggregate-sieve-analysis-and-specific-gravity-testing.html" class="active" aria-current="page">Aggregate Sieve Analysis and Specific Gravity Testing</a></li><li><a href="environmental-control-in-specimen-testing.html">Environmental Control in Specimen Testing</a></li><li><a href="pavement-material-sampling-and-testing.html">Pavement Material Sampling and Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="aggregate-sample-separation-protocol.html">Aggregate Sample Separation Protocol</a></li><li><a href="ltpp-subgrade-and-base-material-testing.html">LTPP Subgrade and Base Material Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-specimen-dimensional-reporting.html">LTPP Specimen Dimensional Reporting</a></li></ul></details></li><li><a href="mold-usage-in-testing-procedures.html">Mold Usage in Testing Procedures</a></li><li><a href="permeability-testing-of-unbound-granular-layers.html">Permeability Testing of Unbound Granular Layers</a></li></ul></details></li><li><a href="standardized-asphalt-concrete-testing-procedures.html">Standardized Asphalt Concrete Testing Procedures</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="resilient-modulus-testing.html">Resilient Modulus, Creep Compliance and Indirect Tensile Strength Testing of Asphalt Concrete (LTPP P07)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="mechanical-testing-data-organization-and-analysis.html">Mechanical Test Data Files and Deformation Analysis (LTPP P07)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-testing-data-file-standards.html">Asphalt Testing Data File Standards</a></li><li><a href="body-deformation-regression-analysis.html">Body Deformation Regression Analysis</a></li><li><a href="cycle-deformation-normalization.html">Cycle Deformation Normalization</a></li><li><a href="data-averaging-for-deformation-analysis.html">Data Averaging for Deformation Analysis</a></li><li><a href="subscript-convention-for-specimen-and-cycle-numbers.html">Subscript Convention for Specimen and Cycle Numbers</a></li></ul></details></li><li><a href="axial-load-measurement.html">Axial Load Measurement</a></li><li><a href="creep-testing-load-application.html">Creep Testing Load Application</a></li><li><a href="indirect-tensile-strength-calculation.html">Indirect Tensile Strength Calculation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="failure-load-determination.html">Failure Load Determination</a></li></ul></details></li></ul></details></li><li><a href="asphalt-concrete-testing-protocols.html">Asphalt Concrete Testing Protocols</a></li><li><a href="test-specimen-preparation.html">Test Specimen Preparation</a></li><li><a href="water-absorption-testing.html">Water Absorption Testing</a></li></ul></details></li><li><a href="standardized-concrete-testing-methods.html">Standardized Concrete Testing Methods</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="portland-cement-testing-protocols.html">Portland Cement Testing Protocols</a></li></ul></details></li></ul></details></li><li><a href="pavement-material-analysis-quality-control.html">Pavement Material Analysis Quality Control</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-test-assignment-and-protocol-usage.html">LTPP Test Assignment and Protocol Usage</a></li><li><a href="ltpp-test-documentation-and-reporting.html">LTPP Test Documentation and Reporting</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-laboratory-data-reporting.html">LTPP Laboratory Data Reporting</a></li><li><a href="sample-identification-and-test-documentation.html">Sample Identification and Test Documentation</a></li><li><a href="si-unit-expression-method.html">SI Unit Expression Method</a></li></ul></details></li><li><a href="pavement-layer-structure-analysis.html">Pavement Layer Structure Analysis</a></li><li><a href="sample-receipt-and-inspection-details.html">Sample Receipt and Inspection Details</a></li></ul></details></li><li><a href="sustainability-in-pavement-design.html">Sustainability in Pavement Design</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-reflectivity-impact-on-thermal-performance.html">Pavement Reflectivity Impact on Thermal Performance</a></li><li><a href="pavement-structural-responsiveness-and-fuel-efficiency.html">Pavement Structural Responsiveness and Fuel Efficiency</a></li><li><a href="permeable-pavement-stormwater-management.html">Permeable Pavement Stormwater Management</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="porous-pavement-structural-advantages.html">Porous Pavement Structural Advantages</a></li></ul></details></li></ul></details></li><li><a href="sustainability-in-pavement-life-cycle.html">Sustainability in Pavement Life Cycle</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-sustainability-practices.html">Pavement Sustainability Practices</a></li><li><a href="sustainability-measurement-and-risk-assessment.html">Sustainability Measurement and Risk Assessment</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-cost-analysis.html">Life-Cycle Cost Analysis</a></li><li><a href="pavement-life-cycle-assessment-frameworks.html">Pavement Life Cycle Assessment Frameworks</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="environmental-impact-allocation-in-pavement-systems.html">Environmental Impact Allocation in Pavement Systems</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-material-benefit-allocation.html">Recycled Material Benefit Allocation</a></li></ul></details></li></ul></details></li><li><a href="sustainable-pavement-life-cycle-analysis.html">Sustainable Pavement Life Cycle Analysis</a></li></ul></details></li></ul></details></li></ul></details></li></ul>
+</nav>
+<main class="content" id="content" tabindex="-1">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">All concepts</a><span class="crumb-sep">›</span><a href="fhwa-asphalt-pavement-guides.html">FHWA Asphalt Pavement Guides (Sustainability, Recycled Tire Rubber, LTPP Laboratory Testing)</a><span class="crumb-sep">›</span><a href="material-testing-methods.html">LTPP Laboratory Test Methods for Pavement Materials</a><span class="crumb-sep">›</span><span class="crumb-current">Aggregate Sieve Analysis and Specific Gravity Testing</span></nav>
+<article><h1>Aggregate Sieve Analysis and Specific Gravity Testing</h1>
+<div class="meta"><div class="part-of">Part of: <a href="material-testing-methods.html">LTPP Laboratory Test Methods for Pavement Materials</a> <span class="edge edge-taxonomic" title="Aggregate Sieve Analysis and Specific Gravity Testing is a topic under LTPP Laboratory Test Methods for Pavement Materials.">is-subtopic-of</span></div><div class="edge-reading">Aggregate Sieve Analysis and Specific Gravity Testing is a topic under LTPP Laboratory Test Methods for Pavement Materials.</div><div><a class="tag" href="index.html?q=aggregate-gradation">aggregate-gradation</a><a class="tag" href="index.html?q=specific-gravity-testing">specific-gravity-testing</a><a class="tag" href="index.html?q=sieve-analysis">sieve-analysis</a><a class="tag" href="index.html?q=sample-preparation">sample-preparation</a><a class="tag" href="index.html?q=test-procedures">test-procedures</a></div><div>Created 2026-11-23 · Updated 2026-11-23</div></div>
+<p>In my review, the aggregate sieve‑analysis and specific‑gravity tests are employed to quantify the fundamental physical attributes of the aggregates that will form the asphaltic‑concrete core or unbound granular layers, specifically their particle‑size distribution (gradation) and bulk density characteristics [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. A representative sample is prepared by removing oversize and undersize particles, washing, drying to a constant oven weight, and conditioning a portion to a saturated‑surface‑dry state; the dried material is then dry‑sieved through a prescribed stack of sieves—including the 150‑µm (No. 100) and 0.075‑mm (No. 200) sieves—with each retained fraction weighed to within ±0.2 g, the percentages passing each sieve plotted on a cumulative curve, and the bulk‑dry specific gravity measured according to ASTM C128 by comparing oven‑dry, SSD, and water‑filled pycnometer weights to three decimal places (absorption to two decimal places) [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. The resulting gradation curve and the uncompacted voids calculated from the bulk‑dry specific gravity provide the performance metrics that ensure the aggregate meets prescribed void‑content, mix‑stability, and overall pavement‑performance criteria, with acceptance limits such as no more than 5 % of the coarse material passing the 1½‑in. sieve yet retained on the ¾‑in. sieve and the percent passing the No. 200 sieve reported to the nearest 0.1 % [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>].</p>
+
+<nav class="page-toc" aria-label="On this page"><p class="page-toc-title">Contents</p><ul><li><a href="#purpose-and-quality-objectives">Purpose and quality objectives</a></li><li><a href="#scope-and-applicability">Scope and applicability</a></li><li><a href="#test-methods-and-procedures">Test methods and procedures</a></li><li><a href="#sampling-and-testing-frequency">Sampling and testing frequency</a></li><li><a href="#acceptance-criteria-and-tolerances">Acceptance criteria and tolerances</a></li><li><a href="#quality-control-and-process-monitoring">Quality control and process monitoring</a></li><li><a href="#nonconformance-and-corrective-action">Nonconformance and corrective action</a></li><li><a href="#documentation-and-reporting">Documentation and reporting</a></li></ul></nav>
+<details class="sources-toggle"><summary>Sources (1)</summary><div class="sources-body"><a href="#ref-1">Long Term Pavement Performance Project Laboratory Materials Testing And Handling Guide (2007)</a></div></details>
+
+<h2 id="purpose-and-quality-objectives">Purpose and quality objectives</h2>
+<p>The aggregate sieve‑analysis and specific‑gravity tests are used to evaluate the fundamental physical attributes of the aggregates that will form the asphaltic‑concrete core or the unbound granular layers, specifically their gradation and density characteristics. A representative sample is prepared by removing oversize and undersize particles, washing, drying to a constant oven weight, and conditioning a portion to a saturated‑surface‑dry (SSD) state. The gradation is obtained by dry‑sieving the dried material through a prescribed stack of sieves that includes a 150‑µm (No. 100) sieve for fine‑aggregate work and the No. 200 (0.075 mm) sieve for the finest fraction; each retained fraction is weighed to within ±0.2 g. The percentages passing each sieve are plotted on a cumulative curve, with the percent passing the No. 200 sieve reported to the nearest 0.1 percent. In addition, the test checks that no more than 5 percent of the coarse material passes the 1½‑in. (38 mm) sieve yet is retained on the ¾‑in. (19 mm) sieve, a limit that ensures the gradation is representative of the bulk material. The specific‑gravity test follows ASTM C128, measuring the ratio of the oven‑dry weight to the weight of the SSD sample immersed in water; the bulk dry specific gravity is recorded to three decimal places and the water absorption to two decimal places. These measured values are used to calculate the uncompacted voids percentage of the fine aggregate, employing the bulk dry specific gravity and the volume of a calibrated cylinder. The resulting voids figure is the performance characteristic that is directly controlled, and together with the gradation limits it guarantees that the aggregate meets the prescribed criteria for void content, mix stability, and overall pavement performance. Sample weight is recorded to the nearest pound and moisture content to the nearest percent, and any deficiencies such as insufficient sample size or the presence of organic material are noted with standard comment codes. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 195–269), App. D (pp. 360–464)</small></p>
+<!-- formulas-check:begin fhwa-hrt-07-052::f:12e5d7b0d69f x aggregate-sieve-analysis-and-specific-gravity-testing -->
+
+<p>The uncompacted voids percentage is calculated using the volume of measure, the net weight of fine aggregate, and the bulk dry specific gravity:</p>
+<!-- gaps: 2b814f385f4356ab -->
+
+<!-- formula-anchor: eq-fhwa-hrt-07-052-12e5d7b0d69f -->
+
+<div class="fc-math" id="eq-fhwa-hrt-07-052-12e5d7b0d69f" role="region" aria-label="Formula 1" tabindex="0"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block" alttext="U = \frac { V - \left( \displaystyle \frac { W } { G } \right) } { V } \times 100"><mrow><mi>U</mi><mo>&#x0003D;</mo><mfrac><mrow><mi>V</mi><mo>&#x02212;</mo><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><mstyle displaystyle="true" scriptlevel="0"><mfrac><mrow><mi>W</mi></mrow><mrow><mi>G</mi></mrow></mfrac><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mstyle></mrow></mrow><mrow><mi>V</mi></mrow></mfrac><mo>&#x000D7;</mo><mn>100</mn></mrow></math></div>
+<p>This formula calculates the uncompacted voids, expressed as a percentage, using the volume of the measure, the net weight of fine aggregate, and its bulk dry specific gravity. As the volume of the measure increases, the uncompacted voids rise. Conversely, an increase in the net weight of fine aggregate causes the uncompacted voids to fall. Additionally, when the bulk dry specific gravity increases, the uncompacted voids rise.</p>
+<div class="table-scroll" role="region" aria-labelledby="tbl-cap-1" tabindex="0"><table class="fc-symbols">
+<caption id="tbl-cap-1">Symbols: Uncompacted voids from volume and weight ([1] p. 196)</caption>
+<tr><th scope="col">Symbol</th><th scope="col">Meaning</th><th scope="col">Unit</th><th scope="col">Role</th><th scope="col">Value or range</th></tr>
+<tr><td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" alttext="U"><mrow><mi>U</mi></mrow></math></td><td>uncompacted voids, percent.</td><td>percent</td><td>output</td><td></td></tr>
+<tr><td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" alttext="V"><mrow><mi>V</mi></mrow></math></td><td>where: V = volume of measure in <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" alttext="\mathrm { c m } ^ { 3 }"><mrow><msup><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">m</mi></mrow><mrow><mn>3</mn></mrow></msup></mrow></math></td><td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" alttext="cm^3"><mrow><mi>c</mi><msup><mi>m</mi><mn>3</mn></msup></mrow></math></td><td>input</td><td></td><!-- gaps: 289eaa4b3451b203 --></tr>
+<tr><td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" alttext="W"><mrow><mi>W</mi></mrow></math></td><td>net weight of fine aggregate in measure.</td><td>not stated near this formula</td><td>input</td><td></td><!-- gaps: ca9c9648dbeb0e6f --></tr>
+<tr><td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" alttext="G"><mrow><mi>G</mi></mrow></math></td><td>bulk dry specific gravity of fine aggregate measured in accordance with Method C128, Test for Specific Gravity and Absorption of Fine Aggregate.</td><td>not stated near this formula</td><td>input</td><td></td></tr>
+</table></div>
+
+<p><small>[1] — p. 196; PDF p. 204</small></p>
+<details class="fc-calc"><summary>Calculator: Uncompacted voids from volume and weight ([1] p. 196)</summary><iframe src="_apps/fhwa-hrt-07-052-12e5d7b0d69f.html" title="Calculator: Uncompacted voids from volume and weight ([1] p. 196)" loading="lazy"></iframe><p><a href="_apps/fhwa-hrt-07-052-12e5d7b0d69f.html">Open the calculator on its own page</a></p></details>
+<!-- formulas-check:end -->
+
+<p>The aggregate sieve analysis and specific‑gravity test is performed to confirm that the particle‑size distribution and bulk density of both fine and coarse aggregates satisfy the project’s gradation requirements and that the resulting uncompacted void content remains within acceptable statistical limits. By weighing each size fraction within a tolerance of plus or minus 0.2 g and recording the test sample weight to the nearest pound and its moisture content to the nearest percent, the procedure generates the data needed to calculate voids to two decimal places and to verify that the void percentage does not exceed the 0.37 percent difference allowed between duplicate determinations. The test also checks that the percentage passing the No. 200 (0.075 mm) sieve, reported to the nearest 0.1 percent, is not excessive, because an unusually high fine content can signal inefficient washing or aggregate degradation. In addition, the gradation must meet the coarse‑fraction limit that no more than five percent of the material may pass the 1½‑in (38 mm) sieve and be retained on the ¾‑in (19 mm) sieve; exceeding this limit would render the moisture‑density sample unrepresentative of the bulk material and require removal of the coarse portion. Sample representativeness is further ensured by confirming that no more than twenty‑five percent of the coarse‑aggregate surface is coated with clay; if this threshold is exceeded, a wet‑and‑dry sieving step is mandated. Deficiencies such as insufficient sample size, the presence of roots, organic material, mica, oversized cobbles, or shale fragments are identified with specific comment codes and trigger corrective actions, including supplemental sieving to obtain the required size fractions. When a size fraction is short, additional material is sieved to meet the required amounts, and if a void‑content result cannot be obtained, the specific‑gravity value from the nearest acceptable sample is used to avoid invalidating the void‑content calculation. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 197–269), App. D (pp. 360–390)</small></p>
+<h2 id="scope-and-applicability">Scope and applicability</h2>
+<p>The aggregate sieve analysis and specific‑gravity procedures are employed for any unbound material that will become part of a pavement structure. This includes fine aggregates such as sand and mineral aggregate that passes a 150‑µm (No. 100) sieve, coarse aggregates retained on a 4.75‑mm (No. 4) sieve, and subgrade soils—both fine and coarse—removed from the subgrade layer. The tests are applied to the fine‑aggregate fraction of asphalt‑concrete (AC) layers, typically the 2.36 mm to 150 µm size range that represents the bulk of the as‑received gradation, as well as to the aggregate extracted from AC specimens for quality‑control and performance‑evaluation. For subgrade evaluation, material is collected from 12‑inch boreholes, combined into a bulk sample, and reduced to a representative test sample that meets the AASHTO‑specified weight limits (for example, not exceeding 50 lb for larger aggregates or 40 lb for smaller bulk samples, and a total bulk weight of at least 150 lb for aggregates with a nominal maximum size of 2 inches). The testing protocol requires washing, drying, sieving, and recombining the fractions, with each weight measured to a tolerance of ±0.2 g. When particles larger and smaller than 4.75 mm are present, the sample is first separated on the 4.75‑mm sieve, with the retained and passing portions tested according to the appropriate sections of the protocol. Specific‑gravity determinations follow the bulk‑dry method of ASTM C128, and the resulting weighted‑average specific gravity is used for mix design, density calculations, and void‑content assessments. Results are evaluated against laboratory precision limits—duplicate runs that differ by more than 0.37 % voids are statistically unlikely—and against inter‑laboratory limits—differences exceeding 0.93 % voids indicate a significant discrepancy. Consequently, the procedures are applicable wherever the gradation, specific gravity, absorption, or void characteristics of fine or coarse aggregates, unbound materials, or subgrade soils must be quantified for pavement design, construction, or quality‑control activities. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 195–204), App. D (pp. 360–464)</small></p>
+<p>Aggregate sieve analysis (Protocol P51A) is required as the first test on bulk subgrade samples once the layer number, natural moisture content, an AASHTO classification estimate, and the applicability of Protocol P51 or P51A have been established; if the coarse aggregate surface is more than twenty‑five percent coated with clay, the visual examination stops and a wet‑and‑dry sieving method (Protocol P51) must be used instead. The test sample must be prepared from the combined bulk sample in accordance with AASHTO T27‑88I and must meet weight limits that depend on the bulk sample size and nominal maximum aggregate size, with a maximum of fifty pounds for larger aggregates and a maximum of forty pounds when the bulk sample weighs between one‑hundred and one‑hundred‑fifty pounds; if the sample is lighter than the minimum required, the test may still be run but the deviation is recorded as a standard comment code. These thresholds and procedural steps define when the sieve analysis is appropriate and the constraints that apply. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. D (pp. 368–372)</small></p>
+<h2 id="test-methods-and-procedures">Test methods and procedures</h2>
+<p>The aggregate sieve analysis and specific‑gravity determinations are carried out in accordance with the AASHTO‑approved methods ASTM C136‑84 for sieve analysis of fine and coarse aggregates, ASTM C117‑87 for material finer than 75 µm (with a 150‑µm No. 100 sieve substituted), and ASTM C128‑84 for specific gravity and absorption of fine aggregate; the related AASHTO specifications ASTM D2487‑85 and AASHTO T11‑85 are referenced for reporting gradation data and for recording sample weight and moisture content. The required apparatus includes a smooth‑sided funnel having a 12.7 ± 0.64 mm opening and a 60 ± 4° cone angle mounted on a compatible stand, a 100 cm³ copper (or equivalent) cylindrical measure whose inside diameter is 38.6 ± 1.3 mm, a pan to catch overflow, a 100 mm metal spatula with a vertical blade for striking off excess sand, a precision balance capable of reading to the nearest 0.1 g, a set of nested sieves with a No. 100 (150 µm) sieve for the fine‑aggregate portion and a No. 200 (75 µm) sieve when required, a mechanical shaker for a five‑minute sieving interval, pre‑weighed pans for the pycnometer, the pycnometer itself, a glass plate slightly larger than the measure, grease for the plate rim, and a temperature‑controlled environment for the saturated‑surface‑dry (SSD) standing period. For specific‑gravity testing the aggregate is first scalped on a No. 4 (4.75 mm) sieve, a representative portion of 500‑1000 g is split, washed over a No. 100 sieve, and dried in an oven at 105 °C to constant weight; at least 4 % moisture is then added, the material is stirred, covered, and left overnight, after which it is dried with warm flowing air until it reaches an approximate SSD condition. Approximately 500‑600 g of the SSD sand (designated D) is weighed and placed in the pycnometer, which is rolled and allowed to stand for a minimum of four hours in the controlled environment. The pycnometer is then weighed with water and flask, the water is removed, the contents are oven‑dryed, cooled, and weighed again, with all pans being pre‑weighed throughout the procedure. The oven‑dry weight of the sample is recorded as A, the weight of the pycnometer filled with water alone as B, the weight of the pycnometer containing the aggregate and water as C, and the SSD weight as D; bulk dry specific gravity is calculated as A divided by (B + D − C) and reported to three decimal places, while percent absorption is computed as 100 × (D − A)/A and reported to two decimal places. For the sieve analysis the dried aggregate is first washed over a No. 100 (150 µm) sieve, then placed in the mechanical shaker together with the prescribed nested fine‑aggregate sieves and shaken for five minutes. Each size fraction is removed, dried, and weighed to within ± 0.2 g; the individual masses are recombined to form a homogeneous graded sample. The percent passing each sieve is determined and reported to the nearest 0.1 percent, and the cumulative particle‑size distribution is plotted on the standard Form T51 gradation curve. The test sample weight is recorded to the nearest 1 lb (0.45 kg) and its moisture content is measured to the nearest 1 percent. After every ten tests the tenth specimen is set aside and retested within a few days to assess repeatability; if any size fraction is short, the sample may be proportionally reduced or supplemented, with excess material retained for archival purposes. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 196–204), App. D (pp. 364–366)</small></p>
+<!-- formulas-check:begin fhwa-hrt-07-052::f:d238b39ea602 x aggregate-sieve-analysis-and-specific-gravity-testing -->
+
+<p>The percent absorption is calculated using the oven dry weight and the SSD weight of the fine aggregate sample:</p>
+<!-- gaps: ae2a5479d5ba37ca -->
+
+<!-- formula-anchor: eq-fhwa-hrt-07-052-d238b39ea602 -->
+
+<div class="fc-math" id="eq-fhwa-hrt-07-052-d238b39ea602" role="region" aria-label="Formula 2" tabindex="0"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block" alttext="A b s o r p t i o n , \% = 100 \times \frac { ( D - A ) } { A }"><mrow><mi>A</mi><mi>b</mi><mi>s</mi><mi>o</mi><mi>r</mi><mi>p</mi><mi>t</mi><mi>i</mi><mi>o</mi><mi>n</mi><mo>&#x0002C;</mo><mi>&#x00025;</mi><mo>&#x0003D;</mo><mn>100</mn><mo>&#x000D7;</mo><mfrac><mrow><mo stretchy="false">&#x00028;</mo><mi>D</mi><mo>&#x02212;</mo><mi>A</mi><mo stretchy="false">&#x00029;</mo></mrow><mrow><mi>A</mi></mrow></mfrac></mrow></math></div>
+<p>This formula computes the percent absorption of fine aggregate using the oven dry weight and the saturated surface dry weight. As the oven dry weight increases, the percent absorption falls. As the saturated surface dry weight increases, the percent absorption rises.</p>
+<div class="table-scroll" role="region" aria-labelledby="tbl-cap-2" tabindex="0"><table class="fc-symbols">
+<caption id="tbl-cap-2">Symbols: Percent absorption from oven dry and SSD weights ([1] p. 190)</caption>
+<tr><th scope="col">Symbol</th><th scope="col">Meaning</th><th scope="col">Unit</th><th scope="col">Role</th><th scope="col">Value or range</th></tr>
+<tr><td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" alttext="Absorption, \%"><mrow><mi>A</mi><mi>b</mi><mi>s</mi><mi>o</mi><mi>r</mi><mi>p</mi><mi>t</mi><mi>i</mi><mi>o</mi><mi>n</mi><mo>&#x0002C;</mo><mi>&#x00025;</mi></mrow></math></td><td>percent absorption</td><td>%</td><td>output</td><td></td></tr>
+<tr><td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" alttext="A"><mrow><mi>A</mi></mrow></math></td><td>Oven dry weight of fine aggregate</td><td>grams</td><td>input</td><td></td></tr>
+<tr><td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" alttext="D"><mrow><mi>D</mi></mrow></math></td><td>SSD weight of fine aggregate sample</td><td>grams</td><td>input</td><td></td><!-- gaps: 92b8389a7c6c7d5c --></tr>
+</table></div>
+
+<p><small>[1] — p. 190; PDF p. 198</small></p>
+<p>See also:</p>
+<ul>
+<li><a href="ltpp-laboratory-data-reporting.html#eq-fhwa-hrt-07-052-d238b39ea602">LTPP Laboratory Data Reporting</a></li>
+</ul>
+<details class="fc-calc"><summary>Calculator: Percent absorption from oven dry and SSD weights ([1] p. 190)</summary><iframe src="_apps/fhwa-hrt-07-052-d238b39ea602.html" title="Calculator: Percent absorption from oven dry and SSD weights ([1] p. 190)" loading="lazy"></iframe><p><a href="_apps/fhwa-hrt-07-052-d238b39ea602.html">Open the calculator on its own page</a></p></details>
+<!-- formulas-check:end -->
+
+<p>Valid aggregate sieve analysis and specific‑gravity results depend on three interrelated controls. First, the measuring devices must be calibrated to the tolerances prescribed in the applicable AASHTO methods: the pycnometer is calibrated according to section 7 of AASHTO T100, and the measuring cylinder is calibrated by weighing it empty with a flat glass plate and a light grease coating, then refilling it with water whose temperature is maintained between 18 °C and 24 °C, using a balance capable of resolving to ±0.1 g. Although the standards do not prescribe separate calibration records for the sieves, balances, or shaker, these items must conform to the specifications of AASHTO T27‑88I and T11‑85, and the sieves must meet the size tolerances set out in the protocol. Second, the operator must be trained to follow the detailed procedures of the referenced AASHTO tests, handle the material gently to avoid compaction, use pre‑weighed pans, and record all masses to the nearest one‑tenth gram (or to within ±0.2 g for individual size fractions). Third, environmental conditions are tightly controlled: the aggregate is dried with warm flowing air to an approximate saturated‑surface‑dry condition, then placed in a temperature‑controlled oven set to 110 ± 5 °C until a constant weight is achieved, and the dried sample is allowed to stand in a controlled‑temperature environment for at least four hours before weighing. Water used for the cylinder calibration is kept at 18 °C–24 °C, and the sand is cooled to room temperature before weighing. Throughout the process the laboratory must avoid vibration or disturbance that could cause compaction, and duplicate determinations are required to agree within the prescribed limits, ensuring the reliability of the results. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 196–267), App. D (pp. 368–464)</small></p>
+<h2 id="sampling-and-testing-frequency">Sampling and testing frequency</h2>
+<p>Sampling locations for aggregate sieve analysis and specific gravity testing are captured in the specimen identification fields, which require the sampling area number and the sample location number. These locations are also laid out in the laboratory testing plans for each project, and each designated sampling area receives its own bulk sample and a unique sample number. When bulk samples are taken from 12‑inch (305 mm) boreholes, they are combined and marked with an asterisk in the location and sample numbers. The amount of material to be tested is derived from the weight of the bulk sample and the nominal maximum aggregate size, following the AASHTO T27‑88I limits; for a total bulk sample weighing 150 lb (68 kg) or more, the test sample must meet the weight requirements for aggregates with a nominal maximum size of 2 in (51 mm) or less. The test sample is then divided into the required sieve‑size fractions, with 44 g allocated to the 2.36‑1.18 mm range, 57 g to the 1.18‑600 µm range, 72 g to the 600‑300 µm range, and 17 g to the 300‑150 µm range, each with a tolerance of ±0.2 g, and at least 50 g of the as‑received minus‑4.75 mm material must be retained for archiving. A void‑content sample of approximately 190 g is also taken. Frequency of testing is managed by performing duplicate void‑content determinations on each sample and by retesting the tenth specimen after every ten tests to verify repeatability, while the overall testing schedule is left to the project‑specific plans. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 197–199), App. D (pp. 360–364)</small></p>
+<p>To ensure that the aggregate material tested in sieve analysis and specific‑gravity determinations truly reflects the bulk, the sampling plan begins with obtaining a bulk quantity from the relevant source—whether it is the as‑received aggregate, the material extracted from an asphalt‑concrete core, or the combined bulk from designated boreholes for a particular layer. The bulk must be taken only from the intended layer or lot and never mixed with material from another layer. Once collected, the bulk is thoroughly mixed and, where required, dried in accordance with AASHTO T87‑86. For unbound materials the entire lot is first mixed and then reduced to the approximate test quantity using the procedures of AASHTO T‑248; for other cases the material may be quartered, retaining at least 50 g (0.1 lb) of the minus‑4.75‑mm fraction, which is labeled and saved for archival reference. The reduced sample is then split on the 4.75‑mm (No. 4) sieve by dry sieving, with careful washing to eliminate dust or surface coatings, and the appropriate portion is retained for the specific‑gravity test. When the test requires size fractions, the split material is washed over a 150‑µm (No. 100) sieve, dried, and sieved for five minutes according to ASTM C136 to produce the individual fractions. Each fraction is weighed to the prescribed tolerance of ±0.2 g; if a fraction is slightly short, additional fine aggregate may be sieved in, or a proportionally smaller sample may be used provided it fills the void‑content container to overflowing. The fractions are then mixed until a homogeneous blend is achieved, guaranteeing that the test material mirrors the bulk gradation. The coarse fraction must also be retained within the allowable limit—no more than 5 % of material passing the 1½‑in. (38‑mm) sieve and retained on the ¾‑in. (19‑mm) sieve may be discarded; removal of a larger coarse portion would render the sample non‑representative. The final test sample must satisfy the weight limits specified in AASHTO T27‑88I Section 6.4. For aggregates with a nominal maximum size of 2 in. (51 mm) or less, the sample weight shall conform to the required range, typically not exceeding 50 lb (23 kg) for larger aggregates and not exceeding 40 lb when the bulk sample lies between 100 lb and 150 lb. If the sample falls below the minimum weight, the test is still performed but the deviation is recorded as a standard comment code. After every ten specimens, the tenth is set aside and retested within a few days to verify repeatability and to confirm that the sampling procedure continues to represent the lot. By following these steps—collecting material from the correct source, avoiding cross‑layer mixing, thoroughly mixing and drying, reducing the bulk according to the appropriate AASHTO or ASTM procedures, respecting size‑fraction tolerances, maintaining coarse‑fraction limits, meeting weight requirements, and conducting periodic repeat tests—the selected samples and measurements reliably represent the material, process, lot, or completed work for aggregate sieve analysis and specific‑gravity testing. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 197–267), App. D (pp. 360–464)</small></p>
+<h2 id="acceptance-criteria-and-tolerances">Acceptance criteria and tolerances</h2>
+<p>Acceptability of an aggregate sieve analysis and specific‑gravity test is established through a series of visual, quantitative, and statistical checks. First, a visual inspection for clay coating must show that no more than twenty‑five percent of the aggregate surface is coated; exceeding this limit triggers a wet‑and‑dry sieving protocol. The test sample weight is also limited: for larger nominal‑size aggregates the sample may not exceed fifty pounds, and when the bulk sample lies between one hundred and one‑fifty pounds the test sample must be limited to forty pounds. During sieving, the percentage of material passing each sieve is calculated on the basis of the initial dry sample weight, rounded to the nearest one percent for sieves ranging from three inches down to No. 80, and to the nearest tenth of a percent for the No. 200 sieve. A specific gradation requirement dictates that the amount of coarse material that passes the 1½‑inch (38 mm) sieve but is retained on the ¾‑inch (19 mm) sieve may not exceed five percent of the sample; any higher proportion renders the sample non‑representative and the result unacceptable. Each size fraction must be weighed within a tolerance of plus or minus 0.2 g, with sand weighed to the nearest 0.1 g, and the calculated uncompacted voids are expressed to two decimal places. For repeatability, the difference in voids between duplicate runs on the same sample must be less than 0.37 percent, a within‑laboratory D2S limit that corresponds to a chance occurrence of less than five percent, while the difference between results from different laboratories must be below 0.93 percent, the multi‑laboratory D2S limit. The within‑laboratory standard deviation for voids is 0.13 percent, and the specific gravity used in calculations must be that obtained from the standard specific‑gravity test unless a significant variation is anticipated. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 202–204), App. D (pp. 368–390)</small></p>
+<p>Each test determines the uncompacted voids of a sand sample by measuring its weight, volume and bulk specific gravity, then applying the prescribed formula; the result is recorded to two decimal places and must respect the ±0.2‑gram weight tolerance. For a graded sample the two individual voids determinations are averaged to produce a single UG value that is reported along with the specific‑gravity figure used. The acceptability of the individual results and the lot average is judged against the documented precision limits: duplicate runs on the same sample should not differ by more than the D2S threshold of 0.37 % voids, and inter‑laboratory comparisons should stay within the 0.93 % D2S limit, with larger deviations indicating a failure to meet specification and prompting corrective action. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 202–204)</small></p>
+<h2 id="quality-control-and-process-monitoring">Quality control and process monitoring</h2>
+<p>During both production and construction the aggregate must be continuously checked for a set of interrelated properties that together govern its density, moisture behavior, and particle‑size distribution. The bulk dry specific gravity of the fine fraction is determined in a calibrated pycnometer that meets the dimensional tolerances for opening size, slope and volume, and the water used is held between eighteen and twenty‑four degrees Celsius. The test sample, after being scalped on the 4.75‑mm sieve, washed through a 150‑µm sieve, dried to constant weight at 105 °C and then re‑moistened to at least four percent, is weighed in its saturated‑surface‑dry condition; the mass of the SSD sample, typically five hundred to six hundred grams, is recorded to the nearest one‑tenth gram. From these measurements the bulk specific gravity is reported to three decimal places and the percent water absorption to two decimal places. Parallel to the density checks, a sieve analysis is performed in accordance with ASTM C136, using the 150‑µm sieve to remove material finer than that size and retaining the distribution across the prescribed size fractions, including the percent passing the No. 200 (0.075‑mm) sieve and the proportions retained on and passing the 4.75‑mm sieve. Each fraction is weighed within a tolerance of plus or minus 0.2 g and the cumulative particle‑size curve is plotted, with the overall gradation recorded to the appropriate significant digits. The weight of each test sample and its moisture content are also logged, the former to the nearest pound and the latter to the nearest percent, providing a complete picture of the batch’s bulk properties. Duplicate determinations of specific gravity, absorption and uncompacted void content are made, and the average voids percentage is calculated; any difference between duplicate voids results exceeding the D2S limit of 0.37 percent triggers repeat testing or mix adjustments. Throughout the process any deviations such as the presence of organic material, mica, roots, oversized cobbles or shale‑type fragments are noted with the standard comment codes, ensuring that the sample remains representative of the bulk material. By maintaining strict control of these specific gravity, absorption, moisture, weight, sieve‑fraction and void‑content parameters, consistent aggregate quality is achieved from the quarry to the finished pavement. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 196–269), App. D (pp. 364–464)</small></p>
+<p>Process adjustments or further testing are required whenever the results of the sieve or specific‑gravity tests deviate beyond the statistical limits established for the laboratory. If duplicate uncompacted‑void determinations on the same graded sand differ by more than 0.37 % voids, or if results from two laboratories diverge by more than 0.93 % voids, the procedure must be reviewed and additional testing performed because such differences would be expected by chance less than five percent of the time. Likewise, any individual size‑fraction weight that falls outside the ±0.2 g tolerance, or any observed specific‑gravity variation that calls the assumption of uniformity into question, signals that the sample may not be representative and requires re‑sampling or a repeat specific‑gravity test on material taken from the same field location. A conspicuously high proportion of material passing the No. 200 (0.075 mm) sieve after the dry‑sieving step also triggers a check of washing efficiency and an assessment for possible aggregate degradation, with additional testing to confirm the condition of the material. Sample‑weight violations are treated similarly: if the test‑sample mass is below the minimum required by AASHTO T27‑88I, the test may be run but the deviation is recorded as a standard comment code and the sampling or preparation method must be reviewed; if the mass exceeds the maximum allowable (approximately 50 lb or 23 kg for larger nominal sizes), a comment code is likewise recorded and a repeat sample may be needed. The presence of any of the documented sample‑quality deficiencies—insufficient sample size, roots or other organic matter, mica, cobbles or oversized aggregates, shale‑type fragments, or visible clay coating exceeding twenty‑five percent of the aggregate surface—also generates the appropriate LTPP comment codes (61‑65) and mandates corrective action, either by adjusting the sampling procedure or by conducting additional testing to obtain a valid gradation and specific‑gravity result. When more than twenty‑five percent of the coarse‑aggregate surface is coated with clay, the visual inspection is halted and the laboratory must employ the wet‑and‑dry sieving sequence prescribed in Protocol P51, which constitutes an additional test step. Finally, if the coarse fraction that passes the 1½‑in (38 mm) sieve and is retained on the ¾‑in (19 mm) sieve exceeds the five‑percent limit, the material is deemed non‑representative for moisture‑density testing, prompting removal of that portion, a review of the sampling protocol, and possibly supplemental testing to achieve reliable data. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 202–269), App. D (pp. 360–390)</small></p>
+<h2 id="nonconformance-and-corrective-action">Nonconformance and corrective action</h2>
+<p>When the gradation test shows that the coarse fraction passing the 1½‑in. sieve and retained on the ¾‑in. sieve exceeds the 5 % limit, the excess coarse material must be removed from the test sample and that sample cannot be used for the moisture‑density test; a new, representative sample must be obtained and the test repeated. Using a sample that is not truly representative of the bulk material is therefore unacceptable and triggers corrective action. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. D (p. 390)</small></p>
+<h2 id="documentation-and-reporting">Documentation and reporting</h2>
+<p>The inspection record for an aggregate sieve analysis and specific‑gravity test must provide a complete trace of the sample and the test. It begins with the full specimen identification, including the laboratory code, region, state, SHRP ID, layer number, field‑set number, sampling‑area number, location number and LTPP sample number, together with the test identification—LTPP test designation, protocol number, laboratory test number and the date of testing. The record also notes the weight of the test sample to the nearest pound (or 0.5 kg) and the moisture content to the nearest percent. The sampling procedure is described in detail: aggregate is taken from an AC specimen, washed over a 150‑µm (No. 100) sieve, dried, and then sieved for five minutes into the prescribed size fractions according to ASTM C136, with each dry weight recorded to within ±0.2 g and any excess retained in labeled paper cups; a 50‑gram as‑received sample is archived. The dry weights prepared for each fraction and the weight of sand placed in the cylindrical measure for each run are entered, and the percent passing the No. 200 (0.075‑mm) sieve is reported to the nearest 0.1 percent. Detailed gradation results are recorded to the appropriate number of significant figures and a cumulative particle‑size gradation curve is attached on the appropriate form (T41, T51 or T51A). The bulk‑dry specific gravity is calculated and entered to three decimal places, the percent absorption to two decimal places, and duplicate uncompacted‑void‑content determinations are made, with the average and the difference between the two runs recorded to two decimal places. After every ten specimens the tenth is set aside and retested within a few days, and when a void‑content test cannot be performed the specific‑gravity value from the nearest sample in the same layer is used. Visual examination of the coarse‑aggregate portion for clay coating is noted; if coating exceeds twenty‑five percent the protocol requires switching to the wet‑and‑dry sieving method, and this corrective action is documented. Any deviation from the required test‑sample weight, the presence of organic material, mica, oversized cobbles, or other deficiencies is flagged with the prescribed LTPP comment codes, which also serve as the record of corrective actions. Differences that exceed the precision limits—greater than 0.37 percent voids between duplicate runs on the same sample or greater than 0.93 percent voids between laboratories—trigger further review. All of these items are entered into the designated flat‑file spreadsheet or test sheets, providing the required documentation of inspection records, test results, sampling information, certifications of compliance implicit in the completed forms, and any corrective actions taken. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 197–269), App. D (pp. 360–373)</small></p>
+<p>Quality records for aggregate sieve analysis and specific‑gravity testing are compiled on the prescribed data collection forms and in a flat‑file spreadsheet. The record begins with a complete sample identification that includes the laboratory code, region, state, SHRP ID, layer number, field‑set number, sample‑area number, sample‑location number and LTPP sample number, and a test identification that lists the LTPP test designation, protocol number, laboratory test number and test date. For the sieve analysis the results are entered on Form T41, while specific‑gravity results are entered on Form T51A; in both cases the data are also transferred to an Excel or ASCII file that captures the bulk‑dry specific gravity to three decimal places, absorption percentage to two decimal places, uncompacted voids (UG) to two decimal places, the specific‑gravity value used in the calculation, and the sand weight for each size fraction recorded to within ±0.2 g together with the net weight for each run. Duplicate determinations are required, and the spreadsheet automatically calculates the average and the difference; any difference exceeding 0.37 % voids for duplicates or 0.93 % voids when compared with another laboratory is flagged and investigated in accordance with the procedure. The recorded values are then checked against the protocol acceptance criteria—such as allowable clay coating, required test‑sample weight and sieving adequacy—and any violation is marked with a standard comment code. Once the review confirms compliance, the gradation and specific‑gravity data are used to classify the material (unbound granular base, subbase or subgrade), to support acceptance of the sample, and to establish a documented baseline that can be referenced for future performance evaluation. In addition, a minimum 50‑gram portion of the as‑received minus 4.75 mm material that remains after quartering is labeled, retained and shipped to the Materials Reference Library, providing a permanent archive that can be consulted to verify the current acceptance decision and to monitor long‑term trends. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 197–267), App. D (pp. 368–372)</small></p>
+<section class="references" aria-labelledby="references-heading">
+<h2 id="references-heading">References</h2>
+<ol>
+<li id="ref-1">A. L. Simpson, P. N. Schmalzer, and G. R. Rada, &quot;Long Term Pavement Performance Project Laboratory Materials Testing And Handling Guide,&quot; MACTEC Engineering and Consulting, Inc., Rep. FHWA-HRT-07-052, 2007.</li>
+</ol>
+</section></article>
+<style>
+/* FR-MH-21.2: formula-block display math (md->html reverse builder; per-page inject) */
+div.fc-math { overflow-x: auto; margin: 1rem 0; }
+
+/* FR-MH-21.12(a): formula-block calculator disclosure (md->html reverse builder; per-page inject) */
+details.fc-calc { margin: 1rem 0; }
+details.fc-calc > summary { cursor: pointer; }
+details.fc-calc iframe { display: block; box-sizing: content-box; width: calc(100% - 2px);
+  height: 28rem; margin-top: .5rem; border: 1px solid var(--border); }
+</style>
+<script>
+window.addEventListener("message", function (e) {
+  if (!e.data || e.data.type !== "fc-calc-height") return;
+  var frames = document.querySelectorAll("details.fc-calc iframe");
+  for (var i = 0; i < frames.length; i++) {
+    if (frames[i].contentWindow === e.source) frames[i].style.height = e.data.height + "px";
+  }
+});
+</script>
+<div id="uc-banner" role="status" title="This page is still being built and may change."><span aria-hidden="true">🚧</span> Under construction</div>
+</main>
+</div>
+<div id="lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="lb-cap"><button class="lb-close" aria-label="Close">×</button><img alt=""><div class="lb-cap" id="lb-cap"></div></div>
+<script>
+(function () {
+  var toggle = document.getElementById('navToggle');
+  var sidebar = document.getElementById('sidebar');
+  var mobile = window.matchMedia('(max-width: 760px)');
+  function setInert() { if (sidebar) { if (mobile.matches && !sidebar.classList.contains('open')) { sidebar.setAttribute('inert', ''); } else { sidebar.removeAttribute('inert'); } } }
+  setInert();
+  if (mobile.addEventListener) mobile.addEventListener('change', setInert);
+  if (toggle && sidebar) {
+    toggle.addEventListener('click', function () {
+      var open = sidebar.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        sidebar.removeAttribute('inert');
+        var first = sidebar.querySelector('input, a, summary');
+        if (first) first.focus();
+      } else {
+        setInert();
+        toggle.focus();
+      }
+    });
+    sidebar.addEventListener('click', function (e) {
+      if (e.target.closest('a') && mobile.matches) {
+        sidebar.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+        setInert();
+      }
+    });
+  }
+  var filter = document.getElementById('filter');
+  var tree = document.getElementById('tree');
+  if (filter && tree) {
+    var snapshot = new Set();
+    tree.querySelectorAll('details').forEach(function (d) { if (d.hasAttribute('open')) snapshot.add(d); });
+    filter.addEventListener('input', function () {
+      var q = filter.value.trim().toLowerCase();
+      var items = tree.querySelectorAll('li');
+      if (!q) {
+        items.forEach(function (li) { li.hidden = false; });
+        tree.querySelectorAll('details').forEach(function (d) { d.open = snapshot.has(d); });
+        return;
+      }
+      items.forEach(function (li) { li.hidden = true; });
+      tree.querySelectorAll('li > a').forEach(function (a) {
+        if (a.textContent.toLowerCase().indexOf(q) === -1) return;
+        var li = a.parentElement;
+        li.hidden = false;
+        var p = li.parentElement;
+        while (p && p !== tree) {
+          if (p.tagName === 'LI') p.hidden = false;
+          if (p.tagName === 'DETAILS') p.open = true;
+          p = p.parentElement;
+        }
+      });
+    });
+  }
+})();
+</script>
+<script>
+(function () {
+  var lb, img, cap, closeBtn, opener;
+  function capFor(el) { var f = el.closest('figure'), fc = f && f.querySelector('figcaption');
+    var p = el.closest('p'), em = p && p.querySelector('em');
+    return (fc ? fc.textContent.trim().replace(/\s*\[\d+\]$/, '') : '')
+      || (em ? em.textContent.trim() : '') || el.getAttribute('alt') || ''; }
+  function openLb(el, btn) { if (!lb) return; opener = btn; img.setAttribute('src', el.getAttribute('src'));
+    var c = capFor(el); img.setAttribute('alt', c); cap.textContent = c;
+    cap.style.display = c ? '' : 'none';
+    lb.classList.add('open'); lb.setAttribute('aria-hidden', 'false'); closeBtn.focus(); }
+  function closeLb() { if (!lb || !lb.classList.contains('open')) return; lb.classList.remove('open');
+    lb.setAttribute('aria-hidden', 'true'); img.removeAttribute('src');
+    if (opener) { opener.focus(); opener = null; } }
+  document.addEventListener('DOMContentLoaded', function () {
+    lb = document.getElementById('lightbox'); if (!lb) return;
+    img = lb.querySelector('img'); cap = lb.querySelector('.lb-cap'); closeBtn = lb.querySelector('.lb-close');
+    lb.addEventListener('click', closeLb);
+    document.querySelectorAll('article img').forEach(function (el) {
+      var c = capFor(el), btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'lb-open'; btn.textContent = 'Enlarge figure';
+      btn.setAttribute('aria-label', c ? 'Enlarge figure: ' + c : 'Enlarge figure');
+      el.insertAdjacentElement('afterend', btn);
+      btn.addEventListener('click', function () { openLb(el, btn); });
+      el.addEventListener('click', function () { openLb(el, btn); });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!lb.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLb();
+      else if (e.key === 'Tab') { e.preventDefault(); closeBtn.focus(); }
+    });
+  });
+})();
+</script>
+</body>
+</html>

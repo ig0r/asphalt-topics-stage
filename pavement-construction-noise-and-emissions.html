@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pavement Construction Noise and Emissions</title>
+<style>
+:root {
+  --bg: #ffffff;
+  --fg: #1c1c1c;
+  --ink: #1c1c1c;
+  --muted: #5b6472;
+  --sub: #5b6472;
+  --border: #e4e0da;
+  --line: #e4e0da;
+  --table-border: #8a857d;
+  --chip: #f1ede6;
+  --code: #f4f4f0;
+  --accent: #7a4a63;
+  --link: #2456c7;
+  --sidebar-bg: #23222a;
+  --sidebar-ink: #eae7e2;
+  --sidebar-sub: #9d97a8;
+  --sidebar-line: rgba(255, 255, 255, 0.1);
+  --sidebar-active: #c98fa8;
+  --sidebar-width: 300px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; padding: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+/* a11y: focus-visible (light content + dark sidebar) + skip link (FR-OB-14.1) */
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.sidebar :focus-visible { outline: 2px solid var(--sidebar-active); outline-offset: 2px; }
+.skip-link { position: absolute; left: -9999px; top: 0; background: var(--bg);
+  color: var(--link); padding: .5rem 1rem; border: 1px solid var(--border); z-index: 100; }
+.skip-link:focus { left: 0; }
+
+/* layout shell (adapted from example/00_table_of_contents.html) */
+.shell { display: flex; min-height: 100vh; }
+.sidebar { position: sticky; top: 0; align-self: flex-start; width: var(--sidebar-width);
+  flex: 0 0 var(--sidebar-width); height: 100vh; overflow-y: auto; background: var(--sidebar-bg);
+  color: var(--sidebar-ink); padding: 28px 20px 40px;
+  font-family: "Helvetica Neue", Arial, sans-serif; }
+.sidebar-head { margin-bottom: 18px; padding-bottom: 16px;
+  border-bottom: 1px solid var(--sidebar-line); }
+.brand-kicker { margin: 0 0 6px; letter-spacing: .14em; text-transform: uppercase;
+  font-size: .72rem; color: var(--sidebar-active); font-weight: 700; }
+.brand-title { margin: 0 0 8px; font-size: 1.1rem; line-height: 1.3; font-weight: 700;
+  color: var(--sidebar-ink); }
+.brand-count { margin: 0; font-size: .8rem; color: var(--sidebar-sub); }
+.sidebar-filter { width: 100%; padding: .5rem .7rem; margin: 0 0 16px; font: inherit;
+  font-size: .85rem; color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--sidebar-line); border-radius: 6px; }
+.sidebar-filter::placeholder { color: var(--sidebar-sub); }
+.content { flex: 1 1 auto; min-width: 0; padding: 48px 56px 120px; max-width: none; }
+.nav-toggle { display: none; }
+
+/* sidebar hierarchy tree: native <details>, indent capped for 375px (FR-OB-6.4) */
+.tree, .tree ul { list-style: none; margin: 0; padding: 0; }
+.tree li { padding: 1px 0; }
+.tree ul { margin-left: .3rem; padding-left: .6rem; border-left: 1px solid var(--sidebar-line); }
+.tree a { display: inline-block; color: var(--sidebar-sub); text-decoration: none;
+  padding: 3px 6px; border-radius: 5px; overflow-wrap: break-word; word-break: break-word; }
+.tree a:hover { color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06); }
+.tree a.active { color: var(--sidebar-ink); font-weight: 700;
+  border-left: 3px solid var(--sidebar-active); padding-left: 6px;
+  background: rgba(201, 143, 168, 0.16); }
+.tree details { display: inline; }
+.tree summary { list-style: none; cursor: pointer; color: var(--sidebar-sub);
+  user-select: none; padding: 0 4px; display: inline-block; }
+.tree summary::-webkit-details-marker { display: none; }
+.tree details[open] > summary { color: var(--sidebar-ink); }
+.tree li[hidden] { display: none; }
+
+/* content typography */
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+/* WCAG 1.4.1 (FR-OB-14.2, amended 2026-09-29): a link in running text is underlined, not
+   marked by colour alone. `:where` keeps the rule at the weight of `a`, so `sup a` and `.tag`
+   keep their own style; nav (breadcrumb, page TOC, sidebar) is chrome. */
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)) {
+  text-decoration: underline; }
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)):hover {
+  text-decoration-thickness: 2px; }
+h1 { font-size: 1.75rem; line-height: 1.25; margin: .1em 0 .4em;
+  border-bottom: 3px solid var(--accent); padding-bottom: .35em; color: var(--ink); }
+h2 { font-size: 1.25rem; color: var(--accent); margin-top: 2rem; padding-bottom: .3rem;
+  border-bottom: 1px solid var(--border); }
+h3 { font-size: 1.05rem; color: var(--sub); }
+p, li { color: var(--ink); }
+blockquote { margin: 1rem 0; padding: .1rem 1rem; border-left: 3px solid var(--border);
+  color: var(--muted); }
+hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+code { background: var(--code); padding: .1em .35em; border-radius: 4px; font-size: .9em; }
+pre { background: var(--code); padding: .75rem 1rem; border-radius: 6px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+
+/* tables keep display:table; each sits in a focusable, named div.table-scroll region that
+   scrolls instead (FR-OB-5.1, amended 2026-09-28) */
+table { border-collapse: collapse; }
+div.table-scroll { overflow-x: auto; margin: 1rem 0; }
+div.table-scroll:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+th, td { border: 1px solid var(--table-border); padding: .35rem .65rem; text-align: left; }
+th { background: var(--chip); color: var(--fg); }
+caption { text-align: left; font-weight: 600; padding-bottom: .35rem; color: var(--fg); }
+
+/* images capped to the content column (FR-OB-3.4) */
+img { max-width: 100%; height: auto; display: block; margin: 1rem 0;
+  border: 1px solid var(--border); border-radius: 4px; }
+article img { max-width: 100%; height: auto; }
+figure { margin: 1.4em 0; }
+figcaption { font-size: .86rem; color: var(--sub); margin-top: .5em; font-style: italic; }
+
+/* concept-viewer content classes, retuned to the light content palette */
+nav { margin-bottom: 1.5rem; font-size: .9rem; }
+.muted { color: var(--muted); }
+.meta { margin: .25rem 0 1.75rem; padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--border); font-size: .85rem; color: var(--muted); }
+.meta div { margin-top: .2rem; }
+.tag { display: inline-block; background: var(--chip); border: 1px solid var(--border);
+  border-radius: 999px; padding: 0 .6em; font-size: .74rem; color: var(--muted);
+  margin: 0 .15rem .15rem 0; white-space: nowrap; }
+a.tag:hover { text-decoration: none; color: var(--fg); border-color: var(--muted); }
+.src { font-size: .78em; color: var(--muted); }
+a.src { color: var(--link); }
+.missing { color: var(--muted); border-bottom: 1px dotted var(--muted); cursor: help; }
+.breadcrumb { color: var(--muted); }
+.breadcrumb a { color: var(--link); }
+.breadcrumb .crumb-sep { margin: 0 .35em; color: var(--muted); }
+.breadcrumb .crumb-current { color: var(--fg); }
+.part-of { color: var(--muted); }
+.part-of::before { content: "\2193 "; }
+.subconcepts { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts::before { content: "\25b8 "; }
+
+/* citation rules */
+sup a { text-decoration: none; color: var(--link); }
+.references { margin-top: 2.5rem; font-size: .9rem; }
+.references li { margin: .35rem 0; overflow-wrap: anywhere; }
+.references li:target { background: var(--chip); outline: 2px solid var(--accent); }
+.page-toc { border: 1px solid var(--border); border-radius: 6px; padding: .55rem .9rem;
+  margin: 1.25rem 0 1.75rem; background: var(--chip); font-size: .9rem; }
+.page-toc-title { margin: 0 0 .3rem; font-size: .72rem; text-transform: uppercase;
+  letter-spacing: .05em; color: var(--muted); }
+.page-toc ul { margin: 0; padding-left: 1.15rem; }
+.page-toc ul ul { padding-left: 1rem; }
+.page-toc li { margin: .12rem 0; }
+.sources-toggle { margin: .2rem 0; }
+.sources-toggle > summary { cursor: pointer; color: var(--muted); }
+.sources-toggle > summary:hover { color: var(--fg); }
+.sources-body { margin-top: .35rem; }
+.subconcepts-toggle { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts-toggle > summary { cursor: pointer; }
+.subconcepts-body { margin-top: .4rem; }
+
+/* responsive: off-canvas sidebar */
+@media (max-width: 900px) {
+  .content { padding: 40px 24px 100px; max-width: 100%; }
+}
+@media (max-width: 760px) {
+  .nav-toggle { display: block; position: fixed; top: 14px; left: 14px; z-index: 40;
+    background: var(--sidebar-bg); color: var(--sidebar-ink); border: none;
+    border-radius: 20px; padding: 10px 16px; font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: .85rem; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+  .shell { display: block; }
+  .sidebar { position: fixed; top: 0; left: 0; height: 100vh; z-index: 30;
+    transform: translateX(-100%); transition: transform .2s ease;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.3); }
+  .sidebar.open { transform: translateX(0); }
+  .content { padding: 84px 20px 100px; }
+}
+
+/* print */
+@media print {
+  .sidebar, .nav-toggle { display: none; }
+  .shell { display: block; }
+  .content { padding: 0; max-width: 100%; }
+}
+
+/* reduced motion (FR-OB-14.3) */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; animation: none !important; }
+}
+/* figures: neat max size + centered, with its caption; click-to-zoom lightbox overlay.
+   Inert on figure-free pages (no `article img` -> no handlers). Self-contained, no loads. */
+article img { max-width: 100%; max-height: 20rem; width: auto; height: auto;
+  margin: 1.1rem auto; display: block; cursor: zoom-in; border-radius: 6px;
+  border: 1px solid rgba(128,128,128,.28); }
+article p:has(img) { text-align: center; }
+article p:has(img) em { color: var(--sub); font-size: .9rem; line-height: 1.5; }
+#lightbox { position: fixed; inset: 0; z-index: 3000; display: none;
+  flex-direction: column; align-items: center; justify-content: center; gap: 1.1rem;
+  padding: 3rem 1.5rem; background: rgba(0,0,0,.9); cursor: zoom-out; }
+#lightbox.open { display: flex; }
+#lightbox img { max-width: 94vw; max-height: 80vh; width: auto; height: auto;
+  object-fit: contain; border-radius: 4px; box-shadow: 0 8px 44px rgba(0,0,0,.6); }
+#lightbox .lb-cap { color: #f1f1f1; max-width: 58rem; text-align: center;
+  font-size: .95rem; line-height: 1.5; }
+#lightbox .lb-close { position: fixed; top: .6rem; right: 1rem; color: #fff;
+  font: 400 2.2rem/1 system-ui, sans-serif; background: none; border: 0;
+  cursor: pointer; opacity: .85; }
+#lightbox .lb-close:focus-visible { outline: 2px solid #ffffff; }
+/* concept-compliance figures (FR-OB-14.8): the image centred and capped by `article img`; the
+   figcaption styled as the `<p><img><em>` caption line; the long description a native
+   disclosure (ring: :focus-visible). */
+figure.cmp-figure { text-align: center; }
+figure.cmp-figure figcaption { color: var(--sub); font-size: .9rem; line-height: 1.5;
+  font-style: italic; }
+details.cmp-longdesc > summary { cursor: pointer; color: var(--muted); }
+/* the lightbox opener LIGHTBOX_JS puts after each image: a native button, shown while it has
+   keyboard focus (mouse users click the image, as before) */
+.lb-open { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.lb-open:focus-visible { position: static; display: block; width: auto; height: auto;
+  margin: 0 auto 1rem; padding: .2rem .7rem; overflow: visible; clip-path: none;
+  font: inherit; font-size: .85rem; color: var(--link); background: var(--bg);
+  border: 1px solid var(--border); border-radius: 4px; cursor: zoom-in; }
+
+/* FR-MH-5.1: parent_relation typed-edge chip + reading sub-line (md->html reverse builder) */
+.edge { display: inline-block; margin-left: .5em; padding: 0 .55em; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--chip); color: var(--muted);
+  font-size: .72rem; white-space: nowrap; vertical-align: baseline; }
+.edge-taxonomic { border-color: #6b7fd7; color: #4a5fc0; }
+.edge-evaluative { border-color: #d78f6b; color: #b5673f; }
+.edge-attributive { border-color: #6bb2d7; color: #3f86b5; }
+.edge-compositional { border-color: #7ac07a; color: #4a9a4a; }
+.edge-causal { border-color: #c07a9a; color: #a04a72; }
+.edge-reading { font-size: .8rem; color: var(--muted); font-style: italic; margin-top: .15rem; }
+
+/* FR-MH-17: per-page under-construction badge (md->html reverse builder) */
+#uc-banner{position:fixed;top:14px;right:14px;z-index:100000;display:inline-flex;align-items:center;
+  gap:.45em;padding:.5em .9em;background:#ffcf33;color:#1a1a1a;border:2px solid #1a1a1a;border-radius:10px;
+  font:700 .82rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:.03em;
+  text-transform:uppercase;box-shadow:0 3px 12px rgba(0,0,0,.28);pointer-events:none;user-select:none}
+@media (prefers-reduced-motion:no-preference){#uc-banner{animation:uc-bob 1.8s ease-in-out infinite}
+  @keyframes uc-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}}
+@media (max-width:760px){#uc-banner{top:10px;right:10px;font-size:.72rem;padding:.4em .7em}}
+</style>
+</head>
+<body>
+<!-- Generated by output-builder 1.0 from corpus: /private/var/folders/xw/2czr5dw570s6ch6fmb3rxllh0000gn/T/tmp.4Ih7Ms1p2U -->
+<a class="skip-link" href="#content">Skip to content</a>
+<button id="navToggle" class="nav-toggle" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">&#9776; Concepts</button>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Concept hierarchy">
+<div class="sidebar-head">
+<p class="brand-kicker">Wiki</p>
+<p class="brand-title">Concepts</p>
+<p class="brand-count">91 concepts</p>
+</div>
+<input id="filter" class="sidebar-filter" type="search" aria-label="Filter concepts by title, tag, or alias" placeholder="Filter concepts…">
+<ul class="tree" id="tree"><li><a href="fhwa-asphalt-pavement-guides.html">FHWA Asphalt Pavement Guides (Sustainability, Recycled Tire Rubber, LTPP Laboratory Testing)</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="sustainable-pavement-materials-and-mixtures.html">Sustainable Pavement Materials and Mixtures</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binders-and-mixtures.html">Asphalt Binders and Mixtures</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-production-and-utilization.html">Asphalt Production and Utilization</a></li><li><a href="binder-content-optimization-in-asphalt-mix-design.html">Binder Content Optimization in Asphalt Mix Design</a></li><li><a href="gtr-modified-asphalt-binder-design.html">GTR Modified Asphalt Binder Design</a></li><li><a href="reclaimed-asphalt-material-utilization-in-mixture-design.html">Reclaimed Asphalt Material Utilization in Mixture Design</a></li><li><a href="warm-mix-asphalt-production-management.html">Warm-Mix Asphalt Production Management</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="warm-mix-asphalt-production-technologies.html">Warm-Mix Asphalt Production Technologies</a></li></ul></details></li></ul></details></li><li><a href="sustainable-aggregate-selection-and-material-processing.html">Sustainable Aggregate Selection and Material Processing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-concrete-aggregate-properties-and-applications.html">Recycled Concrete Aggregate Properties and Applications</a></li></ul></details></li><li><a href="sustainable-concrete-mix-design.html">Sustainable Concrete Mix Design</a></li></ul></details></li><li><a href="sustainable-pavement-construction.html">Sustainable Pavement Construction</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="construction-emissions.html">Construction Emissions</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="construction-traffic-delays-and-emissions.html">Construction Traffic Delays and Emissions</a></li><li><a href="energy-efficiency-in-pavement-construction.html">Energy Efficiency in Pavement Construction</a></li></ul></details></li><li><a href="nondestructive-testing-in-asphalt-pavement-quality-assurance.html">Nondestructive Testing in Asphalt Pavement Quality Assurance</a></li><li><a href="pavement-construction-noise-and-emissions.html" class="active" aria-current="page">Pavement Construction Noise and Emissions</a></li><li><a href="timely-joint-sawing.html">Timely Joint Sawing</a></li><li><a href="two-lift-paving-environmental-sustainability.html">Two-Lift Paving Environmental Sustainability</a></li></ul></details></li><li><a href="pavement-maintenance-rehabilitation-and-end-of-life.html">Pavement Maintenance, Rehabilitation and End of Life</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-end-of-life-options.html">Concrete Pavement End-of-Life Options</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-reuse.html">Concrete Pavement Reuse</a></li></ul></details></li><li><a href="foamed-asphalt-recycling-technique.html">Foamed Asphalt Recycling Technique</a></li><li><a href="sustainable-pavement-maintenance-practices.html">Sustainable Pavement Maintenance Practices</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-preservation-and-rehabilitation.html">Concrete Pavement Preservation and Rehabilitation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="bonding-quality-in-concrete-overlays.html">Bonding Quality in Concrete Overlays</a></li><li><a href="diamond-grinding-surface-texture-enhancement.html">Diamond Grinding Surface Texture Enhancement</a></li><li><a href="dowel-bar-load-transfer-enhancement.html">Dowel Bar Load Transfer Enhancement</a></li><li><a href="drainable-material-use-in-pavement-maintenance.html">Drainable Material Use in Pavement Maintenance</a></li><li><a href="slab-stabilization-and-repair-techniques.html">Slab Stabilization and Repair Techniques</a></li></ul></details></li><li><a href="asphalt-overlay-environmental-burden.html">Asphalt Overlay Environmental Burden</a></li><li><a href="crack-sealing-and-chip-sealing.html">Crack Sealing and Chip Sealing</a></li><li><a href="environmental-impact-of-preservation-treatments.html">Environmental Impact of Preservation Treatments</a></li><li><a href="hot-in-place-recycling-process.html">Hot In-Place Recycling Process</a></li><li><a href="ultra-thin-bonded-wearing-course-application.html">Ultra-Thin Bonded Wearing Course Application</a></li></ul></details></li></ul></details></li><li><a href="material-testing-methods.html">LTPP Laboratory Test Methods for Pavement Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binder-characterization.html">Laboratory Characterization of Asphalt Binders</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binder-rheological-testing.html">Asphalt Binder Rheological Testing</a></li><li><a href="asphalt-cement-recovery-and-testing.html">Asphalt Cement Recovery and Testing</a></li><li><a href="asphalt-viscosity-measurement.html">Asphalt Viscosity Measurement</a></li></ul></details></li><li><a href="seal-and-sealant-material-testing.html">Seal and Sealant Material Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="emulsified-asphalt-testing-procedures.html">Emulsified Asphalt Testing Procedures</a></li><li><a href="joint-sealant-evaluation-protocol.html">Joint Sealant Evaluation Protocol</a></li><li><a href="slurry-seal-testing-procedures.html">Slurry Seal Testing Procedures</a></li></ul></details></li><li><a href="aggregate-sieve-analysis-and-specific-gravity-testing.html">Aggregate Sieve Analysis and Specific Gravity Testing</a></li><li><a href="environmental-control-in-specimen-testing.html">Environmental Control in Specimen Testing</a></li><li><a href="pavement-material-sampling-and-testing.html">Pavement Material Sampling and Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="aggregate-sample-separation-protocol.html">Aggregate Sample Separation Protocol</a></li><li><a href="ltpp-subgrade-and-base-material-testing.html">LTPP Subgrade and Base Material Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-specimen-dimensional-reporting.html">LTPP Specimen Dimensional Reporting</a></li></ul></details></li><li><a href="mold-usage-in-testing-procedures.html">Mold Usage in Testing Procedures</a></li><li><a href="permeability-testing-of-unbound-granular-layers.html">Permeability Testing of Unbound Granular Layers</a></li></ul></details></li><li><a href="standardized-asphalt-concrete-testing-procedures.html">Standardized Asphalt Concrete Testing Procedures</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="resilient-modulus-testing.html">Resilient Modulus, Creep Compliance and Indirect Tensile Strength Testing of Asphalt Concrete (LTPP P07)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="mechanical-testing-data-organization-and-analysis.html">Mechanical Test Data Files and Deformation Analysis (LTPP P07)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-testing-data-file-standards.html">Asphalt Testing Data File Standards</a></li><li><a href="body-deformation-regression-analysis.html">Body Deformation Regression Analysis</a></li><li><a href="cycle-deformation-normalization.html">Cycle Deformation Normalization</a></li><li><a href="data-averaging-for-deformation-analysis.html">Data Averaging for Deformation Analysis</a></li><li><a href="subscript-convention-for-specimen-and-cycle-numbers.html">Subscript Convention for Specimen and Cycle Numbers</a></li></ul></details></li><li><a href="axial-load-measurement.html">Axial Load Measurement</a></li><li><a href="creep-testing-load-application.html">Creep Testing Load Application</a></li><li><a href="indirect-tensile-strength-calculation.html">Indirect Tensile Strength Calculation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="failure-load-determination.html">Failure Load Determination</a></li></ul></details></li></ul></details></li><li><a href="asphalt-concrete-testing-protocols.html">Asphalt Concrete Testing Protocols</a></li><li><a href="test-specimen-preparation.html">Test Specimen Preparation</a></li><li><a href="water-absorption-testing.html">Water Absorption Testing</a></li></ul></details></li><li><a href="standardized-concrete-testing-methods.html">Standardized Concrete Testing Methods</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="portland-cement-testing-protocols.html">Portland Cement Testing Protocols</a></li></ul></details></li></ul></details></li><li><a href="pavement-material-analysis-quality-control.html">Pavement Material Analysis Quality Control</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-test-assignment-and-protocol-usage.html">LTPP Test Assignment and Protocol Usage</a></li><li><a href="ltpp-test-documentation-and-reporting.html">LTPP Test Documentation and Reporting</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-laboratory-data-reporting.html">LTPP Laboratory Data Reporting</a></li><li><a href="sample-identification-and-test-documentation.html">Sample Identification and Test Documentation</a></li><li><a href="si-unit-expression-method.html">SI Unit Expression Method</a></li></ul></details></li><li><a href="pavement-layer-structure-analysis.html">Pavement Layer Structure Analysis</a></li><li><a href="sample-receipt-and-inspection-details.html">Sample Receipt and Inspection Details</a></li></ul></details></li><li><a href="sustainability-in-pavement-design.html">Sustainability in Pavement Design</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-reflectivity-impact-on-thermal-performance.html">Pavement Reflectivity Impact on Thermal Performance</a></li><li><a href="pavement-structural-responsiveness-and-fuel-efficiency.html">Pavement Structural Responsiveness and Fuel Efficiency</a></li><li><a href="permeable-pavement-stormwater-management.html">Permeable Pavement Stormwater Management</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="porous-pavement-structural-advantages.html">Porous Pavement Structural Advantages</a></li></ul></details></li></ul></details></li><li><a href="sustainability-in-pavement-life-cycle.html">Sustainability in Pavement Life Cycle</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-sustainability-practices.html">Pavement Sustainability Practices</a></li><li><a href="sustainability-measurement-and-risk-assessment.html">Sustainability Measurement and Risk Assessment</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-cost-analysis.html">Life-Cycle Cost Analysis</a></li><li><a href="pavement-life-cycle-assessment-frameworks.html">Pavement Life Cycle Assessment Frameworks</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="environmental-impact-allocation-in-pavement-systems.html">Environmental Impact Allocation in Pavement Systems</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-material-benefit-allocation.html">Recycled Material Benefit Allocation</a></li></ul></details></li></ul></details></li><li><a href="sustainable-pavement-life-cycle-analysis.html">Sustainable Pavement Life Cycle Analysis</a></li></ul></details></li></ul></details></li></ul></details></li></ul>
+</nav>
+<main class="content" id="content" tabindex="-1">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">All concepts</a><span class="crumb-sep">›</span><a href="fhwa-asphalt-pavement-guides.html">FHWA Asphalt Pavement Guides (Sustainability, Recycled Tire Rubber, LTPP Laboratory Testing)</a><span class="crumb-sep">›</span><a href="sustainable-pavement-construction.html">Sustainable Pavement Construction</a><span class="crumb-sep">›</span><span class="crumb-current">Pavement Construction Noise and Emissions</span></nav>
+<article><h1>Pavement Construction Noise and Emissions</h1>
+<div class="meta"><div class="part-of">Part of: <a href="sustainable-pavement-construction.html">Sustainable Pavement Construction</a> <span class="edge edge-taxonomic" title="Pavement Construction Noise and Emissions is a topic under Sustainable Pavement Construction.">is-subtopic-of</span></div><div class="edge-reading">Pavement Construction Noise and Emissions is a topic under Sustainable Pavement Construction.</div><div><a class="tag" href="index.html?q=pavement-construction">pavement-construction</a><a class="tag" href="index.html?q=noise-control">noise-control</a><a class="tag" href="index.html?q=emissions-mitigation">emissions-mitigation</a><a class="tag" href="index.html?q=surface-texture">surface-texture</a><a class="tag" href="index.html?q=construction-practices">construction-practices</a></div><div>Created 2026-11-23 · Updated 2026-12-02</div></div>
+<p>Pavement construction noise and emissions management is a coordinated set of engineering and procedural controls that limit the fugitive PM10 dust and hazardous sound generated during roadway building, thereby protecting workers, nearby residents, wildlife, and ensuring compliance with air‑quality and noise‑abatement regulations [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. It works by integrating source‑control actions—such as stabilizing haul roads, covering stockpiles, twice‑daily water sprinkling, equipment noise‑reducing modifications, and siting plants away from sensitive receptors—with design specifications for low‑noise surface textures and pre‑construction acoustic testing that feed FHWA traffic‑noise models to keep changes below the 3 dBA perceptibility threshold [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. The defining characteristics include strict dimensional tolerances (e.g., a minimum 2‑ft free‑board on haul trucks and speed limits on unpaved sections), material selections that provide high air‑permeability and appropriate macro‑texture, and continuous quality‑control monitoring using methods such as OBSI or CPX to verify that dust and sound levels remain within FHWA abatement criteria throughout construction [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>].</p>
+
+<nav class="page-toc" aria-label="On this page"><p class="page-toc-title">Contents</p><ul><li><a href="#purpose-and-applicability">Purpose and applicability</a></li><li><a href="#required-inputs">Required inputs</a></li><li><a href="#work-sequence">Work sequence</a></li><li><a href="#staging-and-logistics">Staging and logistics</a></li><li><a href="#quality-control-and-acceptance">Quality control and acceptance</a></li><li><a href="#safety-and-environmental-controls">Safety and environmental controls</a></li><li><a href="#expected-performance-and-maintenance">Expected performance and maintenance</a></li></ul></nav>
+<details class="sources-toggle"><summary>Sources (1)</summary><div class="sources-body"><a href="#ref-1">Towards Sustainable Pavement Systems: A Reference Document (2015)</a></div></details>
+
+<h2 id="purpose-and-applicability">Purpose and applicability</h2>
+<p>Pavement construction noise and emissions management solves the problem of excessive airborne dust and hazardous sound that arise during the building of roadways and threaten the health of workers, nearby residents, and wildlife while also risking non‑compliance with air‑quality and noise‑abatement regulations. Unstabilized haul roads, exposed stockpiles, and soil disturbance generate fugitive dust dominated by PM10 particles, which can be mitigated by stabilizing haul routes, covering stockpiles, applying water sprinkling twice daily, maintaining a 2 ft (0.61 m) free‑board on haul trucks, and keeping dust collectors at concrete and asphalt plants in regular service. At the same time, the excavation, movement, processing, and placement of large material volumes with heavy machinery, as well as exhaust stacks, plant operations, and material hauling, produce sound levels that can cause hearing loss, sleep disruption, communication interference, and stress‑related cardiovascular effects. The method addresses this by locating plants and material storage away from residential and light‑commercial zones, limiting loud exhaust and tailgate banging, fitting equipment with noise‑reducing modifications, and restricting work to acceptable times of day. Surface‑texture design further reduces tire‑pavement noise while providing sufficient friction for safety, using transverse tining, brooming, grooving, or longitudinal patterns. A three‑part strategy of noise‑compatible planning, source control, and project‑level mitigation keeps highway‑traffic noise changes below the 3 dBA threshold deemed insignificant by FHWA standards. Additional emission controls such as minimizing diesel idling, maintaining equipment ventilation, and employing warm‑mix asphalt technologies lower soot, odors, and fine particulates, thereby protecting both occupational and community environments. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<!-- concept-tabular:begin key=c71b3b7a src=fhwa-hif-15-002::tab:5-1 -->
+<p>The table below lists daily and quarterly emission thresholds for pollutants including VOC, NOx, Diesel PM, and Fugitive PM.</p>
+<div class="table-scroll" role="region" aria-labelledby="ct-pavement-construction-noise-and-emissions-1-cap" tabindex="0"><table class="ct-table" id="ct-pavement-construction-noise-and-emissions-1" aria-describedby="ct-pavement-construction-noise-and-emissions-1-sum">
+<caption id="ct-pavement-construction-noise-and-emissions-1-cap">Thresholds of significance for construction operations (SLO county APCD 2012).</caption>
+<thead>
+<tr><th scope="col">Pollutant</th><th scope="col">Daily Threshold</th><th scope="col">Quarterly Tier 1 Threshold</th><th scope="col">Quarterly Tier 2 Threshold</th></tr>
+</thead>
+<tbody>
+<tr><th scope="row">VOC + NOx (combined)</th><td>137 lbs</td><td>2.5 tons</td><td>6.3 tons</td></tr>
+<tr><th scope="row">Diesel PM</th><td>7 lbs</td><td>0.13 tons</td><td>0.32 tons</td></tr>
+<tr><th scope="row">Fugitive PM (PM10), Dust</th><td></td><td>2.5 tons</td><td></td></tr>
+<tr><th scope="row">GHG</th><td>*</td><td>*</td><td>*</td></tr>
+</tbody>
+</table></div>
+
+<p class="ct-summary" id="ct-pavement-construction-noise-and-emissions-1-sum">Rows list pollutant types, columns give daily and quarterly thresholds for Tier 1 and Tier 2.</p>
+<p class="ct-notes">Notes: 1 lb = 0.45 kg; 1 ton = 0.91 metric ton * GHG emissions need to be combined with other life-cycle emissions and amortized over the life of the project.</p>
+
+<p><em>Source: Towards Sustainable Pavement Systems, Table 5-1.</em> [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<!-- concept-tabular:end -->
+
+<p><small>[1] — Ch. 11 (pp. 176–394)</small></p>
+<p>Pavement‑construction noise and emission controls—primarily the selection of low‑noise surface textures and source‑control measures—are appropriate when the projected traffic‑noise levels for a project remain below the FHWA abatement criteria for the surrounding land uses; in that case the agency can rely on the three‑part approach of noise‑compatible planning, source control (e.g., quieter pavement, proper macro‑texture) and routine maintenance without adding extra barriers. When the modeled or measured noise contours approach or exceed those criteria, or when the long‑term performance of a quiet‑pavement surface cannot be demonstrated, the FHWA requires the project to incorporate additional feasible abatement measures such as sound walls, because quieter pavement alone is not considered adequate for abatement. The decision threshold is effectively the 3 dBA perceptibility level and the regulatory noise‑abatement criteria; changes below 3 dBA are generally insignificant, while any exceedance triggers the need for alternative mitigation. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<!-- concept-tabular:begin key=dea5f3c1 src=fhwa-hif-15-002::tab:6-3 -->
+<p>The table below lists the FHWA noise abatement criteria in dBA for various activity categories.</p>
+<div class="table-scroll" role="region" aria-labelledby="ct-pavement-construction-noise-and-emissions-2-cap" tabindex="0"><table class="ct-table" id="ct-pavement-construction-noise-and-emissions-2" aria-describedby="ct-pavement-construction-noise-and-emissions-2-sum">
+<caption id="ct-pavement-construction-noise-and-emissions-2-cap">FHWA noise abatement criteria in dBA (hourly A-weighted sound level) (FHWA 2011b).</caption>
+<thead>
+<tr><th scope="col">Activity Category</th><th scope="col">NAC, $\mathbf { L } _ { \mathbf { e q } } ( \mathbf { h } ) ^ { * }$</th><th scope="col">Description of Activity Category</th></tr>
+</thead>
+<tbody>
+<tr><th scope="row">A</th><td>57 (exterior)</td><td>Lands on which serenity and quiet are of extraordinarysignificance and serve an important public need and wherethe preservation of those qualities is essential if the area is tocontinue to serve its intended purpose.</td></tr>
+<tr><th scope="row">B</th><td>67 (exterior)</td><td>Residential</td></tr>
+<tr><th scope="row">C</th><td>67 (exterior)</td><td>Active sport areas, amphitheaters, auditoriums, campgrounds,cemeteries, day care centers, hospitals, libraries, medicalfacilities, parks, picnic areas, places of worship, playgrounds,public meeting rooms, public or nonprofit institutionalstructures, radio studios, recording studios, recreation areas,Section 4(f) sites, schools, television studios, trails, and trailcrossings</td></tr>
+<tr><th scope="row">D</th><td>52 (interior)</td><td>Auditoriums, day care centers, hospitals, libraries, medicalfacilities, places of worship, public meeting rooms, public ornonprofit institutional structures, radio studios, recordingstudios, schools, and television studios</td></tr>
+<tr><th scope="row">E</th><td>72 (exterior)</td><td>Hotels, motels, offices, restaurants/bars, and other developedlands, properties or activities not included in A-D or F.</td></tr>
+<tr><th scope="row">F</th><td></td><td>Agriculture, airports, bus yards, emergency services,industrial, logging, maintenance facilities, manufacturing,mining, rail yards, retail facilities, shipyards, utilities (waterresources, water treatment, electrical), and warehousing</td></tr>
+<tr><th scope="row">G</th><td></td><td>Undeveloped lands that are not permitted for development</td></tr>
+</tbody>
+</table></div>
+
+<p class="ct-summary" id="ct-pavement-construction-noise-and-emissions-2-sum">Rows list activity categories A through G, columns give noise abatement criteria and descriptions for each category.</p>
+<p class="ct-notes">Notes: { } ^ { * } \mathrm { L } _ { \mathrm { e q } } ( \mathrm { h } ) is the sound pressure averaged over 1 hour.</p>
+
+<p><em>Source: Towards Sustainable Pavement Systems, Table 6-3.</em> [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<!-- concept-tabular:end -->
+
+<p><small>[1] — Ch. 11 (pp. 234–245)</small></p>
+<h2 id="required-inputs">Required inputs</h2>
+<p>The noise‑control approach for pavement construction calls for using surface materials that provide a combination of negative macrotexture and high air‑permeability, such as rubberized open‑graded asphalt concrete, open‑graded friction courses, or SMA mixtures that maintain raveling resistance. Desired mixture properties include a small maximum aggregate size (passing a #4 sieve), an air‑void content of roughly 15 % or more, and a positive macrotexture that creates air passages while limiting surface roughness that excites tire vibration. Site conditions should remain dry during construction and be managed to prevent raveling, over‑banding of sealants, or joint faulting, because wet surfaces and deteriorated textures increase both low‑ and high‑frequency tire‑pavement noise. Maintaining these material selections, mixture characteristics, and surface conditions helps achieve the required noise‑reduction performance without relying on quieter pavement surfaces alone. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 234–245)</small></p>
+<p>The control of noise and emissions during pavement construction is anchored in a set of design specifications, dimensional tolerances, and pre‑construction acoustic tests. Before any paving work begins, the project must undergo acoustic testing that follows FHWA and AASHTO protocols. Vehicles are measured using the Controlled‑Pass‑By method, where individual trucks pass a microphone array, and the Statistical‑Pass‑By method, which captures the aggregate noise of mixed traffic; both procedures conform to ISO 1997. In addition, the Close‑Proximity technique employs a trailer‑mounted directional‑microphone array positioned close to the tire‑pavement interface, while the On‑Board Sound Intensity method places directional microphones at the leading and trailing edges of the contact patch just above the surface, as prescribed in AASHTO TP‑76‑09 and typically using a Standard Reference Test Tire. The data generated by these tests feed the FHWA Traffic Noise Model, which evaluates whether the chosen surface macrotexture, joint geometry, and texture type satisfy the noise‑abatement criteria set out in 23 CFR 772; any required mitigation such as barriers or surface treatments must be incorporated before construction proceeds. Parallel to these acoustic requirements, the construction process itself is governed by dimensional and procedural controls: haul trucks transporting loose material must maintain a minimum free‑board of two feet (0.61 m) and be covered when operating on freeways or major roads; vehicle speeds on unpaved sections are limited to fifteen miles per hour (24 km/h); all exposed unpaved surfaces must be watered twice daily, and paved surfaces must be wet‑vacuumed each day to suppress dust; idle time for diesel equipment is minimized, and all machinery is kept in proper working condition to limit soot and particulate emissions. Together, these design details, tolerances, and pre‑construction tests form a comprehensive framework for managing construction‑related noise and emissions. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 234–394)</small></p>
+<h2 id="work-sequence">Work sequence</h2>
+<p>Before any pavement construction that could generate noise and emissions can start, the highway agency must first conduct a traffic‑noise impact investigation for the proposed work and, if impacts are found, incorporate all feasible and reasonable noise‑abatement measures into the project design; only after these measures are included can the FHWA approve the plans and specifications for the federal‑aid project. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 234–245)</small></p>
+<h2 id="staging-and-logistics">Staging and logistics</h2>
+<p>Noise and emission control during pavement construction is achieved by siting plant and material storage sites away from nearby residential or light‑commercial zones, thereby reducing stockpile‑related noise exposure. Haul trucks and other equipment are required to limit loud exhaust and avoid tailgate banging, and noise‑reducing modifications are installed on machinery. Additionally, construction activities are limited to prescribed time windows to further curb noise impacts. These measures collectively manage the noise generated by material delivery, traffic, and equipment movement within the work zone. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (p. 185)</small></p>
+<p>Pavement‑construction projects must contend with a suite of spatial, access, weather and broader environmental constraints that shape both noise and emission outcomes.  Plant and material‑storage sites are required to be sited at a sufficient distance from residential neighborhoods and light‑commercial districts, a practice that both limits the proximity of receptors to the source and satisfies regulatory caps on allowable noise and particulate levels.  The attenuation of sound with distance follows a hemispherical spreading pattern, so greater separation inherently reduces the intensity of noise reaching nearby homes, businesses and wildlife habitats.  In addition, construction timing is often restricted to designated hours of the day to further protect community health.</p>
+<p>Access constraints focus on haul‑vehicle operations.  Vehicles traveling on dry, unstabilized haul roads or foundation layers generate fugitive dust, especially when the haul trucks lack a minimum two‑foot (0.61 m) free‑board space or are uncovered.  Speed on unpaved sections is limited to roughly fifteen miles per hour (24 km / h) to curb dust lift and tire‑pavement noise.  Noise from haul trucks is also mitigated by reducing loud exhaust, preventing tailgate banging, and applying equipment modifications designed to lower sound output.  To control emissions, all exposed unpaved surfaces must be watered twice each day, and paved areas are wet‑vacuumed daily, while dust‑control measures such as water sprinkling are employed at concrete and asphalt plants that are kept in regular maintenance of their dust collectors.</p>
+<p>Weather conditions introduce further variability.  Dry and windy environments intensify fugitive dust through wind erosion of exposed, unstabilized materials, and the transport of fine particles is highly sensitive to wind speed, direction and any precipitation events.  Conversely, wet pavement conditions increase tire‑pavement noise, as demonstrated by measurements on wet surfaces that show higher sound levels than on dry pavement.  Wind patterns can also carry construction noise farther from the source, amplifying community exposure.  Because particulate concentrations and noise levels fluctuate with these meteorological factors, planners must integrate real‑time weather considerations when scheduling high‑noise activities and when applying dust‑suppression practices.</p>
+<p>Collectively, these spatial siting requirements, haul‑vehicle access limits, weather‑driven dynamics, and environmental safeguards define the operational envelope within which pavement‑construction noise and emissions must be managed to protect workers and surrounding communities. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 176–394)</small></p>
+<h2 id="quality-control-and-acceptance">Quality control and acceptance</h2>
+<p>Inspection of pavement‑construction noise and emissions must verify the pavement’s surface texture (macro‑ and micro‑texture), air‑permeability, raveling resistance, and joint condition (faulting, sealant over‑banding) because these factors govern tire‑pavement noise mechanisms. Noise testing is required to be performed with a controlled tire, preferably the Standard Reference Test Tire, using a recognized method such as the On‑Board Sound Intensity (OBSI) system that places directional microphones at the leading and trailing edges of the tire‑pavement contact patch in accordance with AASHTO TP‑76‑09, or the Close‑Proximity (CPX) system with insulated‑trailer microphones. Measured sound pressure levels must be expressed in dBA and compared against FHWA noise‑abatement criteria, recognizing that variations below about 3 dBA are generally insignificant, and any exceedance of the land‑use specific limits triggers required mitigation. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 234–245)</small></p>
+<h2 id="safety-and-environmental-controls">Safety and environmental controls</h2>
+<p>Pavement construction exposes both workers and nearby residents to a combination of acoustic and air‑quality hazards that arise throughout the excavation, material movement, processing and placement phases. The operation of large, powerful machinery and the associated exhaust stacks, plant‑site activities, earth‑work and material hauling generate continuous noise that can be merely irritating at low levels but becomes hazardous when the sound pressure rises above the small increments that are generally considered insignificant—changes under 3 dBA, according to FHWA guidance. When noise increases beyond this threshold, workers may suffer permanent hearing loss, sleep disturbance, reduced ability to communicate, and stress‑related cardiovascular effects, while surrounding communities experience degraded quality of life and wildlife disturbance. The intensity of the noise is further modulated by wind and weather conditions, meaning the risk persists for the entire construction sequence. In parallel, the same activities release odors, soot and fine particulate matter into the ambient air. Submicron particles produced by soil disturbance, demolition and milling can be inhaled deep into the lungs, and diesel‑powered equipment adds soot and a suite of combustion pollutants. These emissions can cause acute respiratory irritation and contribute to longer‑term health problems for crews on‑site and for residents in adjacent neighborhoods. The combined exposure to elevated noise levels and airborne contaminants therefore represents a significant occupational and public‑health hazard during pavement construction. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<!-- concept-tabular:begin key=0512c487 src=fhwa-hif-15-002::tab:6-2 -->
+<p>The table below shows the relationship between decibel changes, energy loss, and human perception of sound.</p>
+<div class="table-scroll" role="region" aria-labelledby="ct-pavement-construction-noise-and-emissions-3-cap" tabindex="0"><table class="ct-table" id="ct-pavement-construction-noise-and-emissions-3">
+<caption id="ct-pavement-construction-noise-and-emissions-3-cap">Decibel changes, energy loss, and loudness (FHWA 2011b).</caption>
+<thead>
+<tr><th scope="col">Sound Level Change (dBA)</th><th scope="col">Change in Sound Energy (%)</th><th scope="col">Human Perception</th></tr>
+</thead>
+<tbody>
+<tr><td>0</td><td>0</td><td>No change</td></tr>
+<tr><td>-3</td><td>50</td><td>Barely perceptible</td></tr>
+<tr><td>-5</td><td>67</td><td>Readily perceptible</td></tr>
+<tr><td>-10</td><td>90</td><td>50% as loud</td></tr>
+<tr><td>-20</td><td>99</td><td>25% as loud</td></tr>
+<tr><td>-30</td><td>99.99</td><td>12% as loud</td></tr>
+</tbody>
+</table></div>
+
+<p><em>Source: Towards Sustainable Pavement Systems, Table 6-2.</em> [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<!-- concept-tabular:end -->
+
+<p><small>[1] — Ch. 11 (pp. 176–394)</small></p>
+<h2 id="expected-performance-and-maintenance">Expected performance and maintenance</h2>
+<p>During pavement construction a number of interrelated failures can undermine the intended control of noise and emissions. The most frequent emission distress is the release of fugitive dust, dominated by particles less than ten microns (PM10), which occurs whenever haul vehicles travel on dry, unstabilized surfaces such as haul roads and foundation layers, when wind lifts exposed, unstabilized aggregates, and when those aggregates are stockpiled, hauled, or placed without protection. This dust can be tracked onto adjacent roadways and facility entrances, creating health hazards for workers and nearby residents. Effective mitigation therefore depends on stabilizing haul roads, covering stockpiles, and limiting vehicle traffic to reduce dust emissions. In parallel, the excavation, movement, processing, and placement of large material volumes with large, powerful machinery generate high noise levels that can exceed acceptable occupational noise thresholds. Prolonged exposure to this construction noise is linked to hearing loss, sleep disturbance, impaired communication, and stress‑related conditions such as cardiovascular problems, representing a clear health distress for both workers and surrounding communities. In addition, failures in the pavement surface itself can erode the low‑noise design intent. Joint‑related distresses—including faulting, over‑banded sealant, spalling, transverse or block cracking, and surface weathering or raveling—create positive macrotexture or “joint slap,” which raises tire‑pavement noise. Overbanding of sealant over joints or cracks adds texture that amplifies noise, while weathering and raveling of the surface similarly increase macrotexture and noise levels. Spalling of joints and cracks across pavement types also contributes to higher noise output. Collectively, these dust, noise, and surface‑texture failures constitute the primary distresses that must be addressed through careful construction practices and ongoing maintenance to protect worker health, community well‑being, and the environmental performance of pavement projects. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 176–245)</small></p>
+<p>Effective control of noise and emissions during pavement construction depends on a program of preventive maintenance, systematic monitoring, and timely repairs.  Dust‑collector units at concrete and asphalt plants must be serviced on a regular schedule so that they retain high collection efficiency, and complementary dust‑control actions such as water sprinkling on exposed unpaved areas are applied twice each day.  Haul trucks transporting loose material are required to maintain at least a two‑foot free‑board to limit fugitive dust, while milling machines are equipped with dust‑suppression systems that are inspected and maintained to ensure proper operation.  Construction equipment, including pavers, should have ventilation systems and diesel‑fume control devices kept in good working order, and idle time is minimized to reduce diesel emissions.  Daily use of wet power vacuums on paved surfaces and the prompt paving of disturbed areas further lower particulate exposure for workers and nearby communities.  The adoption of warm‑mix asphalt technologies also cuts emissions and odors at the placement stage.</p>
+<p>For the pavement surface itself, preservation treatments such as periodic diamond grinding or diamond‑grooving of concrete, and thin overlays using durable polymer‑modified or rubberized open‑graded asphalt, are the primary preventive actions that retain macro‑texture and air‑permeability, which are essential for quiet‑pavement performance.  Routine joint sealing, crack repair, and control of joint faulting in concrete pavements help maintain narrow joints and prevent over‑banding, thereby sustaining lower tire‑pavement noise levels.  Monitoring is carried out with continuous overall sound pressure level (OBSI) or CPX measurements, supplemented by periodic pass‑by testing, to detect any increase in tire‑pavement noise that exceeds the 2 dBA benefit threshold that defines loss of a noise‑reduction surface.  When monitoring indicates that noise levels are approaching FHWA abatement criteria, or when visual inspection shows surface raveling, loss of permeability, or joint faulting, corrective repairs such as re‑grinding, resealing, or resurfacing are implemented to restore the intended quiet‑pavement characteristics.  The average service life of the noise‑benefit from rubberized open‑graded asphalt overlays is about ten years, after which renewal of the preservation treatment is required to maintain the noise reduction. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p>The following figure illustrates the surface texture produced by diamond grinding, a key preservation treatment for maintaining quiet-pavement performance.</p>
+<!-- concept-compliance:begin fig=75e8383c n=1 -->
+<figure class="cmp-figure" id="cmp-pavement-construction-noise-and-emissions-1">
+<img src="assets/pavement-construction-noise-and-emissions/75e8383cd46644cad2f97a38b430d1cb175b6d710bb754f1b8829ebc16b5d9d0.jpg" alt="Low-angle view of a concrete pavement surface showing the linear grooves created by diamond grinding.">
+<figcaption>Low-angle view of a concrete pavement surface showing the linear grooves created by diamond grinding. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</figcaption>
+</figure>
+<!-- concept-compliance:end -->
+
+<p>The image displays a close-up, low-angle perspective of a concrete road surface characterized by a dense pattern of parallel grooves. This surface texture is produced by diamond grinding, a preservation treatment that removes a thin layer of material to renew the pavement. The resulting macro-texture is essential for quiet-pavement performance as it helps retain air-permeability and reduces tire-pavement noise emissions.</p>
+<p><small>[1] — Ch. 11 (pp. 185–394)</small></p>
+<section class="references" aria-labelledby="references-heading">
+<h2 id="references-heading">References</h2>
+<ol>
+<li id="ref-1">T. J. Van Dam, J. T. Harvey, S. T. Muench, K. D. Smith, M. B. Snyder, I. L. Al-Qadi, H. Ozer, J. Meijer, P. V. Ram, J. R. Roesler, and A. Kendall, &quot;Towards Sustainable Pavement Systems: A Reference Document,&quot; Applied Pavement Technology, Inc., Rep. FHWA-HIF-15-002, 2015.</li>
+</ol>
+</section></article>
+<div id="uc-banner" role="status" title="This page is still being built and may change."><span aria-hidden="true">🚧</span> Under construction</div>
+</main>
+</div>
+<div id="lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="lb-cap"><button class="lb-close" aria-label="Close">×</button><img alt=""><div class="lb-cap" id="lb-cap"></div></div>
+<script>
+(function () {
+  var toggle = document.getElementById('navToggle');
+  var sidebar = document.getElementById('sidebar');
+  var mobile = window.matchMedia('(max-width: 760px)');
+  function setInert() { if (sidebar) { if (mobile.matches && !sidebar.classList.contains('open')) { sidebar.setAttribute('inert', ''); } else { sidebar.removeAttribute('inert'); } } }
+  setInert();
+  if (mobile.addEventListener) mobile.addEventListener('change', setInert);
+  if (toggle && sidebar) {
+    toggle.addEventListener('click', function () {
+      var open = sidebar.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        sidebar.removeAttribute('inert');
+        var first = sidebar.querySelector('input, a, summary');
+        if (first) first.focus();
+      } else {
+        setInert();
+        toggle.focus();
+      }
+    });
+    sidebar.addEventListener('click', function (e) {
+      if (e.target.closest('a') && mobile.matches) {
+        sidebar.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+        setInert();
+      }
+    });
+  }
+  var filter = document.getElementById('filter');
+  var tree = document.getElementById('tree');
+  if (filter && tree) {
+    var snapshot = new Set();
+    tree.querySelectorAll('details').forEach(function (d) { if (d.hasAttribute('open')) snapshot.add(d); });
+    filter.addEventListener('input', function () {
+      var q = filter.value.trim().toLowerCase();
+      var items = tree.querySelectorAll('li');
+      if (!q) {
+        items.forEach(function (li) { li.hidden = false; });
+        tree.querySelectorAll('details').forEach(function (d) { d.open = snapshot.has(d); });
+        return;
+      }
+      items.forEach(function (li) { li.hidden = true; });
+      tree.querySelectorAll('li > a').forEach(function (a) {
+        if (a.textContent.toLowerCase().indexOf(q) === -1) return;
+        var li = a.parentElement;
+        li.hidden = false;
+        var p = li.parentElement;
+        while (p && p !== tree) {
+          if (p.tagName === 'LI') p.hidden = false;
+          if (p.tagName === 'DETAILS') p.open = true;
+          p = p.parentElement;
+        }
+      });
+    });
+  }
+})();
+</script>
+<script>
+(function () {
+  var lb, img, cap, closeBtn, opener;
+  function capFor(el) { var f = el.closest('figure'), fc = f && f.querySelector('figcaption');
+    var p = el.closest('p'), em = p && p.querySelector('em');
+    return (fc ? fc.textContent.trim().replace(/\s*\[\d+\]$/, '') : '')
+      || (em ? em.textContent.trim() : '') || el.getAttribute('alt') || ''; }
+  function openLb(el, btn) { if (!lb) return; opener = btn; img.setAttribute('src', el.getAttribute('src'));
+    var c = capFor(el); img.setAttribute('alt', c); cap.textContent = c;
+    cap.style.display = c ? '' : 'none';
+    lb.classList.add('open'); lb.setAttribute('aria-hidden', 'false'); closeBtn.focus(); }
+  function closeLb() { if (!lb || !lb.classList.contains('open')) return; lb.classList.remove('open');
+    lb.setAttribute('aria-hidden', 'true'); img.removeAttribute('src');
+    if (opener) { opener.focus(); opener = null; } }
+  document.addEventListener('DOMContentLoaded', function () {
+    lb = document.getElementById('lightbox'); if (!lb) return;
+    img = lb.querySelector('img'); cap = lb.querySelector('.lb-cap'); closeBtn = lb.querySelector('.lb-close');
+    lb.addEventListener('click', closeLb);
+    document.querySelectorAll('article img').forEach(function (el) {
+      var c = capFor(el), btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'lb-open'; btn.textContent = 'Enlarge figure';
+      btn.setAttribute('aria-label', c ? 'Enlarge figure: ' + c : 'Enlarge figure');
+      el.insertAdjacentElement('afterend', btn);
+      btn.addEventListener('click', function () { openLb(el, btn); });
+      el.addEventListener('click', function () { openLb(el, btn); });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!lb.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLb();
+      else if (e.key === 'Tab') { e.preventDefault(); closeBtn.focus(); }
+    });
+  });
+})();
+</script>
+</body>
+</html>

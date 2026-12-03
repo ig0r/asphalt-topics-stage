@@ -1,0 +1,696 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pavement Material Sampling and Testing</title>
+<style>
+:root {
+  --bg: #ffffff;
+  --fg: #1c1c1c;
+  --ink: #1c1c1c;
+  --muted: #5b6472;
+  --sub: #5b6472;
+  --border: #e4e0da;
+  --line: #e4e0da;
+  --table-border: #8a857d;
+  --chip: #f1ede6;
+  --code: #f4f4f0;
+  --accent: #7a4a63;
+  --link: #2456c7;
+  --sidebar-bg: #23222a;
+  --sidebar-ink: #eae7e2;
+  --sidebar-sub: #9d97a8;
+  --sidebar-line: rgba(255, 255, 255, 0.1);
+  --sidebar-active: #c98fa8;
+  --sidebar-width: 300px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; padding: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+/* a11y: focus-visible (light content + dark sidebar) + skip link (FR-OB-14.1) */
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.sidebar :focus-visible { outline: 2px solid var(--sidebar-active); outline-offset: 2px; }
+.skip-link { position: absolute; left: -9999px; top: 0; background: var(--bg);
+  color: var(--link); padding: .5rem 1rem; border: 1px solid var(--border); z-index: 100; }
+.skip-link:focus { left: 0; }
+
+/* layout shell (adapted from example/00_table_of_contents.html) */
+.shell { display: flex; min-height: 100vh; }
+.sidebar { position: sticky; top: 0; align-self: flex-start; width: var(--sidebar-width);
+  flex: 0 0 var(--sidebar-width); height: 100vh; overflow-y: auto; background: var(--sidebar-bg);
+  color: var(--sidebar-ink); padding: 28px 20px 40px;
+  font-family: "Helvetica Neue", Arial, sans-serif; }
+.sidebar-head { margin-bottom: 18px; padding-bottom: 16px;
+  border-bottom: 1px solid var(--sidebar-line); }
+.brand-kicker { margin: 0 0 6px; letter-spacing: .14em; text-transform: uppercase;
+  font-size: .72rem; color: var(--sidebar-active); font-weight: 700; }
+.brand-title { margin: 0 0 8px; font-size: 1.1rem; line-height: 1.3; font-weight: 700;
+  color: var(--sidebar-ink); }
+.brand-count { margin: 0; font-size: .8rem; color: var(--sidebar-sub); }
+.sidebar-filter { width: 100%; padding: .5rem .7rem; margin: 0 0 16px; font: inherit;
+  font-size: .85rem; color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--sidebar-line); border-radius: 6px; }
+.sidebar-filter::placeholder { color: var(--sidebar-sub); }
+.content { flex: 1 1 auto; min-width: 0; padding: 48px 56px 120px; max-width: none; }
+.nav-toggle { display: none; }
+
+/* sidebar hierarchy tree: native <details>, indent capped for 375px (FR-OB-6.4) */
+.tree, .tree ul { list-style: none; margin: 0; padding: 0; }
+.tree li { padding: 1px 0; }
+.tree ul { margin-left: .3rem; padding-left: .6rem; border-left: 1px solid var(--sidebar-line); }
+.tree a { display: inline-block; color: var(--sidebar-sub); text-decoration: none;
+  padding: 3px 6px; border-radius: 5px; overflow-wrap: break-word; word-break: break-word; }
+.tree a:hover { color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06); }
+.tree a.active { color: var(--sidebar-ink); font-weight: 700;
+  border-left: 3px solid var(--sidebar-active); padding-left: 6px;
+  background: rgba(201, 143, 168, 0.16); }
+.tree details { display: inline; }
+.tree summary { list-style: none; cursor: pointer; color: var(--sidebar-sub);
+  user-select: none; padding: 0 4px; display: inline-block; }
+.tree summary::-webkit-details-marker { display: none; }
+.tree details[open] > summary { color: var(--sidebar-ink); }
+.tree li[hidden] { display: none; }
+
+/* content typography */
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+/* WCAG 1.4.1 (FR-OB-14.2, amended 2026-09-29): a link in running text is underlined, not
+   marked by colour alone. `:where` keeps the rule at the weight of `a`, so `sup a` and `.tag`
+   keep their own style; nav (breadcrumb, page TOC, sidebar) is chrome. */
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)) {
+  text-decoration: underline; }
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)):hover {
+  text-decoration-thickness: 2px; }
+h1 { font-size: 1.75rem; line-height: 1.25; margin: .1em 0 .4em;
+  border-bottom: 3px solid var(--accent); padding-bottom: .35em; color: var(--ink); }
+h2 { font-size: 1.25rem; color: var(--accent); margin-top: 2rem; padding-bottom: .3rem;
+  border-bottom: 1px solid var(--border); }
+h3 { font-size: 1.05rem; color: var(--sub); }
+p, li { color: var(--ink); }
+blockquote { margin: 1rem 0; padding: .1rem 1rem; border-left: 3px solid var(--border);
+  color: var(--muted); }
+hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+code { background: var(--code); padding: .1em .35em; border-radius: 4px; font-size: .9em; }
+pre { background: var(--code); padding: .75rem 1rem; border-radius: 6px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+
+/* tables keep display:table; each sits in a focusable, named div.table-scroll region that
+   scrolls instead (FR-OB-5.1, amended 2026-09-28) */
+table { border-collapse: collapse; }
+div.table-scroll { overflow-x: auto; margin: 1rem 0; }
+div.table-scroll:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+th, td { border: 1px solid var(--table-border); padding: .35rem .65rem; text-align: left; }
+th { background: var(--chip); color: var(--fg); }
+caption { text-align: left; font-weight: 600; padding-bottom: .35rem; color: var(--fg); }
+
+/* images capped to the content column (FR-OB-3.4) */
+img { max-width: 100%; height: auto; display: block; margin: 1rem 0;
+  border: 1px solid var(--border); border-radius: 4px; }
+article img { max-width: 100%; height: auto; }
+figure { margin: 1.4em 0; }
+figcaption { font-size: .86rem; color: var(--sub); margin-top: .5em; font-style: italic; }
+
+/* concept-viewer content classes, retuned to the light content palette */
+nav { margin-bottom: 1.5rem; font-size: .9rem; }
+.muted { color: var(--muted); }
+.meta { margin: .25rem 0 1.75rem; padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--border); font-size: .85rem; color: var(--muted); }
+.meta div { margin-top: .2rem; }
+.tag { display: inline-block; background: var(--chip); border: 1px solid var(--border);
+  border-radius: 999px; padding: 0 .6em; font-size: .74rem; color: var(--muted);
+  margin: 0 .15rem .15rem 0; white-space: nowrap; }
+a.tag:hover { text-decoration: none; color: var(--fg); border-color: var(--muted); }
+.src { font-size: .78em; color: var(--muted); }
+a.src { color: var(--link); }
+.missing { color: var(--muted); border-bottom: 1px dotted var(--muted); cursor: help; }
+.breadcrumb { color: var(--muted); }
+.breadcrumb a { color: var(--link); }
+.breadcrumb .crumb-sep { margin: 0 .35em; color: var(--muted); }
+.breadcrumb .crumb-current { color: var(--fg); }
+.part-of { color: var(--muted); }
+.part-of::before { content: "\2193 "; }
+.subconcepts { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts::before { content: "\25b8 "; }
+
+/* citation rules */
+sup a { text-decoration: none; color: var(--link); }
+.references { margin-top: 2.5rem; font-size: .9rem; }
+.references li { margin: .35rem 0; overflow-wrap: anywhere; }
+.references li:target { background: var(--chip); outline: 2px solid var(--accent); }
+.page-toc { border: 1px solid var(--border); border-radius: 6px; padding: .55rem .9rem;
+  margin: 1.25rem 0 1.75rem; background: var(--chip); font-size: .9rem; }
+.page-toc-title { margin: 0 0 .3rem; font-size: .72rem; text-transform: uppercase;
+  letter-spacing: .05em; color: var(--muted); }
+.page-toc ul { margin: 0; padding-left: 1.15rem; }
+.page-toc ul ul { padding-left: 1rem; }
+.page-toc li { margin: .12rem 0; }
+.sources-toggle { margin: .2rem 0; }
+.sources-toggle > summary { cursor: pointer; color: var(--muted); }
+.sources-toggle > summary:hover { color: var(--fg); }
+.sources-body { margin-top: .35rem; }
+.subconcepts-toggle { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts-toggle > summary { cursor: pointer; }
+.subconcepts-body { margin-top: .4rem; }
+
+/* responsive: off-canvas sidebar */
+@media (max-width: 900px) {
+  .content { padding: 40px 24px 100px; max-width: 100%; }
+}
+@media (max-width: 760px) {
+  .nav-toggle { display: block; position: fixed; top: 14px; left: 14px; z-index: 40;
+    background: var(--sidebar-bg); color: var(--sidebar-ink); border: none;
+    border-radius: 20px; padding: 10px 16px; font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: .85rem; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+  .shell { display: block; }
+  .sidebar { position: fixed; top: 0; left: 0; height: 100vh; z-index: 30;
+    transform: translateX(-100%); transition: transform .2s ease;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.3); }
+  .sidebar.open { transform: translateX(0); }
+  .content { padding: 84px 20px 100px; }
+}
+
+/* print */
+@media print {
+  .sidebar, .nav-toggle { display: none; }
+  .shell { display: block; }
+  .content { padding: 0; max-width: 100%; }
+}
+
+/* reduced motion (FR-OB-14.3) */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; animation: none !important; }
+}
+/* figures: neat max size + centered, with its caption; click-to-zoom lightbox overlay.
+   Inert on figure-free pages (no `article img` -> no handlers). Self-contained, no loads. */
+article img { max-width: 100%; max-height: 20rem; width: auto; height: auto;
+  margin: 1.1rem auto; display: block; cursor: zoom-in; border-radius: 6px;
+  border: 1px solid rgba(128,128,128,.28); }
+article p:has(img) { text-align: center; }
+article p:has(img) em { color: var(--sub); font-size: .9rem; line-height: 1.5; }
+#lightbox { position: fixed; inset: 0; z-index: 3000; display: none;
+  flex-direction: column; align-items: center; justify-content: center; gap: 1.1rem;
+  padding: 3rem 1.5rem; background: rgba(0,0,0,.9); cursor: zoom-out; }
+#lightbox.open { display: flex; }
+#lightbox img { max-width: 94vw; max-height: 80vh; width: auto; height: auto;
+  object-fit: contain; border-radius: 4px; box-shadow: 0 8px 44px rgba(0,0,0,.6); }
+#lightbox .lb-cap { color: #f1f1f1; max-width: 58rem; text-align: center;
+  font-size: .95rem; line-height: 1.5; }
+#lightbox .lb-close { position: fixed; top: .6rem; right: 1rem; color: #fff;
+  font: 400 2.2rem/1 system-ui, sans-serif; background: none; border: 0;
+  cursor: pointer; opacity: .85; }
+#lightbox .lb-close:focus-visible { outline: 2px solid #ffffff; }
+/* concept-compliance figures (FR-OB-14.8): the image centred and capped by `article img`; the
+   figcaption styled as the `<p><img><em>` caption line; the long description a native
+   disclosure (ring: :focus-visible). */
+figure.cmp-figure { text-align: center; }
+figure.cmp-figure figcaption { color: var(--sub); font-size: .9rem; line-height: 1.5;
+  font-style: italic; }
+details.cmp-longdesc > summary { cursor: pointer; color: var(--muted); }
+/* the lightbox opener LIGHTBOX_JS puts after each image: a native button, shown while it has
+   keyboard focus (mouse users click the image, as before) */
+.lb-open { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.lb-open:focus-visible { position: static; display: block; width: auto; height: auto;
+  margin: 0 auto 1rem; padding: .2rem .7rem; overflow: visible; clip-path: none;
+  font: inherit; font-size: .85rem; color: var(--link); background: var(--bg);
+  border: 1px solid var(--border); border-radius: 4px; cursor: zoom-in; }
+
+/* FR-MH-5.1: parent_relation typed-edge chip + reading sub-line (md->html reverse builder) */
+.edge { display: inline-block; margin-left: .5em; padding: 0 .55em; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--chip); color: var(--muted);
+  font-size: .72rem; white-space: nowrap; vertical-align: baseline; }
+.edge-taxonomic { border-color: #6b7fd7; color: #4a5fc0; }
+.edge-evaluative { border-color: #d78f6b; color: #b5673f; }
+.edge-attributive { border-color: #6bb2d7; color: #3f86b5; }
+.edge-compositional { border-color: #7ac07a; color: #4a9a4a; }
+.edge-causal { border-color: #c07a9a; color: #a04a72; }
+.edge-reading { font-size: .8rem; color: var(--muted); font-style: italic; margin-top: .15rem; }
+
+/* FR-MH-17: per-page under-construction badge (md->html reverse builder) */
+#uc-banner{position:fixed;top:14px;right:14px;z-index:100000;display:inline-flex;align-items:center;
+  gap:.45em;padding:.5em .9em;background:#ffcf33;color:#1a1a1a;border:2px solid #1a1a1a;border-radius:10px;
+  font:700 .82rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:.03em;
+  text-transform:uppercase;box-shadow:0 3px 12px rgba(0,0,0,.28);pointer-events:none;user-select:none}
+@media (prefers-reduced-motion:no-preference){#uc-banner{animation:uc-bob 1.8s ease-in-out infinite}
+  @keyframes uc-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}}
+@media (max-width:760px){#uc-banner{top:10px;right:10px;font-size:.72rem;padding:.4em .7em}}
+</style>
+</head>
+<body>
+<!-- Generated by output-builder 1.0 from corpus: /private/var/folders/xw/2czr5dw570s6ch6fmb3rxllh0000gn/T/tmp.4Ih7Ms1p2U -->
+<a class="skip-link" href="#content">Skip to content</a>
+<button id="navToggle" class="nav-toggle" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">&#9776; Concepts</button>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Concept hierarchy">
+<div class="sidebar-head">
+<p class="brand-kicker">Wiki</p>
+<p class="brand-title">Concepts</p>
+<p class="brand-count">91 concepts</p>
+</div>
+<input id="filter" class="sidebar-filter" type="search" aria-label="Filter concepts by title, tag, or alias" placeholder="Filter concepts…">
+<ul class="tree" id="tree"><li><a href="fhwa-asphalt-pavement-guides.html">FHWA Asphalt Pavement Guides (Sustainability, Recycled Tire Rubber, LTPP Laboratory Testing)</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="sustainable-pavement-materials-and-mixtures.html">Sustainable Pavement Materials and Mixtures</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binders-and-mixtures.html">Asphalt Binders and Mixtures</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-production-and-utilization.html">Asphalt Production and Utilization</a></li><li><a href="binder-content-optimization-in-asphalt-mix-design.html">Binder Content Optimization in Asphalt Mix Design</a></li><li><a href="gtr-modified-asphalt-binder-design.html">GTR Modified Asphalt Binder Design</a></li><li><a href="reclaimed-asphalt-material-utilization-in-mixture-design.html">Reclaimed Asphalt Material Utilization in Mixture Design</a></li><li><a href="warm-mix-asphalt-production-management.html">Warm-Mix Asphalt Production Management</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="warm-mix-asphalt-production-technologies.html">Warm-Mix Asphalt Production Technologies</a></li></ul></details></li></ul></details></li><li><a href="sustainable-aggregate-selection-and-material-processing.html">Sustainable Aggregate Selection and Material Processing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-concrete-aggregate-properties-and-applications.html">Recycled Concrete Aggregate Properties and Applications</a></li></ul></details></li><li><a href="sustainable-concrete-mix-design.html">Sustainable Concrete Mix Design</a></li></ul></details></li><li><a href="sustainable-pavement-construction.html">Sustainable Pavement Construction</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="construction-emissions.html">Construction Emissions</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="construction-traffic-delays-and-emissions.html">Construction Traffic Delays and Emissions</a></li><li><a href="energy-efficiency-in-pavement-construction.html">Energy Efficiency in Pavement Construction</a></li></ul></details></li><li><a href="nondestructive-testing-in-asphalt-pavement-quality-assurance.html">Nondestructive Testing in Asphalt Pavement Quality Assurance</a></li><li><a href="pavement-construction-noise-and-emissions.html">Pavement Construction Noise and Emissions</a></li><li><a href="timely-joint-sawing.html">Timely Joint Sawing</a></li><li><a href="two-lift-paving-environmental-sustainability.html">Two-Lift Paving Environmental Sustainability</a></li></ul></details></li><li><a href="pavement-maintenance-rehabilitation-and-end-of-life.html">Pavement Maintenance, Rehabilitation and End of Life</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-end-of-life-options.html">Concrete Pavement End-of-Life Options</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-reuse.html">Concrete Pavement Reuse</a></li></ul></details></li><li><a href="foamed-asphalt-recycling-technique.html">Foamed Asphalt Recycling Technique</a></li><li><a href="sustainable-pavement-maintenance-practices.html">Sustainable Pavement Maintenance Practices</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-preservation-and-rehabilitation.html">Concrete Pavement Preservation and Rehabilitation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="bonding-quality-in-concrete-overlays.html">Bonding Quality in Concrete Overlays</a></li><li><a href="diamond-grinding-surface-texture-enhancement.html">Diamond Grinding Surface Texture Enhancement</a></li><li><a href="dowel-bar-load-transfer-enhancement.html">Dowel Bar Load Transfer Enhancement</a></li><li><a href="drainable-material-use-in-pavement-maintenance.html">Drainable Material Use in Pavement Maintenance</a></li><li><a href="slab-stabilization-and-repair-techniques.html">Slab Stabilization and Repair Techniques</a></li></ul></details></li><li><a href="asphalt-overlay-environmental-burden.html">Asphalt Overlay Environmental Burden</a></li><li><a href="crack-sealing-and-chip-sealing.html">Crack Sealing and Chip Sealing</a></li><li><a href="environmental-impact-of-preservation-treatments.html">Environmental Impact of Preservation Treatments</a></li><li><a href="hot-in-place-recycling-process.html">Hot In-Place Recycling Process</a></li><li><a href="ultra-thin-bonded-wearing-course-application.html">Ultra-Thin Bonded Wearing Course Application</a></li></ul></details></li></ul></details></li><li><a href="material-testing-methods.html">LTPP Laboratory Test Methods for Pavement Materials</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binder-characterization.html">Laboratory Characterization of Asphalt Binders</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binder-rheological-testing.html">Asphalt Binder Rheological Testing</a></li><li><a href="asphalt-cement-recovery-and-testing.html">Asphalt Cement Recovery and Testing</a></li><li><a href="asphalt-viscosity-measurement.html">Asphalt Viscosity Measurement</a></li></ul></details></li><li><a href="seal-and-sealant-material-testing.html">Seal and Sealant Material Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="emulsified-asphalt-testing-procedures.html">Emulsified Asphalt Testing Procedures</a></li><li><a href="joint-sealant-evaluation-protocol.html">Joint Sealant Evaluation Protocol</a></li><li><a href="slurry-seal-testing-procedures.html">Slurry Seal Testing Procedures</a></li></ul></details></li><li><a href="aggregate-sieve-analysis-and-specific-gravity-testing.html">Aggregate Sieve Analysis and Specific Gravity Testing</a></li><li><a href="environmental-control-in-specimen-testing.html">Environmental Control in Specimen Testing</a></li><li><a href="pavement-material-sampling-and-testing.html" class="active" aria-current="page">Pavement Material Sampling and Testing</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="aggregate-sample-separation-protocol.html">Aggregate Sample Separation Protocol</a></li><li><a href="ltpp-subgrade-and-base-material-testing.html">LTPP Subgrade and Base Material Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-specimen-dimensional-reporting.html">LTPP Specimen Dimensional Reporting</a></li></ul></details></li><li><a href="mold-usage-in-testing-procedures.html">Mold Usage in Testing Procedures</a></li><li><a href="permeability-testing-of-unbound-granular-layers.html">Permeability Testing of Unbound Granular Layers</a></li></ul></details></li><li><a href="standardized-asphalt-concrete-testing-procedures.html">Standardized Asphalt Concrete Testing Procedures</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="resilient-modulus-testing.html">Resilient Modulus, Creep Compliance and Indirect Tensile Strength Testing of Asphalt Concrete (LTPP P07)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="mechanical-testing-data-organization-and-analysis.html">Mechanical Test Data Files and Deformation Analysis (LTPP P07)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-testing-data-file-standards.html">Asphalt Testing Data File Standards</a></li><li><a href="body-deformation-regression-analysis.html">Body Deformation Regression Analysis</a></li><li><a href="cycle-deformation-normalization.html">Cycle Deformation Normalization</a></li><li><a href="data-averaging-for-deformation-analysis.html">Data Averaging for Deformation Analysis</a></li><li><a href="subscript-convention-for-specimen-and-cycle-numbers.html">Subscript Convention for Specimen and Cycle Numbers</a></li></ul></details></li><li><a href="axial-load-measurement.html">Axial Load Measurement</a></li><li><a href="creep-testing-load-application.html">Creep Testing Load Application</a></li><li><a href="indirect-tensile-strength-calculation.html">Indirect Tensile Strength Calculation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="failure-load-determination.html">Failure Load Determination</a></li></ul></details></li></ul></details></li><li><a href="asphalt-concrete-testing-protocols.html">Asphalt Concrete Testing Protocols</a></li><li><a href="test-specimen-preparation.html">Test Specimen Preparation</a></li><li><a href="water-absorption-testing.html">Water Absorption Testing</a></li></ul></details></li><li><a href="standardized-concrete-testing-methods.html">Standardized Concrete Testing Methods</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="portland-cement-testing-protocols.html">Portland Cement Testing Protocols</a></li></ul></details></li></ul></details></li><li><a href="pavement-material-analysis-quality-control.html">Pavement Material Analysis Quality Control</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-test-assignment-and-protocol-usage.html">LTPP Test Assignment and Protocol Usage</a></li><li><a href="ltpp-test-documentation-and-reporting.html">LTPP Test Documentation and Reporting</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-laboratory-data-reporting.html">LTPP Laboratory Data Reporting</a></li><li><a href="sample-identification-and-test-documentation.html">Sample Identification and Test Documentation</a></li><li><a href="si-unit-expression-method.html">SI Unit Expression Method</a></li></ul></details></li><li><a href="pavement-layer-structure-analysis.html">Pavement Layer Structure Analysis</a></li><li><a href="sample-receipt-and-inspection-details.html">Sample Receipt and Inspection Details</a></li></ul></details></li><li><a href="sustainability-in-pavement-design.html">Sustainability in Pavement Design</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-reflectivity-impact-on-thermal-performance.html">Pavement Reflectivity Impact on Thermal Performance</a></li><li><a href="pavement-structural-responsiveness-and-fuel-efficiency.html">Pavement Structural Responsiveness and Fuel Efficiency</a></li><li><a href="permeable-pavement-stormwater-management.html">Permeable Pavement Stormwater Management</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="porous-pavement-structural-advantages.html">Porous Pavement Structural Advantages</a></li></ul></details></li></ul></details></li><li><a href="sustainability-in-pavement-life-cycle.html">Sustainability in Pavement Life Cycle</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-sustainability-practices.html">Pavement Sustainability Practices</a></li><li><a href="sustainability-measurement-and-risk-assessment.html">Sustainability Measurement and Risk Assessment</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-cost-analysis.html">Life-Cycle Cost Analysis</a></li><li><a href="pavement-life-cycle-assessment-frameworks.html">Pavement Life Cycle Assessment Frameworks</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="environmental-impact-allocation-in-pavement-systems.html">Environmental Impact Allocation in Pavement Systems</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-material-benefit-allocation.html">Recycled Material Benefit Allocation</a></li></ul></details></li></ul></details></li><li><a href="sustainable-pavement-life-cycle-analysis.html">Sustainable Pavement Life Cycle Analysis</a></li></ul></details></li></ul></details></li></ul></details></li></ul>
+</nav>
+<main class="content" id="content" tabindex="-1">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">All concepts</a><span class="crumb-sep">›</span><a href="fhwa-asphalt-pavement-guides.html">FHWA Asphalt Pavement Guides (Sustainability, Recycled Tire Rubber, LTPP Laboratory Testing)</a><span class="crumb-sep">›</span><a href="material-testing-methods.html">LTPP Laboratory Test Methods for Pavement Materials</a><span class="crumb-sep">›</span><span class="crumb-current">Pavement Material Sampling and Testing</span></nav>
+<article><h1>Pavement Material Sampling and Testing</h1>
+<div class="meta"><div class="part-of">Part of: <a href="material-testing-methods.html">LTPP Laboratory Test Methods for Pavement Materials</a> <span class="edge edge-taxonomic" title="Pavement Material Sampling and Testing is a topic under LTPP Laboratory Test Methods for Pavement Materials.">is-subtopic-of</span></div><div class="edge-reading">Pavement Material Sampling and Testing is a topic under LTPP Laboratory Test Methods for Pavement Materials.</div><div><a class="tag" href="index.html?q=pavement-material-sampling">pavement-material-sampling</a><a class="tag" href="index.html?q=subgrade-layer-preparation">subgrade-layer-preparation</a><a class="tag" href="index.html?q=environmental-protection">environmental-protection</a><a class="tag" href="index.html?q=testing-procedures">testing-procedures</a><a class="tag" href="index.html?q=sample-storage-and-handling">sample-storage-and-handling</a></div><div>Created 2026-11-23 · Updated 2026-12-02</div></div>
+<p>Pavement material sampling and testing is a systematic program that extracts representative bulk samples from each distinct pavement layer—subgrade, base, subbase, and treated layers—and subjects them to a suite of AASHTO‑specified laboratory analyses to verify that the physical and mechanical properties in the field are accurately captured. The process controls collection, segregation, drying, size reduction, storage, labeling, and testing of specimens so that moisture‑density relationships, gradation, Atterberg limits, classification, and resilient‑modulus can be determined under defined environmental conditions. By enforcing minimum bulk‑sample weights, sieve‑retention limits, specimen‑integrity criteria, and temperature‑controlled storage, the program ensures that test results are representative, traceable, and suitable for pavement design and performance evaluation. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<!-- HIER-DIAGRAM:START -->
+<p><a href="https://highways.dot.gov">FHWA</a> asphalt pavement guides covering <strong>“Pavement Material Sampling and Testing”</strong> also include the following subtopics: <a href="aggregate-sample-separation-protocol.html">Aggregate Sample Separation Protocol</a>, <a href="ltpp-subgrade-and-base-material-testing.html">LTPP Subgrade and Base Material Testing</a>, <a href="mold-usage-in-testing-procedures.html">Mold Usage in Testing Procedures</a>, and <a href="permeability-testing-of-unbound-granular-layers.html">Permeability Testing of Unbound Granular Layers</a>.</p>
+<figure class="hier-diagram">
+  <svg class="hd" viewBox="0 0 710 210" width="710" height="210" role="group" aria-label="Concept map: Pavement Material Sampling and Testing and its subtopics" xmlns="http://www.w3.org/2000/svg">
+    <g class="hd-hub"><rect x="250" y="16" width="210" height="48" rx="6"/><text class="hd-hub-label" text-anchor="middle" dominant-baseline="central" font-size="14"><tspan x="355" y="32">Pavement Material Sampling</tspan> <tspan x="355" y="48">and Testing</tspan></text></g>
+    <path class="hd-edge" d="M355 64 V 96 H 91 V 128"/>
+    <path class="hd-edge" d="M355 64 V 96 H 267 V 128"/>
+    <path class="hd-edge" d="M355 64 V 96 H 443 V 128"/>
+    <path class="hd-edge" d="M355 64 V 96 H 619 V 128"/>
+    <g class="hd-child" data-slug="aggregate-sample-separation-protocol" data-desc="The Aggregate Sample Separation Protocol is a quality‑control procedure that governs the division of bulk subgrade, base, or untreated subgrade aggregate into laboratory‑size specimens so that…"><title>The Aggregate Sample Separation Protocol is a quality‑control procedure that governs the division of bulk subgrade, base, or untreated subgrade aggregate into laboratory‑size specimens so that…</title><a href="aggregate-sample-separation-protocol.html"><rect x="16" y="128" width="150" height="48" rx="6"/><text class="hd-child-label" text-anchor="middle" dominant-baseline="central" font-size="13"><tspan x="91" y="144">Aggregate Sample</tspan> <tspan x="91" y="160">Separation Protocol</tspan></text></a></g>
+    <g class="hd-child" data-slug="ltpp-subgrade-and-base-material-testing" data-desc="The LTPP Subgrade and Base Material Testing program is a laboratory‑based quality‑control process that quantifies the compressive strength of both treated and untreated pavement layers while also…"><title>The LTPP Subgrade and Base Material Testing program is a laboratory‑based quality‑control process that quantifies the compressive strength of both treated and untreated pavement layers while also…</title><a href="ltpp-subgrade-and-base-material-testing.html"><rect x="192" y="128" width="150" height="48" rx="6"/><text class="hd-child-label" text-anchor="middle" dominant-baseline="central" font-size="13"><tspan x="267" y="144">LTPP Subgrade and</tspan> <tspan x="267" y="160">Base Material…</tspan></text></a></g>
+    <g class="hd-child" data-slug="mold-usage-in-testing-procedures" data-desc="Mold usage in testing procedures refers to the inclusion—or, in the LTPP protocols, the deliberate exclusion—of the standard 4‑inch (102 mm) molds prescribed by AASHTO T99‑86 and T180‑86 for…"><title>Mold usage in testing procedures refers to the inclusion—or, in the LTPP protocols, the deliberate exclusion—of the standard 4‑inch (102 mm) molds prescribed by AASHTO T99‑86 and T180‑86 for…</title><a href="mold-usage-in-testing-procedures.html"><rect x="368" y="128" width="150" height="48" rx="6"/><text class="hd-child-label" text-anchor="middle" dominant-baseline="central" font-size="13"><tspan x="443" y="144">Mold Usage in</tspan> <tspan x="443" y="160">Testing Procedures</tspan></text></a></g>
+    <g class="hd-child" data-slug="permeability-testing-of-unbound-granular-layers" data-desc="Permeability testing of unbound granular layers, as defined by the LTPP UG09/P48 protocol, is a laboratory procedure that quantifies the hydraulic properties of base or subbase aggregates independent…"><title>Permeability testing of unbound granular layers, as defined by the LTPP UG09/P48 protocol, is a laboratory procedure that quantifies the hydraulic properties of base or subbase aggregates independent…</title><a href="permeability-testing-of-unbound-granular-layers.html"><rect x="544" y="128" width="150" height="48" rx="6"/><text class="hd-child-label" text-anchor="middle" dominant-baseline="central" font-size="13"><tspan x="619" y="144">Permeability</tspan> <tspan x="619" y="160">Testing of Unbound…</tspan></text></a></g>
+    <path class="hd-stub" d="M267 176 V 194"/>
+  </svg>
+</figure>
+<!-- HIER-DIAGRAM:END -->
+
+<p>The program implements the <a href="aggregate-sample-separation-protocol.html">Aggregate Sample Separation Protocol</a> to divide bulk materials into representative laboratory specimens and employs <a href="ltpp-subgrade-and-base-material-testing.html">LTPP Subgrade and Base Material Testing</a> to quantify the compressive strength and classification of treated and untreated layers. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>] It utilizes <a href="permeability-testing-of-unbound-granular-layers.html">Permeability Testing of Unbound Granular Layers</a> to measure hydraulic conductivity and moisture susceptibility, while applying <a href="mold-usage-in-testing-procedures.html">Mold Usage in Testing Procedures</a> to determine layer thickness and contact pressure without standard mold steps. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+
+<nav class="page-toc" aria-label="On this page"><p class="page-toc-title">Contents</p><ul><li><a href="#purpose-and-quality-objectives">Purpose and quality objectives</a></li><li><a href="#scope-and-applicability">Scope and applicability</a></li><li><a href="#test-methods-and-procedures">Test methods and procedures</a></li><li><a href="#sampling-and-testing-frequency">Sampling and testing frequency</a></li><li><a href="#acceptance-criteria-and-tolerances">Acceptance criteria and tolerances</a></li><li><a href="#quality-control-and-process-monitoring">Quality control and process monitoring</a></li><li><a href="#nonconformance-and-corrective-action">Nonconformance and corrective action</a></li><li><a href="#documentation-and-reporting">Documentation and reporting</a></li><li><a href="#related-concepts">Related Concepts</a></li></ul></nav>
+<details class="sources-toggle"><summary>Sources (1)</summary><div class="sources-body"><a href="#ref-1">Long Term Pavement Performance Project Laboratory Materials Testing And Handling Guide (2007)</a></div></details>
+<details class="subconcepts-toggle"><summary>Sub-concepts (4)</summary><div class="subconcepts-body"><a href="aggregate-sample-separation-protocol.html">Aggregate Sample Separation Protocol</a> · <a href="ltpp-subgrade-and-base-material-testing.html">LTPP Subgrade and Base Material Testing</a> · <a href="mold-usage-in-testing-procedures.html">Mold Usage in Testing Procedures</a> · <a href="permeability-testing-of-unbound-granular-layers.html">Permeability Testing of Unbound Granular Layers</a></div></details>
+<h2 id="purpose-and-quality-objectives">Purpose and quality objectives</h2>
+<p>The pavement‑material sampling and testing program is designed to evaluate and control the fundamental engineering properties of the subgrade, base and subbase materials as well as the condition of the extracted specimens. Representative bulk material is dried, weighed and reduced to the test sizes prescribed by the AASHTO protocols; when a bulk sample taken near one end of a section reaches 80 lb (≈36 kg) separate test specimens are prepared, otherwise a single specimen may serve several protocols and a comment code is recorded. For gradation (Protocol P41) the reduced sample, limited to no more than 50 lb (23 kg) for larger aggregates, is sieved dry and washed to obtain the percent passing each sieve, with particular attention to the fraction finer than the No. 200 (0.075 mm) sieve, a result that is used for material classification and to detect possible aggregate degradation. The same bulk material is employed for the hydrometer analysis of subgrade soils (Protocol P42) to quantify the fine‑fraction content, and for the Atterberg‑limit determination (Protocol P43) using a test sample of approximately 150 g to obtain liquid limit, plastic limit and plasticity index. Moisture‑density relationships are established with Protocol P44, providing the optimum water content and maximum dry density required for compaction and for reconstituting specimens for resilient‑modulus testing. The elastic response of the unbound materials is quantified as the resilient modulus (Mr) by repeated‑load triaxial compression tests on undisturbed thin‑walled tube specimens or on reconstituted specimens prepared from bulk material; Mr is defined as the cyclic stress divided by the recoverable strain. Undisturbed tube samples must be at least twice the original tube diameter, free of cracks, oversized particles, roots or foreign objects, and for Type 2 material no more than 10 % may pass the 12.5‑mm sieve. When an undisturbed sample cannot be obtained, a reconstituted specimen is prepared from bulk material taken near the surface. Throughout the program each specimen—whether an asphalt‑concrete core, hot‑mix‑asphalt sample, Portland‑cement‑concrete core, aggregate, or bulk/unbound material—is stored in an environmentally protected enclosure, with temperature limits of 5 °C to 21 °C for AC cores and thin‑walled tube samples, 5 °C to 24 °C for HMA, and 5 °C to 38 °C for aggregates, PCC cores and bulk base/subbase material. Every specimen is labeled with the material type, project or test‑section identifier and a unique sample number to ensure traceability and to preserve the integrity of the material for accurate laboratory evaluation. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p>The following figure illustrates the typical resilient modulus test used to quantify the elastic response of these materials.</p>
+<!-- concept-compliance:begin fig=a35271fe n=1 -->
+<figure class="cmp-figure" id="cmp-pavement-material-sampling-and-testing-1">
+<img src="assets/pavement-material-sampling-and-testing/a35271fe7636111d0df8146867c1ccaeb37d18d0c8fdbf0bde5e47639dc452c4.jpg" alt="Load and deformation plots showing four load pulses with durations of 0.9, 0.1, and 1.0 seconds." aria-describedby="cmp-pavement-material-sampling-and-testing-1-ld">
+<figcaption>Typical resilient modulus test [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</figcaption>
+</figure>
+<div id="cmp-pavement-material-sampling-and-testing-1-ld" hidden>
+<p>The image displays two line graphs stacked vertically, plotting Load and Deformation against Time in seconds. The horizontal axis represents Time, ranging from 9.7 to 13.7 seconds. The vertical axes represent Load and Deformation respectively, with specific points labeled P_max and P_contact.</p>
+<p>The top graph shows four distinct load pulses. The first pulse has a duration of 0.9 seconds. The second pulse is much shorter, with a duration of 0.1 seconds. The third and fourth pulses are longer, with a duration of 1.0 seconds. The load rises sharply to P_max and drops to P_contact for each pulse.</p>
+<p>The bottom graph shows the corresponding deformation response. For each load pulse, the deformation rises sharply and then decays exponentially back towards zero during the unloading phase.</p>
+</div>
+<details class="cmp-longdesc">
+<summary>Text description of this figure</summary>
+<p>The image displays two line graphs stacked vertically, plotting Load and Deformation against Time in seconds. The horizontal axis represents Time, ranging from 9.7 to 13.7 seconds. The vertical axes represent Load and Deformation respectively, with specific points labeled P_max and P_contact.</p>
+<p>The top graph shows four distinct load pulses. The first pulse has a duration of 0.9 seconds. The second pulse is much shorter, with a duration of 0.1 seconds. The third and fourth pulses are longer, with a duration of 1.0 seconds. The load rises sharply to P_max and drops to P_contact for each pulse.</p>
+<p>The bottom graph shows the corresponding deformation response. For each load pulse, the deformation rises sharply and then decays exponentially back towards zero during the unloading phase.</p>
+</details>
+<!-- concept-compliance:end -->
+
+<p>The figure displays two synchronized plots of Load and Deformation versus Time (sec.) showing a series of four distinct load pulses. The Deformation plot mirrors the load pulses with corresponding spikes followed by a gradual decay curve, illustrating the recoverable strain characteristic of the resilient modulus test.</p>
+<p><small>[1] — Ch. 3 (pp. 37–40), App. B (pp. 100–306), App. D (pp. 349–441)</small></p>
+<!-- formulas-check:begin fhwa-hrt-07-052::f:90b63589c6f7 x pavement-material-sampling-and-testing -->
+
+<p>The procedure calculates the percentage of material finer than a No. 200 sieve by washing as follows:</p>
+<!-- gaps: 0d913b0a32d4f9be -->
+
+<!-- formula-anchor: eq-fhwa-hrt-07-052-90b63589c6f7 -->
+
+<div class="fc-math" id="eq-fhwa-hrt-07-052-90b63589c6f7" role="region" aria-label="Formula 1" tabindex="0"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block" alttext="A = \left[ \left( B - C \right) / B \right] \times 100"><mrow><mi>A</mi><mo>&#x0003D;</mo><mrow><mo stretchy="true" fence="true" form="prefix">[</mo><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><mi>B</mi><mo>&#x02212;</mo><mi>C</mi><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow><mo>&#x0002F;</mo><mi>B</mi><mo stretchy="true" fence="true" form="postfix">]</mo></mrow><mo>&#x000D7;</mo><mn>100</mn></mrow></math></div>
+<p>This formula calculates the percentage of material finer than a No. 200 sieve by washing, using the original dry weight of the test sample and the dry weight after washing. As the original dry weight increases, the result rises. As the dry weight after washing increases, the result falls.</p>
+<div class="table-scroll" role="region" aria-labelledby="tbl-cap-1" tabindex="0"><table class="fc-symbols">
+<caption id="tbl-cap-1">Symbols: Percentage of material finer than no. 200 sieve by washing ([1] p. 260)</caption>
+<tr><th scope="col">Symbol</th><th scope="col">Meaning</th><th scope="col">Unit</th><th scope="col">Role</th><th scope="col">Value or range</th></tr>
+<tr><td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" alttext="A"><mrow><mi>A</mi></mrow></math></td><td>percentage of material finer than a No.</td><td>not stated near this formula</td><td>output</td><td></td></tr>
+<tr><td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" alttext="B"><mrow><mi>B</mi></mrow></math></td><td>original dry weight of test sample, as determined in Section 7.2 of this protocol,</td><td>not stated near this formula</td><td>input</td><td></td><!-- gaps: 138e05d49c8a2a66 --></tr>
+<tr><td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" alttext="C"><mrow><mi>C</mi></mrow></math></td><td>dry weight of test sample after washing, as determined in Section 7.5 of this protocol.</td><td>not stated near this formula</td><td>input</td><td></td><!-- gaps: fcaa660bfe366f81 --></tr>
+</table></div>
+
+<p><small>[1] — p. 260; PDF p. 268</small></p>
+<details class="fc-calc"><summary>Calculator: Percentage of material finer than no. 200 sieve by washing ([1] p. 260)</summary><iframe src="_apps/fhwa-hrt-07-052-90b63589c6f7.html" title="Calculator: Percentage of material finer than no. 200 sieve by washing ([1] p. 260)" loading="lazy"></iframe><p><a href="_apps/fhwa-hrt-07-052-90b63589c6f7.html">Open the calculator on its own page</a></p></details>
+<!-- formulas-check:end -->
+
+<p>The pavement material sampling and testing program is designed to guarantee that the physical and mechanical properties reported for subgrade, base and subbase layers are truly representative of the material as it exists in the field. To satisfy this quality requirement the protocol imposes a series of controls on sample collection, preparation, storage, and testing. Bulk samples must contain sufficient mass to meet the minimum weight limits for the required tests—generally 80 lb, 140 lb, or at least 40 lb—and when the received bulk weight falls short the procedure calls for extracting reduced‑size specimens, re‑using material across tests, and flagging the results with comment code 86 to indicate a sample‑size deficiency. For unbound granular base and subbase the test sample for gradation and Atterberg limits is limited to approximately 150 g, while the gradation sample for larger nominal‑maximum aggregates must not exceed 50 lb. The material from one pavement layer must never be mixed with material from another layer, even when the amount is insufficient for a test, to prevent misclassification and inaccurate design data. Additional gradation limits are enforced: any sample retaining more than ten percent on the 37.5‑mm sieve or on the 12.5‑mm sieve is rejected, stored, and the Contracting Officer’s Technical Representative is notified; the same ten‑percent limit applies to Type 2 soils on the 12.5‑mm sieve, and Type 1 material may not be tested in a thin‑walled tube but must be recompacted from the bulk sample. Specimens destined for resilient‑modulus testing must be at least twice the tube diameter in length and free of cracks, broken corners, oversized particles, roots, wood, organic material or other foreign objects that could bias results. The coarse aggregate portion of a subgrade bulk sample is visually inspected for clay coating, and if more than twenty‑five percent of the surface is coated the sample fails the first requirement and must be re‑examined using a wet‑and‑dry sieving procedure. Moisture‑density testing on a representative bulk subgrade sample establishes the moisture‑content and dry‑density relationship needed to set molding water content and target density for subsequent resilient‑modulus specimens, thereby preventing under‑ or over‑compaction. All thin‑walled tube and bulk specimens are stored in an environmentally protected enclosure that shields them from the natural elements; temperature limits are 5 °C to 21 °C for tube samples, 5 °C to 24 °C for hot‑mix asphalt cylinders, and up to 38 °C for aggregate samples. Each specimen must be labeled or tagged with the material type, project number, test section and a unique sample number to ensure traceability and avoid misidentification. By enforcing representativeness, adequate weight, proper storage conditions, clear labeling, segregation of layers, and strict gradation and moisture‑density criteria, the sampling and testing process eliminates the potential problems of specimen degradation, non‑representative material, excessive fines or clay coating, improper gradation, and inadequate compaction, thereby safeguarding the reliability of the test results that underpin pavement design and performance. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 3 (pp. 37–40), App. B (pp. 100–306), App. D (pp. 349–385)</small></p>
+<h2 id="scope-and-applicability">Scope and applicability</h2>
+<p>The Pavement Material Sampling and Testing protocol is required for every pavement layer that is placed as a distinct, homogeneous unit. It applies to unbound granular base and subbase layers—soil‑aggregate mixes or natural aggregates placed without any binder—as well as to the unbound subgrade soils that occupy the upper twelve inches (305 mm) of the subgrade. Treated subgrade soils, such as those stabilized with cement or lime, are treated as treated subbase layers. In addition, the protocol covers all bound or stabilized layers, including hot‑mixed asphaltic concrete, Portland cement concrete, asphalt‑treated base or subbase, and other‑than‑asphalt treated bases such as lean concrete, econocrete, cement‑treated base, soil‑cement, lime‑stabilized, and lime‑fly‑ash‑treated soils. Whenever bulk samples can be obtained from twelve‑inch (305‑mm) diameter boreholes or test pits, the material is combined, mixed and dried in accordance with AASHTO T87‑86, then reduced to the appropriate test sizes using AASHTO T248‑83 or T27‑88I before laboratory analysis. For a one‑inch (25‑mm) maximum‑size aggregate the bulk sample must weigh at least eighty pounds (36 kg); for larger aggregates the test specimen may not exceed fifty pounds (23 kg), and if the bulk sample lies between one hundred and one‑fifty pounds (45–68 kg) the specimen is limited to forty pounds (18 kg). When the bulk sample meets the minimum weight, separate test specimens are prepared for each required test; if the weight falls below the recommended range the same specimen is used for multiple tests and a deficiency code is recorded. Thin‑walled tube specimens are extracted from 152‑mm boreholes for undisturbed subgrade testing; each tube must be at least twice the specimen diameter, free of cracks, roots, organic material or oversized particles, and is rejected if the gradation indicates a Type 1 soil or if a Type 2 soil retains more than ten percent on the 12.5‑mm sieve. The suite of tests includes gradation, moisture content, classification, resilient modulus, Atterberg limits, moisture‑density relationships, and particle‑size analysis of fines by hydrometer. Moisture‑density testing uses a six‑inch (152‑mm) mold with a ten‑pound rammer dropped eighteen inches; Method B is employed when the material passes a No. 4 sieve and Method D when it passes a three‑quarter‑inch sieve. Subgrade testing focuses on particle‑size distribution finer than a No. 200 sieve and on Atterberg limits, with moisture‑density relationships determined in the same six‑inch mold using a five‑point‑five‑pound rammer dropped twelve inches as prescribed by AASHTO T99‑86. Aggregate material extracted from asphaltic‑concrete cores is stored in an environmentally protected area where the temperature is maintained between five and thirty‑eight degrees Celsius, and each sample is labeled with the material type, project or test‑section identifier, and sample number. Consequently, the protocol applies to any project in which unbound granular base or subbase layers, subgrade soils (including treated subgrade), or extracted asphaltic‑concrete aggregate are placed with standard equipment and compaction techniques, and where bulk samples meeting the specified weight and size thresholds can be obtained for classification, material coding, or documentation of physical properties before the placement of the next layer. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 3 (pp. 37–40), Ch. 5 (pp. 582–584), App. B (pp. 194–306), App. D (pp. 349–385)</small></p>
+<p>Pavement material sampling and testing is mandated for every unbound granular base or subbase layer and for all unbound granular base, subbase, and subgrade soils that fall under the LTPP sampling plan. The first test performed on each bulk sample of a base or subbase layer must be a gradation determination using Protocol P41, and the bulk material from a given layer must remain isolated from material of any other layer. Test specimens are prepared from these bulk samples, and the resulting test sample may not exceed 50 lb (23 kg) when the nominal maximum aggregate size is large; if the sample falls short of the minimum weight required by AASHTO T27‑88I, the test is still carried out but the deviation is recorded with a standard comment code. For subgrade soils, testing is required whenever an undisturbed thin‑walled tube specimen can be obtained that meets the suitability criteria: the trimmed specimen must be at least twice its diameter in length and free of cracks, broken corners, oversized stones, roots, wood, organic material, or gouges. If such a specimen is unavailable, unsuitable, or the FHWA COTR directs otherwise, a reconstituted specimen may be prepared from the bulk sample and tested in its place. However, testing is prohibited when the material exceeds the prescribed sieve‑retention limits—more than 10 % retained on the 37.5‑mm (1.5‑inch) sieve for base and subbase material, or more than 10 % retained on the 12.5‑mm (0.5‑inch) sieve for a Type 2 subgrade sample. In those cases the material must be stored and the COTR notified. Additionally, if gradation and plasticity‑index tests reveal that a material corresponding to a thin‑walled tube is actually a Type 1 material, the tube is not used; instead the bulk sample is recompacted to represent a Type 1 material. The representativeness of the samples is limited by depth: thin‑walled tube specimens are considered representative of the subgrade within the top 1.5 m, while bulk samples retrieved from 305‑mm diameter boreholes represent conditions within the upper 305 mm of the subgrade unless field logs specify a different depth. All of these requirements, optional alternatives, and prohibitions define when sampling and testing must be performed, when alternative procedures may be employed, and the specific limitations that govern acceptable specimens. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 263–306)</small></p>
+<h2 id="test-methods-and-procedures">Test methods and procedures</h2>
+<p>The pavement‑material sampling and testing program begins by assigning a layer number to each bulk sample recovered from the 12‑inch (305 mm) diameter boreholes and by labeling the sample with its location. All bulk material from a given sampling area is combined, mixed thoroughly, and the natural moisture content is determined in accordance with Protocol P49. The combined bulk is then dried to constant weight in an oven set at 110 ± 5 °C, the drying being performed according to AASHTO T87‑86 and the weight recorded to the nearest 0.1 % using a calibrated balance. If the bulk must be reduced to a test size, the reduction follows AASHTO T248‑83, with the appropriate weight thresholds (for example 80 lb or 140 lb for allocating specimens to the various test protocols).</p>
+<p>Gradation testing is carried out first. The dry‑sieve portion follows AASHTO T27‑88I and uses a complete set of sieves that includes the No. 200 (0.075 mm) sieve, a mechanical shaker, and the balance for weighing. After the dry‑sieve analysis, the sample is washed in accordance with AASHTO T11‑85, dried again to constant weight at the same oven temperature, and the post‑wash weight is recorded so that the fine‑material fraction can be calculated. The percent passing each sieve is entered on the appropriate form, and any sample that falls below the minimum weight limits of 50 lb for larger aggregates or 40 lb for smaller aggregates is still tested but the deviation is noted with a standard comment code. For subgrade soils, particle‑size analysis is performed by the hydrometer method of AASHTO T88‑00; the hydrometer sample is prepared simultaneously with the gradation and Atterberg‑limit specimens.</p>
+<p>Atterberg limits for unbound granular base, subbase, and subgrade materials are determined using AASHTO T89‑87I Method B for the liquid limit and AASHTO T90‑87I for the plastic limit. A representative sample of approximately 150 g is taken from the bulk, the liquid‑limit portion follows Section 10 of T89‑87I and the plastic‑limit portion follows Section 4 of T90‑87I, and the results are recorded on the prescribed form.</p>
+<p>Classification of the material is performed after moisture, gradation, and Atterberg‑limit results are available. Unbound granular and subgrade materials are classified according to ASTM D2488‑00 (modified) together with the AASHTO M145‑87I system, and the classification is documented using the LTPP material codes.</p>
+<p>Moisture‑density relationships are established next. For unbound granular base and subbase layers the procedure follows AASHTO T180‑86, employing a 10‑lb rammer dropped from 18 in onto a 152‑mm (6‑in) diameter mold; the appropriate mold—Method B for material passing a No. 4 sieve or Method D for material passing a ¾‑in sieve—is selected based on the gradation results. For subgrade soils the moisture‑density test follows Protocol P55, which adopts AASHTO T99‑86 and uses a 5.5‑lb rammer dropped from 12 in onto the same 152‑mm mold, again selecting Method B or D according to the sieve analysis. In each case the specimen is compacted to the target moisture and density, the dry‑weight and corresponding moisture are recorded, and the resulting curve is entered into the database for later use.</p>
+<p>Resilient‑modulus testing is performed on specimens molded in a 152‑mm mold for Material Type 1 (or a 71‑mm mold for Type 2) after remolding to the target moisture and density. The specimens are tested in a repeated‑load triaxial apparatus according to Protocol P46, using a Haversine‑shaped load pulse of the form (1‑cos θ)/2, with cyclic loads ranging from 10 % to 100 % of the maximum load, a load duration of about 0.1 s and a cycle duration of about 1.0 s; the resilient modulus is calculated as the cyclic stress divided by the recovered axial strain.</p>
+<p>Subgrade strength is evaluated by the triaxial compression method of AASHTO T234‑85 on thin‑walled tube specimens whose natural moisture is measured per AASHTO T265‑86. Specimens must be at least twice the tube diameter in length, free of cracks, roots, or other defects, and the sampling depth is recorded on the test data sheet. When an undisturbed tube is unavailable, a reconstituted specimen is prepared from the bulk taken at the same location.</p>
+<p>Throughout the entire program each step—layer assignment, moisture determination, sample combination, drying, size reduction, gradation, washed‑sieve analysis, hydrometer analysis, Atterberg limits, classification, moisture‑density testing, resilient‑modulus testing, and triaxial testing—is documented on the prescribed laboratory forms, and any deviations from the prescribed sample weights or procedures are flagged with the standard comment codes to ensure that the final results are representative of the field material. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 3 (pp. 37–40), App. B (pp. 263–306), App. D (pp. 349–385)</small></p>
+<p>To obtain valid pavement‑material test results the laboratory must control both the environmental conditions under which samples are stored and the calibration status of the testing equipment. All recovered specimens—whether asphalt concrete cores, hot‑mix‑asphalt cylinders, aggregate, base/sub‑base, subgrade or concrete cores—must be placed in an enclosed, weather‑protected storage area that shields them from the natural elements. The temperature in this area must be kept within the ranges specified for each material type: between 5 °C (40 °F) and 21 °C (70 °F) for asphalt concrete cores, 5 °C to 24 °C (40 °F to 75 °F) for HMA specimens, and up to 38 °C (100 °F) for aggregate, concrete cores and bulk base/sub‑base and subgrade samples. Samples must retain the orientation they had in the field, be fully supported (for cores, flat‑side down) and be clearly labeled with material, project, test‑section and a unique sample number to ensure traceability. For laboratory tests that involve drying and sieving, the oven used to dry the sample must be set to 110 ± 5 °C and maintained at that temperature until the material reaches constant weight. The dried sample is then weighed on a balance that provides at least 0.1 % precision of the sample mass. The sieving apparatus, including the set of sieves and the mechanical shaker, must conform to the specifications of the referenced AASHTO standards (AASHTO T27‑88I, T11‑85, and the protocol’s sieve‑size requirements). The equipment must be calibrated in accordance with those standards before use. The source documents do not prescribe any particular operator qualification or certification requirements for either the storage handling or the calibration of the testing equipment; therefore such qualifications are not addressed in the guidance. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 100–291), App. D (pp. 360–441)</small></p>
+<h2 id="sampling-and-testing-frequency">Sampling and testing frequency</h2>
+<p>Sampling locations for pavement material testing are established in the project‑specific laboratory testing plan or, for LTPP programs, in the LTPP sampling plan. In both cases the locations are identified by 12‑inch (305‑mm) diameter boreholes that are recorded in the field exploration logs and labeled as BA1, BA2, BA3, etc. For LTPP sections the plan further divides each test section into three zones – the approach end (stations before 0+00), the interior (stations 0+00‑5+00) and the leave end (stations after 5+00) – and assigns a distinct laboratory test number to specimens from each zone (1 for the approach, 2 for the leave, and 3 for the interior). This zoning effectively requires three sets of samples per section and therefore defines the sampling frequency for that program. In other projects the testing plan simply lists each designated sampling area and a sample number, leaving the overall sampling frequency to be decided by the broader project schedule rather than by the P42 or P52 methods themselves.</p>
+<p>Once a location is selected, bulk material is retrieved from the designated boreholes and, when more than one borehole is used, the bulk samples are combined. The combined bulk is then reduced to a test sample in accordance with AASHTO T87‑86, T86, and T248‑83. The test sample is normally a smaller portion of the bulk; its weight is limited by the mass of the bulk material. For larger nominal maximum‑size aggregates the test sample shall not exceed 50 lb (23 kg). If the bulk sample weighs between 100 lb (45 kg) and 150 lb (68 kg), the test sample is limited to 40 lb (18 kg). When the bulk sample is smaller, the test sample follows the standard AASHTO weight requirements. The protocol does not prescribe a fixed testing frequency; the number of samples taken and the timing of those samples are determined by the overall project plan or, in the case of LTPP, by the three‑zone requirement. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 271–299), App. D (pp. 368–376)</small></p>
+<p>The laboratory testing plan first defines each designated sampling area and the pavement layer to be sampled. For every layer—subgrade, base, or subbase—bulk material is removed from a series of 12‑inch (305 mm) diameter boreholes (identified as BA1, BA2, BA3, etc.) located within the sampling area. All bulk taken from the same layer and area is kept separate from material of other layers, combined together, and thoroughly mixed; mixing between layers is prohibited even when the amount of material is insufficient for a test. The combined bulk is assumed to represent the material within the top 12 inches of that layer unless field exploration logs indicate a different depth, and it is treated as homogeneous for the purpose of testing.</p>
+<p>Weight thresholds dictate how many distinct test specimens can be prepared from the bulk. For 1‑inch (25 mm) aggregates, a bulk of 80 lb (36 kg) or more permits separate specimens for gradation, liquid‑limit, plastic‑limit, plasticity‑index, classification, and other protocols. For 2‑inch and 3‑inch aggregates, tiered limits of 80 lb, 95 lb, and 140 lb apply. When the bulk is between 40 lb (18 kg) and 80 lb, only a 40‑lb gradation sample is taken; this sample is then reused for the remaining tests and a comment code (86) is added to indicate the deficiency, while the remainder is retained for possible future use. If the bulk is insufficient for any of these limits, a representative portion (for example 30 lb or 65 lb) is retained for later use. From each bulk a test specimen weighing approximately 150 g (0.33 lb) is prepared in accordance with AASHTO T87‑86 (and, where required, AASHTO T248‑83). Even when the specimen weight falls below the minimum required by the standard, the test is still performed and the deviation is recorded with a standard comment code.</p>
+<p>For subgrade testing, thin‑walled tube specimens are examined and the tube nearest the surface that yields a specimen at least twice the required diameter and free of cracks, roots, oversized particles, or other defects is selected. If no suitable undisturbed tube is available, a reconstituted specimen is made from the bulk sample of the same end of the test section and the same layer.</p>
+<p>Samples are taken at the beginning, end, and within the test section to capture spatial variability. Each sample receives a distinct laboratory test number (1, 2, or 3) and the location number includes an asterisk as the third digit to denote that the bulk was combined from several boreholes. Prior to testing, the material must satisfy sieve‑retention limits; if more than 10 % of the sample passes the specified sieve (37.5 mm for base/subbase or 12.5 mm for Type 2 subgrade), the material is not tested, is stored, and the FHWA COTR is notified. All test results are reported separately for each sampling area and each protocol, ensuring that the selected specimens accurately represent the material, the construction process, the production lot, or the completed work segment under evaluation. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 3 (pp. 37–40), Ch. 5 (pp. 582–584), App. B (pp. 263–306), App. D (pp. 349–385)</small></p>
+<h2 id="acceptance-criteria-and-tolerances">Acceptance criteria and tolerances</h2>
+<p>Acceptance of pavement‑material samples is governed by a series of quantitative and visual limits that apply at each stage of handling, preparation, and testing.  For bulk aggregates the first check is the mass of the collected bulk sample.  When the nominal maximum size is 1 inch (25 mm) the bulk must weigh at least 80 lb (36 kg); for 2‑inch (51 mm) and 3‑inch (76 mm) material a bulk weight of more than 140 lb (64 kg) is required to obtain a full complement of test protocols, while a weight between 80 lb and 140 lb (or 95 lb to 140 lb for certain protocols) permits only the limited set of protocols P41, P43 and P44.  Any bulk sample that falls below the minimum (for example less than 80 lb, or less than 40 lb for very small aggregates) is flagged with comment code 86, indicating a significant deficiency.  Once a bulk sample meets the mass requirement, a test sample is taken and its weight must also satisfy prescribed limits: if the bulk sample is 150 lb (68 kg) or more, the test sample for aggregates up to 2 in. must conform to the standard weight requirement; for larger aggregates the test sample may not exceed 50 lb (23 kg), and when the bulk lies between 100 lb (45 kg) and 150 lb (68 kg) the test sample may not exceed 40 lb (18 kg).  The test sample is dried to a constant weight at 110 ± 5 °C and weighed to a precision of 0.1 % of its mass.  Sieve‑analysis results are reported to the nearest 1 % for sieves from 3 in. down to No. 80, and to the nearest 0.1 % for the No. 200 sieve; any deviation from the minimum required test‑sample weight is recorded as a standard comment code rather than causing outright rejection.</p>
+<p>For resilient‑modulus and related gradation testing the material is classified as Type 1 when less than 70 % passes the 2.00‑mm (No. 10) sieve, less than 20 % passes the 75‑µm (No. 200) sieve, and the plasticity index is below 10.  Type 2 material fails one or more of those thresholds.  In either case the coarse‑sieve retention must not exceed 10 %: a Type 1 sample may retain no more than 10 % on the 37.5‑mm (1.5‑in.) sieve, and a Type 2 sample may retain no more than 10 % on the 12.5‑mm (½‑in.) sieve.  When the retained fraction is within the limit, the oversize portion is scalped off before testing; if it exceeds 10 % the sample is deemed unacceptable, stored, and the contract officer is notified.</p>
+<p>Undisturbed subgrade specimens are accepted only when a piece at least twice the specimen’s diameter can be extracted from the thin‑walled tube and the piece shows no visible defects such as cracks, broken corners, stones larger than 19 mm, foreign roots, wood, organic material, or gouges.  The same gradation and plasticity‑index limits apply: a tube that proves to be Type 1 must be rejected and a recompacted specimen prepared, while a Type 2 tube is rejected if more than 10 % is retained on the 12.5‑mm sieve.</p>
+<p>A visual inspection of the coarse aggregate surface is also required; the work is satisfactory when no more than 25 % of the aggregate surface is coated with clay.  If the coating exceeds this amount, a wet‑dry sieving protocol must be employed.</p>
+<p>Finally, proper storage and identification are part of the acceptance criteria.  Extracted aggregate samples must be kept in an environmentally protected enclosure where the temperature is maintained between 5 °C (40 °F) and 38 °C (100 °F).  Each sample must carry a label that clearly identifies the material, the project or test section, and a unique sample number. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 3 (pp. 37–40), App. B (pp. 194–306), App. D (pp. 360–372)</small></p>
+<p>Each undisturbed subgrade sample is examined and the most suitable specimen from a given location is selected, with priority given to material taken near the surface. Acceptance is based on the specimen meeting a minimum length of twice its diameter and being free of defects such as cracks, large particles, or foreign objects; the gradation test must also show no more than ten percent retained on the 12.5‑mm sieve, otherwise the sample is rejected and stored. Evaluation is therefore performed on an individual‑sample basis against these specific criteria; the excerpt provides no guidance on using lot averages or assessing variability across multiple samples. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 305–306)</small></p>
+<h2 id="quality-control-and-process-monitoring">Quality control and process monitoring</h2>
+<p>During both production and construction each pavement layer is first identified with its proper layer number, after which a systematic series of measurements is made on representative bulk samples to verify that the material remains within the accepted quality limits. The natural moisture content of the sample is determined from jar specimens in accordance with Protocol P49 and is used to calculate the dry weight of the material; this moisture value is also recorded after any triaxial testing of thin‑walled tubes. Moisture‑density testing performed under Protocol P44 provides the dry density that must meet the specified compaction targets and is recorded for use in setting molding water content and target density. Gradation is established through sieve analyses—dry sieving following Protocol P41 (or P51 for subgrade) and washed sieving according to AASHTO T11‑85 and T27‑88I—with the percentage passing the No. 200 (0.075 mm) sieve calculated and compared to design expectations; an unusually high fine‑material content triggers a review of washing efficiency and may indicate aggregate degradation. For subgrade soils the particle‑size distribution of the fines is further quantified by hydrometer analysis. The Atterberg limits are measured on a 150‑gram representative specimen in accordance with Protocol P43 and AASHTO T89‑87I (Method B) and T90‑87I, yielding the liquid limit, plastic limit and plasticity index that are used in the classification and description procedure of Protocol P47 (or P52) to assign the appropriate material code per ASTM D2488 and AASHTO M145. Coarse aggregate is inspected for surface clay coating, which must not exceed twenty‑five percent of the aggregate surface, and any clay lumps are noted. The bulk sample weight must fall within the prescribed limits—typically between eighty and one‑hundred‑forty pounds for two‑ and three‑inch maximum‑size aggregates; if the weight is between forty and eighty pounds only dry sieving is performed and the results are flagged with comment code 86 to indicate a size deficiency. Specimens used for testing must be free of physical defects, having a length at least twice the diameter of the prepared sample and showing no cracks, broken corners, oversized stones, roots, wood, or gouges; when an undisturbed sample cannot be obtained a reconstituted specimen is prepared from the same bulk material. The resilient modulus is obtained using Protocol P46, and the results, together with the moisture‑density relationship, are recorded to confirm that the material meets the acceptance criteria. By continuously monitoring moisture content, dry density, gradation (including fine‑material content), Atterberg limits, clay coating, bulk sample weight, specimen integrity, resilient modulus, and the resulting classification, the sampling program provides ongoing quality control throughout production and construction, ensuring that any deviation from the specified limits triggers corrective action and that the pavement material remains consistent with design requirements. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<!-- concept-tabular:begin key=8e56e2c7 src=fhwa-hrt-07-052::tab:4.26 -->
+<p>The table below provides the detailed classification codes and descriptions for fine-grained soils based on ASTM D2488.</p>
+<div class="table-scroll" role="region" aria-labelledby="ct-pavement-material-sampling-and-testing-1-cap" tabindex="0"><table class="ct-table" id="ct-pavement-material-sampling-and-testing-1">
+<caption id="ct-pavement-material-sampling-and-testing-1-cap">Detailed Classification and Description of Soils.</caption>
+<thead>
+<tr><th scope="col">DESCRIPTION</th><th scope="col">CODE</th></tr>
+</thead>
+<tbody>
+<tr><td>I. Fine-Grained Soils:Fine-grained soils are those having 50 percent or more by dry weightpassing the No. 200 (0.075-mm) sieve.</td><td>100</td></tr>
+<tr><td>(1) Clay (C): (ASTM D2488-84)Soil passing a No. 200 (0.075-mm) sieve that can be made to exhibitplasticity (putty-like properties) within a range of water contents, and thatexhibits considerable strength when air-dry. For classification, clay is afine-grained soil, or the fine-grained portion of a soil, with a PI equal to orgreater than 4, and the plot of PI versus LL falls on or above the &quot;A&quot; line ofFigure 3 of ASTM D2487.</td><td>101</td></tr>
+<tr><td colspan="2">(2) Inorganic clay (in which the organic matter does not influence the LL) is classified as:</td></tr>
+<tr><td>Lean Clay (CL), if the LL is less than 50</td><td>102</td></tr>
+<tr><td>Fat Clay (CH), if the LL is 50 or greater</td><td>103</td></tr>
+<tr><td colspan="2">(3) Further classification of predominantly clay soils is done if less than 30% but 15% or more ofthe test sample is retained on the No. 200 (0.075-mm) sieve. Add the words &quot;with gravel&quot; or &quot;withsand,&quot; whichever is predominant. (ASTM D2488-84)</td></tr>
+<tr><td>Clay with Gravel</td><td>104</td></tr>
+<tr><td>Lean Clay with Gravel</td><td>105</td></tr>
+<tr><td>Fat Clay with Gravel</td><td>106</td></tr>
+<tr><td>Clay with Sand</td><td>107</td></tr>
+<tr><td>Lean Clay with Sand</td><td>108</td></tr>
+<tr><td>Fat Clay with Sand</td><td>109</td></tr>
+<tr><td colspan="2">(Note: Codes 107, 108, and 109 will also apply, if the percent of sand is equal to the percent ofgravel.)</td></tr>
+<tr><td colspan="2">(4) For predominantly clay soils the following classification applies, if 30% or more of the testsample is retained on the No. 200 (0.075-mm) sieve. Add the word &quot;gravelly&quot; or &quot;sandy,&quot;whichever is predominant to the group symbol. (ASTM D2488-84)</td></tr>
+<tr><td>Gravelly Clay</td><td>110</td></tr>
+<tr><td>Gravelly Lean Clay</td><td>111</td></tr>
+<tr><td>Gravelly Fat Clay</td><td>112</td></tr>
+<tr><td>Sandy Clay</td><td>113</td></tr>
+<tr><td>Sandy Lean Clay</td><td>114</td></tr>
+<tr><td>Sandy Fat Clay</td><td>115</td></tr>
+<tr><td colspan="2">(Note: Codes 113, 114, and 115 will also apply, if the percent of sand is equal to the percent ofgravel.</td></tr>
+<tr><td colspan="2">Further division is done by adding the word &quot;with sand&quot; if more than 15% sand is present; or theword &quot;with gravel&quot; if more than 15% gravel is present.</td></tr>
+<tr><td>Gravelly Clay with Sand</td><td>116</td></tr>
+<tr><td>Gravelly Lean Clay with Sand</td><td>117</td></tr>
+<tr><td>Gravelly Fat Clay with Sand</td><td>118</td></tr>
+<tr><td>Sandy Clay with Gravel</td><td>119</td></tr>
+<tr><td>Sandy Lean Clay with Gravel</td><td>120</td></tr>
+<tr><td>Sandy Fat Clay with Gravel</td><td>121</td></tr>
+<tr><td>(5) Silty Clay (CL-ML)Combined silt and clay. For material passing 85% or more on the No. 200(0.075-mm) sieve if the position of the PI versus LL plot falls on or aboutthe A-line and PI is in the range of 4 to 7. (ASTM D2487-85)Silty Clay is further classified according to the percent of sand and/or gravelin the test sample</td><td>131</td></tr>
+<tr><td>Silty Clay with Gravel(Less than 30% but more than 15% retained on the No. 200 [0.075-mm]sieve is predominantly gravel.)</td><td>132</td></tr>
+<tr><td>Silty Clay with Sand(Less than 30% but equal to or more than 15% retained on the No. 200[0.075-mm] sieve is predominantly sand.)</td><td>133</td></tr>
+<tr><td>Gravelly Silty Clay(Gravel is predominant in the fraction of 30% or more of the test sampleretained on the No. 200 [0.075-mm] sieve.</td><td>134</td></tr>
+<tr><td>Sandy Silty Clay(Sand is predominant in the fraction of 30% or more of the test sampleretained on the No. 200 [0.075-mm] sieve.)</td><td>135</td></tr>
+<tr><td>Gravelly Silty Clay with Sand(Equal to or more than 15% sand is present in the predominantly gravelfraction of 30% or more of the test sample retained on the No. 200 [0.075-mm] sieve.)</td><td>136</td></tr>
+<tr><td>Sandy Silty Clay with Gravel(More than 15% gravel is present in the predominantly sand fraction of30% or more of the test sample retained on the No. 200 [0.075-mm] sieve.)</td><td>137</td></tr>
+<tr><td>(6) Silt (ML)Soil passing the No. 200 (0.075-mm) sieve that is non-plastic or veryslightly plastic and that exhibits little or no strength when air dry. Forclassification, silt is a fine-grained soil, or the fine-grained portion of a soil,with LL less than 50 and a PI less than 4, or the plot of PI versus LL fallsbelow the &quot;A&quot; line of Figure 3 of ASTM D2487. (ASTM D2488-84)Silt is further classified according to the percent of sand and/or gravel in thetest sample</td><td>141</td></tr>
+<tr><td>Silt with Gravel(Less than 30% but more than 15% retained on the No. 200 [0.075-mm]sieve is predominantly gravel.)</td><td>142</td></tr>
+<tr><td>Silt with Sand(Less than 30% but equal to or more than 15% retained on the No. 200[0.075-mm] sieve is predominantly sand.)</td><td>143</td></tr>
+<tr><td>Gravelly Silt(Gravel is predominant in the fraction of 30% or more of the test sampleretained on the No. 200 [0.075-mm] sieve.)</td><td>144</td></tr>
+<tr><td>Sandy Silt(Sand is predominant in the fraction of 30% or more of the test sampleretained on the No. 200 [0.075-mm] sieve.)</td><td>145</td></tr>
+<tr><td>Gravelly Silt with Sand(15% or more sand is present in the predominantly gravel fraction of 30%or more of the test sample retained on the No. 200 [0.075-mm] sieve.)</td><td>146</td></tr>
+<tr><td>Sandy Silt with Gravel(A silt soil containing a predominantly sand fraction at 30% or more of thetest sample retained on the No. 200 [0.075-mm] sieve, if which 15% ormore is gravel.)</td><td>147</td></tr>
+<tr><td>Clayey SiltA silt soil containing some clay material with slight plasticity. (ASTMD2488-84)</td><td>148</td></tr>
+<tr><td>DESCRIPTION () Peat A sample composed primarily of vegetable tissue in various stages of</td><td>CODE 151</td></tr>
+<tr><td>decomposition that has a fibrous to amorphous texture, usually a dark brown to black color, and an organic odor, shall be designated as a highly organic soil and shall be identified as peat. (ASTM D2488-84) (8) Organic Soil (OL/OH) The soil is identified as an organic soil (OL/OH), if the soil contains enough organic particles to influence the soil properties. Organic soils usually have</td><td>160</td></tr>
+<tr><td>a dark brown to black color and may have an organic odor. Often organic soils will change color, for example, black to brown, when exposed to the air. Some organic soil will lighten in color significantly when air dried. Organic soil normally will not have a high toughness or plasticity. The thread for the toughness test will be spongy. (ASTM D2488-84) For organic soils, the LL after oven drying is less than 75% of the LL of the original specimen determined before oven drying. Organic soil is further classified according to the percent of sand and/or gravel in the test sample.</td><td></td></tr>
+<tr><td>Organic Soil with Gravel (Less than 30% but equal to or more than 15% retained on the No. 200 [0.075-mm] sieve is predominantly gravel.)</td><td>161</td></tr>
+<tr><td>Organic Soil with Sand (Less than 30% but equal to or more than 15% retained on the No. 200 [0.075-mm] sieve is predominantly sand.)</td><td>162</td></tr>
+<tr><td>Gravelly Organic Soil (Gravel is predominant in the fraction of 30% or more of the test sample retained on the No. 200 [0.075-mm] sieve.)</td><td>163</td></tr>
+<tr><td>Sandy Organic Soil (Sand is predominant in the fraction of 30% or more of the test sample retained on the No. 200 [0.075-mm] sieve.)</td><td>164</td></tr>
+<tr><td>Gravelly Organic Soil with Sand (15% or more sand is present in the predominantly gravel fraction of 30% or more of the test sample retained on the No. 200 [0.075-mm] sieve.)</td><td>165</td></tr>
+<tr><td>Sandy Organic Soil with Gravel (An organic soil containing predominantly sand fraction at 30% or more of the test sample retained on the No. 200 [0.075-mm] sieve, of which 15% or more is gravel.) (9) In some cases through practice and experience it may be possible to further identify the organic soils as organic silt or organic clay.</td><td>166</td></tr>
+<tr><td>DESCRIPTION</td><td>CODE</td></tr>
+<tr><td>(a) Organic ClayClay with sufficient organic content to influence the soil properties. Forclassification, organic clay is a soil that would be classified as clay, exceptthat its LL value after oven drying is less than 75% of its LL value beforeoven drying. (ASTM D2487-85) Further classification is based on LL andPI.</td><td>171</td></tr>
+<tr><td>Organic Clay (OL)If the LL (not oven dried) is less than 50%; the PI is 4 or greater and the PIversus LL plot falls on or above the &quot;A&quot; line.</td><td>172</td></tr>
+<tr><td>Organic Clay (OH)If the LL (not oven dried) is 50% or greater; and the PI versus LL plot fallson or above the &quot;A&quot; line.</td><td>173</td></tr>
+<tr><td>(b) Organic SiltSilt with sufficient organic content to influence the soil properties. Forclassification, organic silt is a soil that would be classified as silt except thatits LL value after oven drying is less than 75% of its LL value before ovendrying. (ASTM D2487-85) Further classification is based on LL and PI.</td><td>176</td></tr>
+<tr><td>Organic Silt (OL)If the LL (not oven dried) is less than 50%; the PI is less than 4 or theposition of the PI versus LL plot falls below the &quot;A&quot; line.</td><td>177</td></tr>
+<tr><td>Organic Silt (OH)If the LL (not oven dried) is 50% or greater and the position of the PIversus LL plot falls below the &quot;A&quot; line.</td><td>178</td></tr>
+<tr><td>(10) Treated Soil(Material codes 180 through 183 are also included in Table 4.29 to indicatetreated subgrade soil type)</td><td>180</td></tr>
+<tr><td>(a) Lime-Treated SoilThe addition of lime to the soil which results in decreased soil density,changes in the plasticity properties of the soil and increased soil strength.</td><td>181</td></tr>
+<tr><td>(b) Cement-Treated SoilThe addition of portland cement to the soil that produces a hardened soil-cement which increases the stability of the soil.</td><td>182</td></tr>
+<tr><td>c) Bituminous-Treated Soil</td><td>183</td></tr>
+<tr><td>II. Coarse-Grained SoilsThe coarse-grained soils are those having 50 percent or less passing the No.200 (0.075-mm) sieve.</td><td>200</td></tr>
+<tr><td>(1) Sand (S)Granular material resulting from the disintegration, grinding, or crushing ofrock which will pass the No. 10 (2.00-mm) sieve and be retained on the No.200 (0.075-mm) sieve. Coarse sand is sand passing the No. 10 (2.00-mm)sieve and retained on the No. 40 (0.425-mm) sieve. Fine sand is sandpassing the No. 40 (0.425-mm) sieve and retained on the No. 200 (0.075-mm) sieve. (AASHTO M146-70, 1980)</td><td>201</td></tr>
+<tr><td>Poorly Graded Sand (SP)Predominantly one size or a range of sizes of sand with some intermediatesizes missing and 5% or less fines.</td><td>202</td></tr>
+<tr><td>Poorly graded sand is further classified according to the plasticity and type of finefraction and percent of gravel in the test sample.</td><td></td></tr>
+<tr><td>Poorly Graded Sand with Gravel(With 5% or less fines and 15% or more gravel)</td><td>203</td></tr>
+<tr><td>Poorly Graded Sand with Silt (SP-SM)(With 10% fines or ML or MH type and less than 15% gravel.)</td><td>204</td></tr>
+<tr><td>Poorly Graded Sand with Silt and Gravel(With 10% fines of ML or MH type and 15% or more gravel.)</td><td>205</td></tr>
+<tr><td>Poorly Graded Sand with Clay (SP-SC)(With 10% fines of CL or CH type and less than 15% gravel.)</td><td>206</td></tr>
+<tr><td>Poorly Graded Sand with Clay and Gravel(With 10% fines of CL or CH type and 15% or more gravel.)</td><td>207</td></tr>
+<tr><td>Well-Graded Sand (SW)A wide range of particle and substantial amounts of the intermediateparticle sizes with 5% or less fines. Well-graded sand is further classifiedaccording to the plasticity and type of fine fraction and percent of gravel inthe test sample.</td><td>208</td></tr>
+<tr><td>Well-Graded Sand with Gravel(With 5% or less fines and 15% or more gravel.)</td><td>209</td></tr>
+<tr><td>Well-Graded Sand with Silt (SW-SM)(With 10% fines of ML or MH type and less than 15% gravel.)</td><td>210</td></tr>
+<tr><td>Well-Graded Sand with Silt and Gravel(With 10% fines of ML or MH type and 15% or more gravel.)</td><td>211</td></tr>
+<tr><td>Well-Graded Sand with Clay (SW-SC)(With 10% fines of CL or CH type and less than 15% gravel.)</td><td>212</td></tr>
+<tr><td>Well-Graded Sand with Clay and Gravel(With 10% fines of CL or CH type and 15% or more gravel.)</td><td>213</td></tr>
+<tr><td>Silty Sand (SM)Sands with 15% or more fines passing the No. 200 (0.075-mm) sievehaving low or no plasticity and less than 15% gravel. The LL and PI basedon minus No. 40 (0.425-mm) sieve fraction should plot below the &quot;A&quot; lineon the plasticity chart.</td><td>214</td></tr>
+<tr><td>Silty Sand with GravelSilty sand with 15% or more fines and 15% or more gravel.</td><td>215</td></tr>
+<tr><td>Clayey Sand (SC)Sands with less than 15% gravel and 15% or more fines passing the No.200 (0.075-mm) sieve that are more clay-like and that range in plasticityfrom low to high. The LLs and PI of soils in this group should plot abovethe &quot;A&quot; line on the plasticity chart.</td><td>216</td></tr>
+<tr><td>Clayey Sand with GravelClayey sand with 15% or more fines and 15% or more gravel.</td><td>217</td></tr>
+<tr><td>(2) Gravel (G)Rounded particles of rock which will pass a 3-inch (75-mm) sieve and beretained on a No. 10 (2.00-mm) sieve. Coarse gravel, passing the 3-inch(75-mm) sieve and retained on the 1-inch (25-mm) sieve. Medium gravel,passing the 1-inch (25-mm) sieve and retained on the 3/8-inch (9.5-mm)sieve. Fine gravel, passing the 3/8-inch (9.5-mm) sieve and retained on theNo. 10 (2.00-mm) sieve. (AASHTO M146-70, 1980)</td><td>251</td></tr>
+<tr><td>Poorly Graded Gravel (GP)Poorly graded gravels, gravel-sand mixtures, little or no fines.Predominantly one size or a range of sizes with some intermediate sizesmissing. Poorly graded gravel is further classified according to theplasticity and type of fine fraction and percent of sand in the test sample.</td><td>252</td></tr>
+<tr><td>Poorly Graded Gravel with Sand(With 5% or less fines and 15% or more sand.)</td><td>253</td></tr>
+<tr><td>Poorly Graded Gravel with Silt (GP-GM)(With 10% fines of ML or MH type and less than 15% sand.)</td><td>254</td></tr>
+<tr><td>Poorly Graded Gravel with Silt and Sand(With 10% fines of ML or MH type and 15% or more sand.)</td><td>255</td></tr>
+<tr><td>Poorly Graded Gravel with Clay (GP-GC)(With 10% fines of CL or CH type and less than 15% sand.)</td><td>256</td></tr>
+<tr><td>Poorly Graded Gravel with Clay and Sand(With 10% fines of CL or CH type and 15% or more sand.)</td><td>257</td></tr>
+<tr><td>Well-Graded Gravel (GW)It has a wide range of particle sizes and substantial amounts of theintermediate particle sizes. (ASTM D2488-84) Well-graded gravel isfurther classified according to the plasticity and type of fine fraction andpercent of sand in the test sample.</td><td>258</td></tr>
+<tr><td>Well-Graded Gravel with Sand(With 5% or less fines and 15% or more sand.)</td><td>259</td></tr>
+<tr><td>Well-Graded Gravel with Silt (GW-GM)(With 10% fines of ML or MH type and less than 15% sand.)</td><td>260</td></tr>
+<tr><td>Well-Graded Gravel with Silt and Sand(With 10% fines of ML or MH type and 15% or more sand.)</td><td>261</td></tr>
+<tr><td>Well-Graded Gravel with Clay (GW-GC)(With 10% fines of CL or CH type and less than 15% sand.)</td><td>262</td></tr>
+<tr><td>Well-Graded Gravel with Clay and Sand(With 10% fines of CL or CH type and 15% or more sand.)</td><td>263</td></tr>
+<tr><td>Silty Gravel (GM)(With 15% or more fines having low or no plasticity and less than 15%sand.)</td><td>264</td></tr>
+<tr><td>Silty Gravel with Sand(With 15% or more fines and 15% or more sand.)</td><td>265</td></tr>
+<tr><td>Clayey Gravel (GC)Gravelly soils with 15% or more fines passing the No. 200 (0.075-mm)sieve that are more clay-like and that range in plasticity from low to highand less than 15% sand. The LLs and PIs of soils in this group should plotabove the &quot;A&quot; line on the plasticity chart.</td><td>266</td></tr>
+<tr><td>Clayey Gravel with Sand(With 15% or more fines and 15% or more sand.)</td><td>267</td></tr>
+<tr><td>III. Rock and StoneThis category includes naturally formed solid mineral matter occurring inlarge masses, and naturally or crushed angular particles of rock.</td><td>280</td></tr>
+<tr><td>(1) ShaleGray, black, reddish, or green rock which is fine-grained and composed of,or derived by erosion of sedimentary silts or clays, or of any type of rockthat contains clay. The cleavage surfaces of shales are generally dull andearthy.Shale converts to soil after field and/or laboratory processing (crushing,slaking, etc.)</td><td>281</td></tr>
+<tr><td>) RockNatural solid mineral matter occurring in large masses of fragments.(ASTM D653-85, AASHTO M146-70, 1980). The same code may be usedfor materials used in rock fill.</td><td>282</td></tr>
+<tr><td>(3) CobblesParticles of rock that will pass a 12-inch (305-mm) square opening and beretained on a 3-inch (75-mm) sieve. (ASTM D2488-84)</td><td>283</td></tr>
+<tr><td>(4) BoulderParticles of rock that will not pass a 12-inch (305-mm) square opening.(ASTM D2488-84)</td><td>284</td></tr>
+<tr><td>(5) Claystone/MudstoneClaystone and mudstone convert to soil after field and/or laboratoryprocessing (crushing, slaking, etc.)</td><td>285</td></tr>
+<tr><td>() SiltstoneSiltstone converts to soil after field and/or laboratory processing (crushing,slaking, etc.)</td><td>286</td></tr>
+<tr><td>(7) SandstoneSandstone converts to soil after field and/or laboratory processing(crushing, slaking, etc.)</td><td>287</td></tr>
+<tr><td>() SlagLarge fragments of the non-metallic product developed simultaneously withiron in a blast furnace that essentially consists of alumino-silicates of limeand other bases.</td><td>288</td></tr>
+<tr><td>(9) Shale ChunkRetrieved as 2- to 4-inch (50- to 100-mm) pieces of shale from field.Example of laboratory description: dry, brown, no reaction withhydrochloric acid (HCL). After laboratory processing by slaking in waterfor 24 hours, material identified as &quot;Sandy Lean Clay (CL)&quot; 61% ofclayey fines, LL = 37, PI = 16, 33% fine to medium sand; 6% gravel-sizepieces of shale.</td><td>289</td></tr>
+<tr><td>(10) Crushed SandstoneProduct of commercial crushing operation. Example of laboratorydescription: &quot;Poorly Graded Sand with Silt (SP-SM)&quot; 91% fine tomedium sand; 9% silty (estimated) fines; dry, reddish-brown, strongreaction with HCL.</td><td>290</td></tr>
+<tr><td>(11) Crushed LimestoneProduct of commercial crushing operation on limestone rock pieces.</td><td>291</td></tr>
+<tr><td>(12) Crushed RockProcessed gravel and cobbles from a pit. Example of laboratorydescription: &quot;Poorly Graded Gravel (GP)&quot; 89% fine, hard, angular gravel-size particles; 11% coarse, hard, angular sand-size particles, dry, tan; noreaction with HCL; coefficient of curvature 2.4, and uniformity coefficient0.9.</td><td>292</td></tr>
+<tr><td>(13) Broken ShellsExample of laboratory description: 62% gravel-size, broken shells; 31%sand and sand-size shell pieces; 7% fines; would be identified as &quot;PoorlyGraded Gravel with Sand (GP).&quot;</td><td>293</td></tr>
+<tr><td>(14) Other (specify if possible or use the term unknown)</td><td>294</td></tr>
+</tbody>
+</table></div>
+
+<p><em>Source: Long Term Pavement Performance Project Laboratory Materials Testing and Handling Guide, Table 4.26.</em> [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<!-- concept-tabular:end -->
+
+<p><small>[1] — Ch. 3 (pp. 37–40), App. B (pp. 263–306), App. D (pp. 349–385)</small></p>
+<p>In the laboratory, any indication that the bulk sample does not meet the minimum weight specified for the aggregate size triggers an immediate adjustment of the testing protocol. When the received bulk weight falls below the values shown in Table 3.6, the lab must limit the initial test to a dry‑sieving gradation (Protocol P41) on the available 40 lb (18 kg) portion, reuse that material for the remaining protocols, store the residual specimen, and flag the result with comment code 86. The same comment code is applied whenever the test sample weight is less than the minimum required by AASHTO T27‑88I, signalling a weight deficiency that may require a larger sample or a repeat test. A sieve analysis that reveals an excessive proportion of material passing the No. 200 (0.075 mm) sieve also demands corrective action. An unusually high fines content suggests that the washing operation was inefficient or that the aggregate is degrading; the laboratory must investigate the washing step and may need to conduct additional testing to confirm the material’s condition. Retention thresholds on the coarse‑aggregate sieves constitute further triggers. If a Type 1 sample retains more than ten percent on the 37.5‑mm sieve, or a Type 2 sample retains more than ten percent on the 12.5‑mm sieve, the specimen must be withdrawn from testing, placed in storage, and the FHWA COTR notified for corrective direction. The same ten‑percent rule applies to the gradation of thin‑walled‑tube specimens; exceeding it halts testing and the material is stored pending further instruction. Physical defects in thin‑walled‑tube samples also require a procedural shift. Any tube that, after trimming, does not provide a length at least twice its diameter, or that exhibits cracks, broken corners, oversized particles, roots, wood, organic material, or gouges, must be rejected. When such defects are found, the laboratory must either select an alternative tube or prepare a reconstituted specimen from the bulk sample. Moreover, if the gradation and plasticity‑index tests indicate that the material represented by the tube is actually a Type 1 soil, the tube is not used and the bulk sample is recompacted as a Type 1 specimen. When the visual inspection of the coarse‑aggregate portion shows that more than twenty‑five percent of the surface is coated with clay, the sample no longer satisfies Requirement 1. In that case the visual examination is stopped and the laboratory proceeds with the wet‑and‑dry sieving procedure defined in Protocol P51. Similarly, if thin‑walled tubes are unavailable or deemed unsuitable, the lab must substitute bulk‑sample remolded specimens for resilient‑modulus testing. Each of these deviations—insufficient bulk weight, comment‑code‑86 flags, excessive fines, high coarse‑aggregate retention, extensive clay coating, physical tube defects, or misidentified soil type—serves as a trigger for adjusting the testing sequence, invoking alternative methods, storing the material, notifying the COTR, or obtaining additional material to ensure that the test results remain representative and reliable. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 3 (pp. 37–40), App. B (pp. 263–306), App. D (pp. 360–372)</small></p>
+<h2 id="nonconformance-and-corrective-action">Nonconformance and corrective action</h2>
+<p>When inspection or testing reveals that a pavement material sample does not meet the prescribed limits, the protocol requires immediate corrective actions to prevent non‑conforming material from entering the testing program. If a Type 1 bulk or thin‑walled tube sample retains more than ten percent of its mass on the 37.5‑mm (1.5‑inch) sieve, the material must be withheld from testing, placed in storage, and the FHWA Contracting Officer’s Technical Representative notified for further direction. When the retention on that sieve is ten percent or less, the oversize fraction is removed (scalped) before the specimen proceeds to testing. A similar rule applies to Type 2 material: retention exceeding ten percent on the 12.5‑mm (½‑inch) sieve triggers storage and COTR notification, whereas retention at or below ten percent results in scalping of the material larger than the 12.5‑mm sieve prior to testing. In cases where gradation and plastic‑index tests show that a thin‑walled tube actually represents a Type 1 material, the tube is rejected and a new specimen is recompacted from the bulk sample as a Type 1 specimen. If a gradation test indicates that a Type 2 sample exceeds the ten‑percent retention limit on the 12.5‑mm sieve, the same storage‑and‑notification procedure is followed. When an undisturbed subgrade sample cannot be obtained at a specific location, a reconstituted specimen is prepared from the bulk sample taken from the same end of the test section and the same layer, ensuring that only representative material is tested. Visual inspection of subgrade aggregates also triggers actions: if more than twenty‑five percent of the aggregate surface is coated, the visual examination is halted and the sample is subjected to the wet‑and‑dry sieving method defined in Protocol P51. Finally, if a test sample does not meet the minimum weight required by AASHTO T27‑88I, the test is still performed but the deficiency is recorded with a standard comment code, documenting the non‑conformance while allowing the test result to be retained. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 292–306), App. D (pp. 368–372)</small></p>
+<p>Work should be corrected by preparing a reconstituted specimen from the bulk sample whenever a suitable undisturbed subgrade sample cannot be obtained at a location. A sample must be rejected and not tested if the thin‑walled tube specimen is defective—such as having cracks, broken corners, oversized particles, roots, wood, organic material, or gouges—or if gradation and PI testing show the material is a Type 1 material, or if a Type 2 sample retains more than ten percent on the 12.5‑mm sieve; in those cases the material is stored pending further instruction. The source does not provide guidance for retesting, acceptance with adjustment, or further investigation beyond these corrective or reject actions. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 305–306)</small></p>
+<h2 id="documentation-and-reporting">Documentation and reporting</h2>
+<p>The pavement material sampling and testing record must contain a complete sample identification that lists the laboratory identification code, region, state and state code, the SHRP ID, the layer number, the field‑set number, the sample‑area number, the sample‑location number and the LTPP sample number. The same record must also include the test identification, namely the LTPP test designation, the LTPP protocol number, the laboratory test number and the date the test was performed. For each designated sampling area the results of the laboratory analyses are entered separately; these results include the gradation percentages, the liquid limit, plastic limit and calculated plasticity index, the moisture content determined after triaxial testing, any calculated fines, and the natural moisture content of thin‑walled tube specimens. When bulk or thin‑walled tube samples are taken, the location and depth of each specimen are recorded, the rationale for selecting the particular tube (typically the top of the first tube that meets the criteria) is noted, and any observed defects such as cracks, large particles, roots or gouges are documented. The laboratory test data sheets (e.g., T46, T51, T51A) capture these details and the final test report summarizes them. All inspection and handling steps are documented, including the assignment of laboratory test numbers (for example, a bulk sample taken at the beginning of the section receives the number “1”), the verification that each specimen is at least twice the diameter of the prepared sample, and the confirmation that the specimen meets weight requirements. Deviations from the prescribed standards are recorded with the appropriate standard comment code; for instance, an undersized sample that nevertheless is tested is logged as a violation of AASHTO T27‑88I, and a sample that fails the weight minimum is treated similarly. If a gradation test shows more than ten percent of the material retained on the 12.5‑mm (½‑inch) sieve, the material is not tested, it is stored pending further instruction, and the FHWA COTR is notified. When a Type 1 material is identified in a thin‑walled tube, the tube is rejected and a recompacted specimen is prepared, with the source and depth of the replacement bulk sample recorded. The record also includes the certifications of the laboratory and the test procedures, referencing AASHTO T234‑85, AASHTO T265‑86 and LTPP Protocol P49, thereby providing the required certification for the test results. Any corrective actions taken to address non‑conformances—such as storing non‑conforming material, notifying the COTR, or performing a re‑constitution of a specimen—are entered in the same document, ensuring full traceability of the sample to the test section and compliance with FHWA requirements. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 263–306), App. D (pp. 360–372)</small></p>
+<p>Quality records for unbound granular base and subbase materials are entered on the FHWA test forms with the appropriate comment code that reflects the sampling condition; when the bulk sample meets the required weight thresholds (for example, 80 lb or 140 lb depending on aggregate size) the results are reported with code 82 for classification tests, code 83 for combined P44/P46 tests, code 84 for P46 storage, and code 86 when the sample size is deficient. The reviewer verifies that the bulk‑sample weight and the derived test‑sample weights follow the protocol rules, applies the correct comment code, and confirms that any saved sample has been labeled and stored for possible future LTPP use, thereby providing documented evidence for material acceptance and a reference specimen for later performance evaluation. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 3 (pp. 37–40)</small></p>
+<h2 id="related-concepts">Related Concepts</h2>
+<ul>
+<li><a href="aggregate-sample-separation-protocol.html">Aggregate Sample Separation Protocol</a></li>
+<li><a href="ltpp-subgrade-and-base-material-testing.html">LTPP Subgrade and Base Material Testing</a></li>
+<li><a href="mold-usage-in-testing-procedures.html">Mold Usage in Testing Procedures</a></li>
+<li><a href="permeability-testing-of-unbound-granular-layers.html">Permeability Testing of Unbound Granular Layers</a></li>
+</ul>
+<section class="references" aria-labelledby="references-heading">
+<h2 id="references-heading">References</h2>
+<ol>
+<li id="ref-1">A. L. Simpson, P. N. Schmalzer, and G. R. Rada, &quot;Long Term Pavement Performance Project Laboratory Materials Testing And Handling Guide,&quot; MACTEC Engineering and Consulting, Inc., Rep. FHWA-HRT-07-052, 2007.</li>
+</ol>
+</section></article>
+<style>
+/* FR-MH-D.3: hierarchy concept-map diagram (md->html reverse builder; per-page inject) */
+figure.hier-diagram { overflow-x: auto; margin: 1.5rem 0; }
+svg.hd { max-width: 100%; height: auto; display: block; margin-inline: auto;
+  font: 500 13px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+svg.hd text { text-anchor: middle; dominant-baseline: middle; }
+svg.hd .hd-hub rect { fill: var(--accent); stroke: var(--accent); }
+svg.hd .hd-hub text { fill: var(--bg); }
+svg.hd .hd-child rect { fill: var(--chip); stroke: var(--border); stroke-width: 1; }
+svg.hd .hd-child text { fill: var(--fg); }
+svg.hd .hd-edge { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+svg.hd .hd-stub { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 3 3; }
+svg.hd .hd-child { cursor: pointer; }
+svg.hd .hd-child a rect { transition: fill .12s ease, stroke .12s ease; }
+svg.hd .hd-child:hover rect,
+svg.hd .hd-child a:focus rect,
+svg.hd .hd-child a:focus-visible rect { fill: var(--chip); stroke: var(--link); stroke-width: 2; }
+.hd-tooltip { position: fixed; z-index: 10000; max-width: 22rem; padding: .45rem .7rem;
+  background: var(--fg); color: var(--bg); border: 1px solid var(--border); border-radius: 6px;
+  font-size: .8rem; line-height: 1.4; pointer-events: none; opacity: 0; visibility: hidden;
+  transition: opacity .12s ease; box-shadow: 0 3px 12px rgba(0, 0, 0, .28); }
+.hd-tooltip.hd-tooltip-show { opacity: 1; visibility: visible; }
+</style>
+<script>
+(function () {
+  var tip = null;
+  function ensureTip() {
+    if (!tip) {
+      tip = document.createElement("div");
+      tip.className = "hd-tooltip";
+      tip.setAttribute("role", "tooltip");
+      document.body.appendChild(tip);
+    }
+    return tip;
+  }
+  function show(node) {
+    var desc = node.getAttribute("data-desc");
+    if (!desc) return;
+    var t = ensureTip();
+    t.textContent = desc;
+    var r = node.getBoundingClientRect();
+    t.style.left = Math.max(8, Math.round(r.left)) + "px";
+    t.style.top = Math.round(r.bottom + 8) + "px";
+    t.classList.add("hd-tooltip-show");
+  }
+  function hide() { if (tip) tip.classList.remove("hd-tooltip-show"); }
+  var nodes = document.querySelectorAll(".hd-child");
+  for (var i = 0; i < nodes.length; i++) {
+    (function (node) {
+      node.addEventListener("mouseenter", function () { show(node); });
+      node.addEventListener("mouseleave", hide);
+      var focusTarget = node.querySelector("a") || node;
+      focusTarget.addEventListener("focus", function () { show(node); });
+      focusTarget.addEventListener("blur", hide);
+    })(nodes[i]);
+  }
+})();
+</script>
+<style>
+/* FR-MH-21.2: formula-block display math (md->html reverse builder; per-page inject) */
+div.fc-math { overflow-x: auto; margin: 1rem 0; }
+
+/* FR-MH-21.12(a): formula-block calculator disclosure (md->html reverse builder; per-page inject) */
+details.fc-calc { margin: 1rem 0; }
+details.fc-calc > summary { cursor: pointer; }
+details.fc-calc iframe { display: block; box-sizing: content-box; width: calc(100% - 2px);
+  height: 28rem; margin-top: .5rem; border: 1px solid var(--border); }
+</style>
+<script>
+window.addEventListener("message", function (e) {
+  if (!e.data || e.data.type !== "fc-calc-height") return;
+  var frames = document.querySelectorAll("details.fc-calc iframe");
+  for (var i = 0; i < frames.length; i++) {
+    if (frames[i].contentWindow === e.source) frames[i].style.height = e.data.height + "px";
+  }
+});
+</script>
+<div id="uc-banner" role="status" title="This page is still being built and may change."><span aria-hidden="true">🚧</span> Under construction</div>
+</main>
+</div>
+<div id="lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="lb-cap"><button class="lb-close" aria-label="Close">×</button><img alt=""><div class="lb-cap" id="lb-cap"></div></div>
+<script>
+(function () {
+  var toggle = document.getElementById('navToggle');
+  var sidebar = document.getElementById('sidebar');
+  var mobile = window.matchMedia('(max-width: 760px)');
+  function setInert() { if (sidebar) { if (mobile.matches && !sidebar.classList.contains('open')) { sidebar.setAttribute('inert', ''); } else { sidebar.removeAttribute('inert'); } } }
+  setInert();
+  if (mobile.addEventListener) mobile.addEventListener('change', setInert);
+  if (toggle && sidebar) {
+    toggle.addEventListener('click', function () {
+      var open = sidebar.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        sidebar.removeAttribute('inert');
+        var first = sidebar.querySelector('input, a, summary');
+        if (first) first.focus();
+      } else {
+        setInert();
+        toggle.focus();
+      }
+    });
+    sidebar.addEventListener('click', function (e) {
+      if (e.target.closest('a') && mobile.matches) {
+        sidebar.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+        setInert();
+      }
+    });
+  }
+  var filter = document.getElementById('filter');
+  var tree = document.getElementById('tree');
+  if (filter && tree) {
+    var snapshot = new Set();
+    tree.querySelectorAll('details').forEach(function (d) { if (d.hasAttribute('open')) snapshot.add(d); });
+    filter.addEventListener('input', function () {
+      var q = filter.value.trim().toLowerCase();
+      var items = tree.querySelectorAll('li');
+      if (!q) {
+        items.forEach(function (li) { li.hidden = false; });
+        tree.querySelectorAll('details').forEach(function (d) { d.open = snapshot.has(d); });
+        return;
+      }
+      items.forEach(function (li) { li.hidden = true; });
+      tree.querySelectorAll('li > a').forEach(function (a) {
+        if (a.textContent.toLowerCase().indexOf(q) === -1) return;
+        var li = a.parentElement;
+        li.hidden = false;
+        var p = li.parentElement;
+        while (p && p !== tree) {
+          if (p.tagName === 'LI') p.hidden = false;
+          if (p.tagName === 'DETAILS') p.open = true;
+          p = p.parentElement;
+        }
+      });
+    });
+  }
+})();
+</script>
+<script>
+(function () {
+  var lb, img, cap, closeBtn, opener;
+  function capFor(el) { var f = el.closest('figure'), fc = f && f.querySelector('figcaption');
+    var p = el.closest('p'), em = p && p.querySelector('em');
+    return (fc ? fc.textContent.trim().replace(/\s*\[\d+\]$/, '') : '')
+      || (em ? em.textContent.trim() : '') || el.getAttribute('alt') || ''; }
+  function openLb(el, btn) { if (!lb) return; opener = btn; img.setAttribute('src', el.getAttribute('src'));
+    var c = capFor(el); img.setAttribute('alt', c); cap.textContent = c;
+    cap.style.display = c ? '' : 'none';
+    lb.classList.add('open'); lb.setAttribute('aria-hidden', 'false'); closeBtn.focus(); }
+  function closeLb() { if (!lb || !lb.classList.contains('open')) return; lb.classList.remove('open');
+    lb.setAttribute('aria-hidden', 'true'); img.removeAttribute('src');
+    if (opener) { opener.focus(); opener = null; } }
+  document.addEventListener('DOMContentLoaded', function () {
+    lb = document.getElementById('lightbox'); if (!lb) return;
+    img = lb.querySelector('img'); cap = lb.querySelector('.lb-cap'); closeBtn = lb.querySelector('.lb-close');
+    lb.addEventListener('click', closeLb);
+    document.querySelectorAll('article img').forEach(function (el) {
+      var c = capFor(el), btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'lb-open'; btn.textContent = 'Enlarge figure';
+      btn.setAttribute('aria-label', c ? 'Enlarge figure: ' + c : 'Enlarge figure');
+      el.insertAdjacentElement('afterend', btn);
+      btn.addEventListener('click', function () { openLb(el, btn); });
+      el.addEventListener('click', function () { openLb(el, btn); });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!lb.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLb();
+      else if (e.key === 'Tab') { e.preventDefault(); closeBtn.focus(); }
+    });
+  });
+})();
+</script>
+</body>
+</html>

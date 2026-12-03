@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asphalt Production and Utilization</title>
+<style>
+:root {
+  --bg: #ffffff;
+  --fg: #1c1c1c;
+  --ink: #1c1c1c;
+  --muted: #5b6472;
+  --sub: #5b6472;
+  --border: #e4e0da;
+  --line: #e4e0da;
+  --table-border: #8a857d;
+  --chip: #f1ede6;
+  --code: #f4f4f0;
+  --accent: #7a4a63;
+  --link: #2456c7;
+  --sidebar-bg: #23222a;
+  --sidebar-ink: #eae7e2;
+  --sidebar-sub: #9d97a8;
+  --sidebar-line: rgba(255, 255, 255, 0.1);
+  --sidebar-active: #c98fa8;
+  --sidebar-width: 300px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; padding: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+/* a11y: focus-visible (light content + dark sidebar) + skip link (FR-OB-14.1) */
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.sidebar :focus-visible { outline: 2px solid var(--sidebar-active); outline-offset: 2px; }
+.skip-link { position: absolute; left: -9999px; top: 0; background: var(--bg);
+  color: var(--link); padding: .5rem 1rem; border: 1px solid var(--border); z-index: 100; }
+.skip-link:focus { left: 0; }
+
+/* layout shell (adapted from example/00_table_of_contents.html) */
+.shell { display: flex; min-height: 100vh; }
+.sidebar { position: sticky; top: 0; align-self: flex-start; width: var(--sidebar-width);
+  flex: 0 0 var(--sidebar-width); height: 100vh; overflow-y: auto; background: var(--sidebar-bg);
+  color: var(--sidebar-ink); padding: 28px 20px 40px;
+  font-family: "Helvetica Neue", Arial, sans-serif; }
+.sidebar-head { margin-bottom: 18px; padding-bottom: 16px;
+  border-bottom: 1px solid var(--sidebar-line); }
+.brand-kicker { margin: 0 0 6px; letter-spacing: .14em; text-transform: uppercase;
+  font-size: .72rem; color: var(--sidebar-active); font-weight: 700; }
+.brand-title { margin: 0 0 8px; font-size: 1.1rem; line-height: 1.3; font-weight: 700;
+  color: var(--sidebar-ink); }
+.brand-count { margin: 0; font-size: .8rem; color: var(--sidebar-sub); }
+.sidebar-filter { width: 100%; padding: .5rem .7rem; margin: 0 0 16px; font: inherit;
+  font-size: .85rem; color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--sidebar-line); border-radius: 6px; }
+.sidebar-filter::placeholder { color: var(--sidebar-sub); }
+.content { flex: 1 1 auto; min-width: 0; padding: 48px 56px 120px; max-width: none; }
+.nav-toggle { display: none; }
+
+/* sidebar hierarchy tree: native <details>, indent capped for 375px (FR-OB-6.4) */
+.tree, .tree ul { list-style: none; margin: 0; padding: 0; }
+.tree li { padding: 1px 0; }
+.tree ul { margin-left: .3rem; padding-left: .6rem; border-left: 1px solid var(--sidebar-line); }
+.tree a { display: inline-block; color: var(--sidebar-sub); text-decoration: none;
+  padding: 3px 6px; border-radius: 5px; overflow-wrap: break-word; word-break: break-word; }
+.tree a:hover { color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06); }
+.tree a.active { color: var(--sidebar-ink); font-weight: 700;
+  border-left: 3px solid var(--sidebar-active); padding-left: 6px;
+  background: rgba(201, 143, 168, 0.16); }
+.tree details { display: inline; }
+.tree summary { list-style: none; cursor: pointer; color: var(--sidebar-sub);
+  user-select: none; padding: 0 4px; display: inline-block; }
+.tree summary::-webkit-details-marker { display: none; }
+.tree details[open] > summary { color: var(--sidebar-ink); }
+.tree li[hidden] { display: none; }
+
+/* content typography */
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+/* WCAG 1.4.1 (FR-OB-14.2, amended 2026-09-29): a link in running text is underlined, not
+   marked by colour alone. `:where` keeps the rule at the weight of `a`, so `sup a` and `.tag`
+   keep their own style; nav (breadcrumb, page TOC, sidebar) is chrome. */
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)) {
+  text-decoration: underline; }
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)):hover {
+  text-decoration-thickness: 2px; }
+h1 { font-size: 1.75rem; line-height: 1.25; margin: .1em 0 .4em;
+  border-bottom: 3px solid var(--accent); padding-bottom: .35em; color: var(--ink); }
+h2 { font-size: 1.25rem; color: var(--accent); margin-top: 2rem; padding-bottom: .3rem;
+  border-bottom: 1px solid var(--border); }
+h3 { font-size: 1.05rem; color: var(--sub); }
+p, li { color: var(--ink); }
+blockquote { margin: 1rem 0; padding: .1rem 1rem; border-left: 3px solid var(--border);
+  color: var(--muted); }
+hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+code { background: var(--code); padding: .1em .35em; border-radius: 4px; font-size: .9em; }
+pre { background: var(--code); padding: .75rem 1rem; border-radius: 6px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+
+/* tables keep display:table; each sits in a focusable, named div.table-scroll region that
+   scrolls instead (FR-OB-5.1, amended 2026-09-28) */
+table { border-collapse: collapse; }
+div.table-scroll { overflow-x: auto; margin: 1rem 0; }
+div.table-scroll:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+th, td { border: 1px solid var(--table-border); padding: .35rem .65rem; text-align: left; }
+th { background: var(--chip); color: var(--fg); }
+caption { text-align: left; font-weight: 600; padding-bottom: .35rem; color: var(--fg); }
+
+/* images capped to the content column (FR-OB-3.4) */
+img { max-width: 100%; height: auto; display: block; margin: 1rem 0;
+  border: 1px solid var(--border); border-radius: 4px; }
+article img { max-width: 100%; height: auto; }
+figure { margin: 1.4em 0; }
+figcaption { font-size: .86rem; color: var(--sub); margin-top: .5em; font-style: italic; }
+
+/* concept-viewer content classes, retuned to the light content palette */
+nav { margin-bottom: 1.5rem; font-size: .9rem; }
+.muted { color: var(--muted); }
+.meta { margin: .25rem 0 1.75rem; padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--border); font-size: .85rem; color: var(--muted); }
+.meta div { margin-top: .2rem; }
+.tag { display: inline-block; background: var(--chip); border: 1px solid var(--border);
+  border-radius: 999px; padding: 0 .6em; font-size: .74rem; color: var(--muted);
+  margin: 0 .15rem .15rem 0; white-space: nowrap; }
+a.tag:hover { text-decoration: none; color: var(--fg); border-color: var(--muted); }
+.src { font-size: .78em; color: var(--muted); }
+a.src { color: var(--link); }
+.missing { color: var(--muted); border-bottom: 1px dotted var(--muted); cursor: help; }
+.breadcrumb { color: var(--muted); }
+.breadcrumb a { color: var(--link); }
+.breadcrumb .crumb-sep { margin: 0 .35em; color: var(--muted); }
+.breadcrumb .crumb-current { color: var(--fg); }
+.part-of { color: var(--muted); }
+.part-of::before { content: "\2193 "; }
+.subconcepts { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts::before { content: "\25b8 "; }
+
+/* citation rules */
+sup a { text-decoration: none; color: var(--link); }
+.references { margin-top: 2.5rem; font-size: .9rem; }
+.references li { margin: .35rem 0; overflow-wrap: anywhere; }
+.references li:target { background: var(--chip); outline: 2px solid var(--accent); }
+.page-toc { border: 1px solid var(--border); border-radius: 6px; padding: .55rem .9rem;
+  margin: 1.25rem 0 1.75rem; background: var(--chip); font-size: .9rem; }
+.page-toc-title { margin: 0 0 .3rem; font-size: .72rem; text-transform: uppercase;
+  letter-spacing: .05em; color: var(--muted); }
+.page-toc ul { margin: 0; padding-left: 1.15rem; }
+.page-toc ul ul { padding-left: 1rem; }
+.page-toc li { margin: .12rem 0; }
+.sources-toggle { margin: .2rem 0; }
+.sources-toggle > summary { cursor: pointer; color: var(--muted); }
+.sources-toggle > summary:hover { color: var(--fg); }
+.sources-body { margin-top: .35rem; }
+.subconcepts-toggle { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts-toggle > summary { cursor: pointer; }
+.subconcepts-body { margin-top: .4rem; }
+
+/* responsive: off-canvas sidebar */
+@media (max-width: 900px) {
+  .content { padding: 40px 24px 100px; max-width: 100%; }
+}
+@media (max-width: 760px) {
+  .nav-toggle { display: block; position: fixed; top: 14px; left: 14px; z-index: 40;
+    background: var(--sidebar-bg); color: var(--sidebar-ink); border: none;
+    border-radius: 20px; padding: 10px 16px; font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: .85rem; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+  .shell { display: block; }
+  .sidebar { position: fixed; top: 0; left: 0; height: 100vh; z-index: 30;
+    transform: translateX(-100%); transition: transform .2s ease;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.3); }
+  .sidebar.open { transform: translateX(0); }
+  .content { padding: 84px 20px 100px; }
+}
+
+/* print */
+@media print {
+  .sidebar, .nav-toggle { display: none; }
+  .shell { display: block; }
+  .content { padding: 0; max-width: 100%; }
+}
+
+/* reduced motion (FR-OB-14.3) */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; animation: none !important; }
+}
+/* figures: neat max size + centered, with its caption; click-to-zoom lightbox overlay.
+   Inert on figure-free pages (no `article img` -> no handlers). Self-contained, no loads. */
+article img { max-width: 100%; max-height: 20rem; width: auto; height: auto;
+  margin: 1.1rem auto; display: block; cursor: zoom-in; border-radius: 6px;
+  border: 1px solid rgba(128,128,128,.28); }
+article p:has(img) { text-align: center; }
+article p:has(img) em { color: var(--sub); font-size: .9rem; line-height: 1.5; }
+#lightbox { position: fixed; inset: 0; z-index: 3000; display: none;
+  flex-direction: column; align-items: center; justify-content: center; gap: 1.1rem;
+  padding: 3rem 1.5rem; background: rgba(0,0,0,.9); cursor: zoom-out; }
+#lightbox.open { display: flex; }
+#lightbox img { max-width: 94vw; max-height: 80vh; width: auto; height: auto;
+  object-fit: contain; border-radius: 4px; box-shadow: 0 8px 44px rgba(0,0,0,.6); }
+#lightbox .lb-cap { color: #f1f1f1; max-width: 58rem; text-align: center;
+  font-size: .95rem; line-height: 1.5; }
+#lightbox .lb-close { position: fixed; top: .6rem; right: 1rem; color: #fff;
+  font: 400 2.2rem/1 system-ui, sans-serif; background: none; border: 0;
+  cursor: pointer; opacity: .85; }
+#lightbox .lb-close:focus-visible { outline: 2px solid #ffffff; }
+/* concept-compliance figures (FR-OB-14.8): the image centred and capped by `article img`; the
+   figcaption styled as the `<p><img><em>` caption line; the long description a native
+   disclosure (ring: :focus-visible). */
+figure.cmp-figure { text-align: center; }
+figure.cmp-figure figcaption { color: var(--sub); font-size: .9rem; line-height: 1.5;
+  font-style: italic; }
+details.cmp-longdesc > summary { cursor: pointer; color: var(--muted); }
+/* the lightbox opener LIGHTBOX_JS puts after each image: a native button, shown while it has
+   keyboard focus (mouse users click the image, as before) */
+.lb-open { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.lb-open:focus-visible { position: static; display: block; width: auto; height: auto;
+  margin: 0 auto 1rem; padding: .2rem .7rem; overflow: visible; clip-path: none;
+  font: inherit; font-size: .85rem; color: var(--link); background: var(--bg);
+  border: 1px solid var(--border); border-radius: 4px; cursor: zoom-in; }
+
+/* FR-MH-5.1: parent_relation typed-edge chip + reading sub-line (md->html reverse builder) */
+.edge { display: inline-block; margin-left: .5em; padding: 0 .55em; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--chip); color: var(--muted);
+  font-size: .72rem; white-space: nowrap; vertical-align: baseline; }
+.edge-taxonomic { border-color: #6b7fd7; color: #4a5fc0; }
+.edge-evaluative { border-color: #d78f6b; color: #b5673f; }
+.edge-attributive { border-color: #6bb2d7; color: #3f86b5; }
+.edge-compositional { border-color: #7ac07a; color: #4a9a4a; }
+.edge-causal { border-color: #c07a9a; color: #a04a72; }
+.edge-reading { font-size: .8rem; color: var(--muted); font-style: italic; margin-top: .15rem; }
+
+/* FR-MH-17: per-page under-construction badge (md->html reverse builder) */
+#uc-banner{position:fixed;top:14px;right:14px;z-index:100000;display:inline-flex;align-items:center;
+  gap:.45em;padding:.5em .9em;background:#ffcf33;color:#1a1a1a;border:2px solid #1a1a1a;border-radius:10px;
+  font:700 .82rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:.03em;
+  text-transform:uppercase;box-shadow:0 3px 12px rgba(0,0,0,.28);pointer-events:none;user-select:none}
+@media (prefers-reduced-motion:no-preference){#uc-banner{animation:uc-bob 1.8s ease-in-out infinite}
+  @keyframes uc-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}}
+@media (max-width:760px){#uc-banner{top:10px;right:10px;font-size:.72rem;padding:.4em .7em}}
+</style>
+</head>
+<body>
+<!-- Generated by output-builder 1.0 from corpus: /private/var/folders/xw/2czr5dw570s6ch6fmb3rxllh0000gn/T/tmp.4Ih7Ms1p2U -->
+<a class="skip-link" href="#content">Skip to content</a>
+<button id="navToggle" class="nav-toggle" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">&#9776; Concepts</button>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Concept hierarchy">
+<div class="sidebar-head">
+<p class="brand-kicker">Wiki</p>
+<p class="brand-title">Concepts</p>
+<p class="brand-count">91 concepts</p>
+</div>
+<input id="filter" class="sidebar-filter" type="search" aria-label="Filter concepts by title, tag, or alias" placeholder="Filter concepts…">
+<ul class="tree" id="tree"><li><a href="fhwa-asphalt-pavement-guides.html">FHWA Asphalt Pavement Guides (Sustainability, Recycled Tire Rubber, LTPP Laboratory Testing)</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="sustainable-pavement-materials-and-mixtures.html">Sustainable Pavement Materials and Mixtures</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binders-and-mixtures.html">Asphalt Binders and Mixtures</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-production-and-utilization.html" class="active" aria-current="page">Asphalt Production and Utilization</a></li><li><a href="binder-content-optimization-in-asphalt-mix-design.html">Binder Content Optimization in Asphalt Mix Design</a></li><li><a href="gtr-modified-asphalt-binder-design.html">GTR Modified Asphalt Binder Design</a></li><li><a href="reclaimed-asphalt-material-utilization-in-mixture-design.html">Reclaimed Asphalt Material Utilization in Mixture Design</a></li><li><a href="warm-mix-asphalt-production-management.html">Warm-Mix Asphalt Production Management</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="warm-mix-asphalt-production-technologies.html">Warm-Mix Asphalt Production Technologies</a></li></ul></details></li></ul></details></li><li><a href="sustainable-aggregate-selection-and-material-processing.html">Sustainable Aggregate Selection and Material Processing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-concrete-aggregate-properties-and-applications.html">Recycled Concrete Aggregate Properties and Applications</a></li></ul></details></li><li><a href="sustainable-concrete-mix-design.html">Sustainable Concrete Mix Design</a></li></ul></details></li><li><a href="sustainable-pavement-construction.html">Sustainable Pavement Construction</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="construction-emissions.html">Construction Emissions</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="construction-traffic-delays-and-emissions.html">Construction Traffic Delays and Emissions</a></li><li><a href="energy-efficiency-in-pavement-construction.html">Energy Efficiency in Pavement Construction</a></li></ul></details></li><li><a href="nondestructive-testing-in-asphalt-pavement-quality-assurance.html">Nondestructive Testing in Asphalt Pavement Quality Assurance</a></li><li><a href="pavement-construction-noise-and-emissions.html">Pavement Construction Noise and Emissions</a></li><li><a href="timely-joint-sawing.html">Timely Joint Sawing</a></li><li><a href="two-lift-paving-environmental-sustainability.html">Two-Lift Paving Environmental Sustainability</a></li></ul></details></li><li><a href="pavement-maintenance-rehabilitation-and-end-of-life.html">Pavement Maintenance, Rehabilitation and End of Life</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-end-of-life-options.html">Concrete Pavement End-of-Life Options</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-reuse.html">Concrete Pavement Reuse</a></li></ul></details></li><li><a href="foamed-asphalt-recycling-technique.html">Foamed Asphalt Recycling Technique</a></li><li><a href="sustainable-pavement-maintenance-practices.html">Sustainable Pavement Maintenance Practices</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-preservation-and-rehabilitation.html">Concrete Pavement Preservation and Rehabilitation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="bonding-quality-in-concrete-overlays.html">Bonding Quality in Concrete Overlays</a></li><li><a href="diamond-grinding-surface-texture-enhancement.html">Diamond Grinding Surface Texture Enhancement</a></li><li><a href="dowel-bar-load-transfer-enhancement.html">Dowel Bar Load Transfer Enhancement</a></li><li><a href="drainable-material-use-in-pavement-maintenance.html">Drainable Material Use in Pavement Maintenance</a></li><li><a href="slab-stabilization-and-repair-techniques.html">Slab Stabilization and Repair Techniques</a></li></ul></details></li><li><a href="asphalt-overlay-environmental-burden.html">Asphalt Overlay Environmental Burden</a></li><li><a href="crack-sealing-and-chip-sealing.html">Crack Sealing and Chip Sealing</a></li><li><a href="environmental-impact-of-preservation-treatments.html">Environmental Impact of Preservation Treatments</a></li><li><a href="hot-in-place-recycling-process.html">Hot In-Place Recycling Process</a></li><li><a href="ultra-thin-bonded-wearing-course-application.html">Ultra-Thin Bonded Wearing Course Application</a></li></ul></details></li></ul></details></li><li><a href="material-testing-methods.html">LTPP Laboratory Test Methods for Pavement Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binder-characterization.html">Laboratory Characterization of Asphalt Binders</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binder-rheological-testing.html">Asphalt Binder Rheological Testing</a></li><li><a href="asphalt-cement-recovery-and-testing.html">Asphalt Cement Recovery and Testing</a></li><li><a href="asphalt-viscosity-measurement.html">Asphalt Viscosity Measurement</a></li></ul></details></li><li><a href="seal-and-sealant-material-testing.html">Seal and Sealant Material Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="emulsified-asphalt-testing-procedures.html">Emulsified Asphalt Testing Procedures</a></li><li><a href="joint-sealant-evaluation-protocol.html">Joint Sealant Evaluation Protocol</a></li><li><a href="slurry-seal-testing-procedures.html">Slurry Seal Testing Procedures</a></li></ul></details></li><li><a href="aggregate-sieve-analysis-and-specific-gravity-testing.html">Aggregate Sieve Analysis and Specific Gravity Testing</a></li><li><a href="environmental-control-in-specimen-testing.html">Environmental Control in Specimen Testing</a></li><li><a href="pavement-material-sampling-and-testing.html">Pavement Material Sampling and Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="aggregate-sample-separation-protocol.html">Aggregate Sample Separation Protocol</a></li><li><a href="ltpp-subgrade-and-base-material-testing.html">LTPP Subgrade and Base Material Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-specimen-dimensional-reporting.html">LTPP Specimen Dimensional Reporting</a></li></ul></details></li><li><a href="mold-usage-in-testing-procedures.html">Mold Usage in Testing Procedures</a></li><li><a href="permeability-testing-of-unbound-granular-layers.html">Permeability Testing of Unbound Granular Layers</a></li></ul></details></li><li><a href="standardized-asphalt-concrete-testing-procedures.html">Standardized Asphalt Concrete Testing Procedures</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="resilient-modulus-testing.html">Resilient Modulus, Creep Compliance and Indirect Tensile Strength Testing of Asphalt Concrete (LTPP P07)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="mechanical-testing-data-organization-and-analysis.html">Mechanical Test Data Files and Deformation Analysis (LTPP P07)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-testing-data-file-standards.html">Asphalt Testing Data File Standards</a></li><li><a href="body-deformation-regression-analysis.html">Body Deformation Regression Analysis</a></li><li><a href="cycle-deformation-normalization.html">Cycle Deformation Normalization</a></li><li><a href="data-averaging-for-deformation-analysis.html">Data Averaging for Deformation Analysis</a></li><li><a href="subscript-convention-for-specimen-and-cycle-numbers.html">Subscript Convention for Specimen and Cycle Numbers</a></li></ul></details></li><li><a href="axial-load-measurement.html">Axial Load Measurement</a></li><li><a href="creep-testing-load-application.html">Creep Testing Load Application</a></li><li><a href="indirect-tensile-strength-calculation.html">Indirect Tensile Strength Calculation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="failure-load-determination.html">Failure Load Determination</a></li></ul></details></li></ul></details></li><li><a href="asphalt-concrete-testing-protocols.html">Asphalt Concrete Testing Protocols</a></li><li><a href="test-specimen-preparation.html">Test Specimen Preparation</a></li><li><a href="water-absorption-testing.html">Water Absorption Testing</a></li></ul></details></li><li><a href="standardized-concrete-testing-methods.html">Standardized Concrete Testing Methods</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="portland-cement-testing-protocols.html">Portland Cement Testing Protocols</a></li></ul></details></li></ul></details></li><li><a href="pavement-material-analysis-quality-control.html">Pavement Material Analysis Quality Control</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-test-assignment-and-protocol-usage.html">LTPP Test Assignment and Protocol Usage</a></li><li><a href="ltpp-test-documentation-and-reporting.html">LTPP Test Documentation and Reporting</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-laboratory-data-reporting.html">LTPP Laboratory Data Reporting</a></li><li><a href="sample-identification-and-test-documentation.html">Sample Identification and Test Documentation</a></li><li><a href="si-unit-expression-method.html">SI Unit Expression Method</a></li></ul></details></li><li><a href="pavement-layer-structure-analysis.html">Pavement Layer Structure Analysis</a></li><li><a href="sample-receipt-and-inspection-details.html">Sample Receipt and Inspection Details</a></li></ul></details></li><li><a href="sustainability-in-pavement-design.html">Sustainability in Pavement Design</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-reflectivity-impact-on-thermal-performance.html">Pavement Reflectivity Impact on Thermal Performance</a></li><li><a href="pavement-structural-responsiveness-and-fuel-efficiency.html">Pavement Structural Responsiveness and Fuel Efficiency</a></li><li><a href="permeable-pavement-stormwater-management.html">Permeable Pavement Stormwater Management</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="porous-pavement-structural-advantages.html">Porous Pavement Structural Advantages</a></li></ul></details></li></ul></details></li><li><a href="sustainability-in-pavement-life-cycle.html">Sustainability in Pavement Life Cycle</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-sustainability-practices.html">Pavement Sustainability Practices</a></li><li><a href="sustainability-measurement-and-risk-assessment.html">Sustainability Measurement and Risk Assessment</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-cost-analysis.html">Life-Cycle Cost Analysis</a></li><li><a href="pavement-life-cycle-assessment-frameworks.html">Pavement Life Cycle Assessment Frameworks</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="environmental-impact-allocation-in-pavement-systems.html">Environmental Impact Allocation in Pavement Systems</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-material-benefit-allocation.html">Recycled Material Benefit Allocation</a></li></ul></details></li></ul></details></li><li><a href="sustainable-pavement-life-cycle-analysis.html">Sustainable Pavement Life Cycle Analysis</a></li></ul></details></li></ul></details></li></ul></details></li></ul>
+</nav>
+<main class="content" id="content" tabindex="-1">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">All concepts</a><span class="crumb-sep">›</span><a href="fhwa-asphalt-pavement-guides.html">FHWA Asphalt Pavement Guides (Sustainability, Recycled Tire Rubber, LTPP Laboratory Testing)</a><span class="crumb-sep">›</span><a href="sustainable-pavement-materials-and-mixtures.html">Sustainable Pavement Materials and Mixtures</a><span class="crumb-sep">›</span><a href="asphalt-binders-and-mixtures.html">Asphalt Binders and Mixtures</a><span class="crumb-sep">›</span><span class="crumb-current">Asphalt Production and Utilization</span></nav>
+<article><h1>Asphalt Production and Utilization</h1>
+<div class="meta"><div class="part-of">Part of: <a href="asphalt-binders-and-mixtures.html">Asphalt Binders and Mixtures</a> <span class="edge edge-taxonomic" title="Asphalt Production and Utilization is a topic under Asphalt Binders and Mixtures.">is-subtopic-of</span></div><div class="edge-reading">Asphalt Production and Utilization is a topic under Asphalt Binders and Mixtures.</div><div><a class="tag" href="index.html?q=asphalt-production">asphalt-production</a><a class="tag" href="index.html?q=refinery-products">refinery-products</a><a class="tag" href="index.html?q=life-cycle-assessment">life-cycle-assessment</a><a class="tag" href="index.html?q=pavement-construction">pavement-construction</a><a class="tag" href="index.html?q=environmental-impact">environmental-impact</a></div><div>Created 2026-11-23 · Updated 2026-12-01</div></div>
+<p>Asphalt Production and Utilization is a refinery‑centered decision framework that determines whether and how to allocate plant capacity to the low‑value, temperature‑sensitive asphalt co‑product, balancing market demand for binder against the higher economic returns of transport fuels while accounting for crude slate, regulatory limits, and the energy and emission burdens of continuous heating, storage, and modifier blending [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. The concept guides the selection of processing routes—such as dedicated asphalt units, secondary conversion in delayed cokers, catalytic crackers, or hydrocrackers—and the choice of life‑cycle‑assessment allocation (mass‑based, economic‑value‑based, or hybrid) that apportion shared refinery impacts, recognizing that allocation methodology can shift estimated environmental burdens by up to about 25 % [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. By integrating quantitative data on energy use, emissions, crude quality, product pricing, and safety constraints (e.g., temperature windows for sulfur‑extended binders), the framework provides a comprehensive tool for evaluating the economic and environmental viability of producing and using asphalt throughout the refinery‑to‑pavement supply chain [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>].</p>
+
+<nav class="page-toc" aria-label="On this page"><p class="page-toc-title">Contents</p><ul><li><a href="#purpose-and-decision-context">Purpose and decision context</a></li><li><a href="#scope-and-applicability">Scope and applicability</a></li><li><a href="#information-needs">Information needs</a></li><li><a href="#alternatives">Alternatives</a></li><li><a href="#decision-criteria">Decision criteria</a></li><li><a href="#analysis-methods-and-tools">Analysis methods and tools</a></li><li><a href="#stakeholders-and-constraints">Stakeholders and constraints</a></li><li><a href="#timing-and-implementation">Timing and implementation</a></li><li><a href="#outcomes-and-follow-up">Outcomes and follow-up</a></li></ul></nav>
+<details class="sources-toggle"><summary>Sources (1)</summary><div class="sources-body"><a href="#ref-1">Towards Sustainable Pavement Systems: A Reference Document (2015)</a></div></details>
+
+<h2 id="purpose-and-decision-context">Purpose and decision context</h2>
+<p>The Asphalt Production and Utilization concept is intended to steer a refinery’s decision on whether to devote capacity to asphalt and, if so, which processing configuration to employ, while simultaneously guiding the choice of coproduct allocation method for life‑cycle assessment of the refinery’s output. The decision framework weighs market demand for asphalt against the higher value of transport fuels, the composition of the crude feedstock, and the suite of applicable environmental and other regulations. It requires quantitative data on energy consumption, emissions, crude quality, and product pricing, and it incorporates the additional energy and emission impacts associated with storing asphalt, especially the need for continuous heating in cold climates and the blending requirements needed to meet specification thresholds. The refinery may select a dedicated asphalt unit, convert the asphalt‑prone fraction in secondary units such as delayed cokers, catalytic crackers, or hydrocrackers, or forgo asphalt production entirely, with each alternative evaluated through life‑cycle analysis and energy‑emission accounting to determine economic and environmental viability. In parallel, the concept directs the selection of a coproduct treatment approach for LCA—whether mass‑based, economic‑value‑based, or a hybrid allocation—recognizing that different allocation schemes can be applied at different stages of asphalt production and that most existing studies rely on mass allocation. By integrating these considerations, the concept provides a comprehensive decision support tool for allocating refinery capacity to asphalt and for apportioning environmental impacts among the refinery’s co‑products. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 71–75)</small></p>
+<p>Asphalt production and utilization in petroleum refineries is driven by the need to manage the extensive environmental and economic challenges associated with a low‑value co‑product while guaranteeing a reliable, cost‑stable supply of binder for pavement construction. The supply chain—from petroleum exploration, extraction and transport, through refining, binder modification, material delivery, and plant mixing—generates energy use and emissions that must be quantified and controlled. Because asphalt must be kept hot during pumping, storage and transport, especially in cold climates, its heating and blending with polymers, rubber, and other modifiers represent significant energy draws. At the same time, the finite nature of petroleum‑derived binder and the rising price of crude create pressure to find affordable, high‑performance alternatives, prompting the incorporation of reclaimed asphalt pavement, reclaimed shingles, tire rubber, and polymer modifiers, as well as the development of warm‑mix technologies. The depletion of high‑quality aggregates and the demand for specialized mixtures that meet safety, noise and structural performance goals further constrain options, requiring careful mixture design and life‑cycle assessment. Accurate allocation of environmental impacts in LCA—whether by mass, energy, or economic value—remains a critical problem because different allocation choices can shift estimated impacts by up to 25 percent, necessitating sensitivity analyses and hybrid approaches. Emerging binder extenders such as sulfur‑based modifiers must satisfy temperature constraints, being mixed above roughly 120 °C but below about 145 °C to avoid harmful emissions, and must be managed with strict ventilation and tracking for later recycling. Overall, the performance goal is to deliver asphalt that meets grade specifications, durability, and sustainability targets while minimizing energy consumption, emissions, and cost variability throughout the refinery and paving processes. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 70–87)</small></p>
+<h2 id="scope-and-applicability">Scope and applicability</h2>
+<p>Asphalt Production and Utilization is appropriate for new pavement construction projects that require structural and surface layers, for routine maintenance such as chip seals and storable patching, and for rehabilitation efforts that employ cold in‑place recycling or full‑depth reclamation. The selection of asphalt type—polymer‑modified binders for high‑temperature performance, cold‑mix binders for patching, or recycled mixes combined with emulsions, foamed asphalt, cement, lime, or other additives—depends on the functional need of the project and the availability of reclaimed materials, reflecting the varied allocation approaches used in LCA studies. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 74–75)</small></p>
+<p>Asphalt production becomes unsuitable when economic, material, or operational conditions undermine its viability or raise disproportionate environmental or safety concerns. A sustained rise in petroleum prices highlights asphalt’s status as a finite resource, making its cost prohibitive especially when the supply of high‑quality aggregates required for certain mixes is exhausted. Projects that demand highly specialized mixtures for safety, noise mitigation, or structural performance often encounter heightened environmental impacts and cost penalties, prompting a shift toward alternative binders or recycled constituents. In refineries that are optimized for higher‑value transport fuels, the presence of secondary processing units such as delayed cokers, catalytic crackers, and hydrocrackers deliberately converts the heavy fractions that would otherwise become asphalt into lighter products, rendering asphalt production inefficient. This situation is amplified when the feedstock is a light or “sweet” crude, which inherently contains little asphalt‑forming material and yields more valuable fuels at lower refining cost. Cold‑climate operations further discourage asphalt use because maintaining the material at the required high temperature throughout pumping, storage, and transport imposes significant energy demands. Moreover, sulfur‑extended binders such as Thiopave impose strict temperature windows—mixing must occur above 248 °F (120 °C) to melt the sulfur pellets yet stay below 293 °F (145 °C) to prevent harmful emissions—creating operational constraints and necessitating careful field tracking to avoid worker safety and equipment damage during recycling. When considering bio‑based binders, the lack of comprehensive life‑cycle assessments and the need to avoid competing with food‑grade biomass introduce additional uncertainty, making conventional asphalt or well‑characterized alternatives preferable in projects where quantified environmental performance is essential. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 71–87)</small></p>
+<h2 id="information-needs">Information needs</h2>
+<p>Evaluating asphalt production and utilization in a refinery requires a comprehensive set of condition, site, cost, traffic, environmental, and stakeholder data. Analysts must first capture market demand for asphalt and the composition of the crude feedstock, because these factors together with prevailing environmental regulations dictate plant design and the selection of processing routes such as vacuum/steam deasphalting or solvent deasphalting, as well as the presence of secondary conversion units that can divert feed away from asphalt. The rising price of petroleum, a finite resource, must be tracked because it directly influences asphalt cost. Detailed information on the quality and availability of high‑grade aggregates, and on the types, performance, and production of polymer, rubber, and other binder modifiers, is essential for developing mixture designs that are specialized for safety, noise reduction, and structural performance; the environmental and cost implications of these designs, including the use of reclaimed asphalt pavement and other recycled materials, must also be quantified. Storage practices are critical: asphalt must be kept at a constant high temperature through continuous heating during storage, pumping, and transport, which drives energy consumption and associated emissions. Cost data therefore need to include the energy required for heating, pumping, and moving the product, while environmental inventories must capture emissions from storage heating, blending of different grades, and the incorporation of modifiers. Stakeholder input focuses on meeting specification requirements for blended asphalt grades and complying with regulatory emission thresholds. Life‑cycle assessment of asphalt demands allocation data for each co‑product, including mass and economic value, as well as upstream crude extraction and transport information; because allocation choices can shift calculated impacts by up to 25 %, sensitivity analyses using alternative mass‑ or value‑based allocations are required. Finally, for specialty products such as sulfur‑extended asphalt (Thiopave), condition data must specify that the mix be heated above about 248 °F (120 °C) but remain below roughly 293 °F (145 °C), that adequate ventilation be maintained, and that the field location of each batch be recorded to guide safe recycling as reclaimed material. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 71–87)</small></p>
+<h2 id="alternatives">Alternatives</h2>
+<p>Evaluating asphalt production and utilization requires a systematic comparison of a range of technically distinct options. The baseline is the conventional hot‑mix asphalt produced with a petroleum‑based binder, which must be contrasted with warm‑mix asphalt and with high‑binder‑replacement mixtures that incorporate reclaimed asphalt pavement (RAP) or reclaimed asphalt shingles (RAS). Parallel to the binder choice, the use of polymer, rubber, and other modifiers should be weighed against unmodified binders, and the incorporation of recycled construction waste materials—including asphalt shingles, tire rubber and sulfur—should be compared with the use of virgin aggregates. Specialized mixture designs that target safety, noise reduction or enhanced structural performance also constitute a comparison class, because they entail distinct environmental and cost implications. The analysis must further consider emerging substitute families such as a sulfur‑based extender/modifier (Shell Thiopave) and biomass‑derived bio‑binders produced from corn stover, swine waste, algae or vegetable oil, each evaluated for performance, temperature handling, emissions, safety and life‑cycle impacts.</p>
+<p>Process‑level alternatives add another dimension. The choice of deasphalting technology—vacuum or steam versus solvent deasphalting—affects the partitioning of crude oil into asphalt and other streams, while secondary conversion units such as delayed cokers, catalytic crackers or hydrocrackers can divert feedstock away from asphalt production, influencing both yield and energy use. The energy and emissions associated with keeping asphalt at high temperature during storage and transport must also be accounted for, as must the blending of different asphalt grades with polymers, rubber or other modifiers to meet specification.</p>
+<p>Within an LCA framework, allocation strategies for refinery‑wide impacts—mass‑based, economic‑value or hybrid approaches—must be examined because the choice of allocation alone can shift calculated environmental burdens by up to 25 percent. The LCA comparison should further differentiate production routes, including polymer‑modified binders, cold‑mix asphalt (cut‑back or emulsion) and recycling‑based processes such as cold‑in‑place recycling or full‑depth reclamation. Sensitivity analyses that vary binder availability, cost variability, and long‑term supply constraints complete the set of feasible options that should be compared to determine the most sustainable and economical asphalt production pathway. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 70–87)</small></p>
+<h2 id="decision-criteria">Decision criteria</h2>
+<p>In determining whether to produce and use asphalt, the overriding consideration must be safety.  The need to maintain strict temperature limits, ensure adequate ventilation, and track sulfur‑extended mixtures to protect workers and equipment dictates that any decision be anchored first on protecting personnel and plant integrity.  Once safety is assured, performance becomes the next critical factor; the binder must meet structural and noise requirements and function effectively as an extender or modifier in the mixture.  Cost follows closely, as the economics of refinery planning are driven by market demand, the price trajectory of petroleum, and the comparative expense of light, sweet crudes that yield less asphalt.  Sustainability, reflected in the energy use and emissions of deasphalting processes and the finite nature of petroleum‑derived binder, also warrants primary attention alongside cost.  Durability of the final product is important but plays a secondary role to the three pillars of safety, performance, and cost‑sustainability.  Criteria such as schedule, accessibility, and broader public impact receive little emphasis in the source material and therefore do not dominate the decision framework. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 71–87)</small></p>
+<p>Because asphalt is treated as a co‑product, the primary way to balance competing criteria such as mass, energy, and economic value is through the allocation method chosen in the LCA. The default practice is to apply mass‑based allocation, but a hybrid scheme that uses mass for the bulk of the process and economic value for selected stages can be adopted when the economic significance of the product warrants it, and sensitivity analyses should be run to gauge how the choice shifts the estimated impact (often by up to about a quarter). Thus, weighting should start with mass allocation, be adjusted with economic value where justified, and always be checked with alternative allocations to ensure robustness. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p>The following figure illustrates an example of economic allocation for a multi-output process.</p>
+<!-- concept-compliance:begin fig=0a236c09 n=1 -->
+<figure class="cmp-figure" id="cmp-asphalt-production-and-utilization-1">
+<img src="assets/asphalt-production-and-utilization/0a236c093e4f0e4dd68904fdf6cef839e4ab606953e504ad318be3cd20864e39.jpg" alt="Diagram showing economic allocation where inputs are split between Product A ($10) and Product B ($1)." aria-describedby="cmp-asphalt-production-and-utilization-1-ld">
+<figcaption>Example of economic allocation for a multi-output process. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</figcaption>
+</figure>
+<div id="cmp-asphalt-production-and-utilization-1-ld" hidden>
+<p>A schematic diagram illustrates a manufacturing process with inputs and outputs. A red arrow labeled &quot;Energy Materials&quot; points into a central box labeled &quot;Manufacturing Process.&quot; From this box, a blue arrow points downward to the text &quot;Pollution Solid Waste.&quot; Two arrows point to the right, indicating outputs: the top arrow points to &quot;A $10&quot; and the bottom arrow points to &quot;B $1.&quot;</p>
+<p>A blue text box on the right explains the allocation based on these monetary values. It states that Product A is allocated 10/11 of all inputs and outputs, while Product B is allocated 1/11 of all these.</p>
+</div>
+<details class="cmp-longdesc">
+<summary>Text description of this figure</summary>
+<p>A schematic diagram illustrates a manufacturing process with inputs and outputs. A red arrow labeled &quot;Energy Materials&quot; points into a central box labeled &quot;Manufacturing Process.&quot; From this box, a blue arrow points downward to the text &quot;Pollution Solid Waste.&quot; Two arrows point to the right, indicating outputs: the top arrow points to &quot;A $10&quot; and the bottom arrow points to &quot;B $1.&quot;</p>
+<p>A blue text box on the right explains the allocation based on these monetary values. It states that Product A is allocated 10/11 of all inputs and outputs, while Product B is allocated 1/11 of all these.</p>
+</details>
+<!-- concept-compliance:end -->
+
+<p>The figure depicts a manufacturing process receiving energy and materials as inputs and producing two co-products, A and B, alongside pollution and solid waste.</p>
+<p><small>[1] — Ch. 11 (pp. 74–75)</small></p>
+<h2 id="analysis-methods-and-tools">Analysis methods and tools</h2>
+<p>Evaluation of asphalt as a refinery co‑product is carried out primarily through life‑cycle assessment (LCA). The studies allocate environmental burdens among products using mass‑based, energy‑based or economic‑value based methods, and many employ a hybrid allocation that mixes mass and value shares. Sensitivity analysis is routinely applied to test how alternative allocation choices affect the resulting impact results. These LCA‑based tools constitute the main analytical framework for assessing asphalt’s environmental performance. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 74–75)</small></p>
+<p>The life‑cycle assessment of asphalt production and utilization is built on a set of baseline assumptions that the refinery and plant operations, mixture designs, and material flows represent typical industry practice. It is assumed that polymer, rubber and other binder modifiers are applied correctly and that sufficient high‑quality aggregates are available for the intended mixes. The analysis further assumes specific refinery configurations: the choice of plant design and operating conditions is taken to reflect the market for each product, the characteristics of the crude slate, and prevailing environmental regulations. Analysts must select a processing route—such as vacuum/steam distillation or solvent deasphalting—and a crude composition and price trajectory, recognizing that crude composition varies with location, extraction method and market conditions. Storage and blending practices, including the heating required to keep asphalt at high temperature during pumping, storage, and transport, are also taken as given, with climate influencing the magnitude of heating demand.</p>
+<p>Uncertainty enters the results from several sources. Long‑term availability of asphalt binder and the variability of costs across extraction, transport, refining and plant processing introduce considerable spread in the outcomes. Petroleum prices are expected to continue rising, which directly affects asphalt cost because it is a finite resource. The future supply of high‑quality aggregates may decline, and the availability of alternative binders or high‑binder‑replacement mixes that incorporate reclaimed asphalt pavement (RAP) or reclaimed asphalt shingles (RAS) is uncertain. The environmental, social and cost implications of mixture design and durability are difficult to predict. Variability in crude feedstock composition, shifting market prices, and the proportion of refineries that actually produce asphalt, as well as the extent to which secondary processing units divert feedstock away from asphalt, can alter the life‑cycle energy use and emissions. Finally, the allocation method used to apportion shared refinery processes among co‑products is a major source of uncertainty; most studies employ mass‑based allocation, while some use hybrid schemes that combine mass with economic value or subdivide refinery units. Sensitivity analyses indicate that the choice of allocation, together with how extraction and transport impacts are partitioned, can shift the estimated environmental impact of asphalt by as much as 25 %. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 70–75)</small></p>
+<h2 id="stakeholders-and-constraints">Stakeholders and constraints</h2>
+<p>The choice of how asphalt is produced and used in a refinery is tightly bounded by a set of design, regulatory and policy constraints. Mixture designs must be specialized to meet safety, noise‑reduction and structural performance targets, and those designs must also consider the environmental, social and cost implications of durability. Policies that encourage the incorporation of reclaimed asphalt pavement and other recycled construction waste materials—such as asphalt shingles, recycled tire rubber and sulfur—further shape the allowable binder and aggregate selections, while the finite supply of high‑quality aggregates imposes additional economic limits. Refineries are required to operate under prevailing environmental regulations that cap emissions from heating, storage and blending operations, and they must produce asphalt that conforms to grade specifications, which often demand blending of modifiers and strict temperature control during storage and transport, especially in cold climates. Consequently, plant designs are customized to the crude slate, market demand and these regulatory and specification requirements, which can restrict the volume of asphalt retained as a co‑product. Maintaining asphalt at a constant high temperature is frequently necessary to keep it pumpable through the refinery. For sulfur‑extended products such as Thiopave, the mix must be heated above 248 °F (120 °C) to melt the sulfur pellets but must not exceed 293 °F (145 °C) to avoid hazardous emissions; the process also requires adequate ventilation and field tracking of the material’s location to ensure safe handling and proper engineering when the material is later recycled into reclaimed asphalt pavement. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 71–87)</small></p>
+<h2 id="timing-and-implementation">Timing and implementation</h2>
+<p>Action is required whenever the mixing temperature for Sulfur Extended Asphalt Modifier (Thiopave) falls outside its prescribed window; the blend must be heated above about 248 °F (120 °C) to melt the sulfur pellets, yet kept below roughly 293 °F (145 °C) to prevent hazardous emissions, prompting temperature adjustments or ventilation measures. Additionally, the placement of Thiopave‑containing mixtures must be recorded in the field so that, if the material is later reclaimed as RAP, it can be managed safely for workers and equipment. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 86–87)</small></p>
+<h2 id="outcomes-and-follow-up">Outcomes and follow-up</h2>
+<p>Results for asphalt production and utilization should be tracked through life‑cycle assessment, recording the allocation method applied at each process step—whether mass‑based, economic‑value‑based, or a hybrid mix. The chosen allocation approach and any sensitivity analyses that test alternative methods must be documented, because the allocation can shift the calculated environmental impact by a substantial margin. By comparing the outcomes of these analyses, analysts can identify which assumptions drive the greatest impact differences and adjust future allocation choices accordingly. This documented LCA evidence then informs later decisions on process design, product mix, and environmental reporting. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 74–75)</small></p>
+<section class="references" aria-labelledby="references-heading">
+<h2 id="references-heading">References</h2>
+<ol>
+<li id="ref-1">T. J. Van Dam, J. T. Harvey, S. T. Muench, K. D. Smith, M. B. Snyder, I. L. Al-Qadi, H. Ozer, J. Meijer, P. V. Ram, J. R. Roesler, and A. Kendall, &quot;Towards Sustainable Pavement Systems: A Reference Document,&quot; Applied Pavement Technology, Inc., Rep. FHWA-HIF-15-002, 2015.</li>
+</ol>
+</section></article>
+<div id="uc-banner" role="status" title="This page is still being built and may change."><span aria-hidden="true">🚧</span> Under construction</div>
+</main>
+</div>
+<div id="lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="lb-cap"><button class="lb-close" aria-label="Close">×</button><img alt=""><div class="lb-cap" id="lb-cap"></div></div>
+<script>
+(function () {
+  var toggle = document.getElementById('navToggle');
+  var sidebar = document.getElementById('sidebar');
+  var mobile = window.matchMedia('(max-width: 760px)');
+  function setInert() { if (sidebar) { if (mobile.matches && !sidebar.classList.contains('open')) { sidebar.setAttribute('inert', ''); } else { sidebar.removeAttribute('inert'); } } }
+  setInert();
+  if (mobile.addEventListener) mobile.addEventListener('change', setInert);
+  if (toggle && sidebar) {
+    toggle.addEventListener('click', function () {
+      var open = sidebar.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        sidebar.removeAttribute('inert');
+        var first = sidebar.querySelector('input, a, summary');
+        if (first) first.focus();
+      } else {
+        setInert();
+        toggle.focus();
+      }
+    });
+    sidebar.addEventListener('click', function (e) {
+      if (e.target.closest('a') && mobile.matches) {
+        sidebar.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+        setInert();
+      }
+    });
+  }
+  var filter = document.getElementById('filter');
+  var tree = document.getElementById('tree');
+  if (filter && tree) {
+    var snapshot = new Set();
+    tree.querySelectorAll('details').forEach(function (d) { if (d.hasAttribute('open')) snapshot.add(d); });
+    filter.addEventListener('input', function () {
+      var q = filter.value.trim().toLowerCase();
+      var items = tree.querySelectorAll('li');
+      if (!q) {
+        items.forEach(function (li) { li.hidden = false; });
+        tree.querySelectorAll('details').forEach(function (d) { d.open = snapshot.has(d); });
+        return;
+      }
+      items.forEach(function (li) { li.hidden = true; });
+      tree.querySelectorAll('li > a').forEach(function (a) {
+        if (a.textContent.toLowerCase().indexOf(q) === -1) return;
+        var li = a.parentElement;
+        li.hidden = false;
+        var p = li.parentElement;
+        while (p && p !== tree) {
+          if (p.tagName === 'LI') p.hidden = false;
+          if (p.tagName === 'DETAILS') p.open = true;
+          p = p.parentElement;
+        }
+      });
+    });
+  }
+})();
+</script>
+<script>
+(function () {
+  var lb, img, cap, closeBtn, opener;
+  function capFor(el) { var f = el.closest('figure'), fc = f && f.querySelector('figcaption');
+    var p = el.closest('p'), em = p && p.querySelector('em');
+    return (fc ? fc.textContent.trim().replace(/\s*\[\d+\]$/, '') : '')
+      || (em ? em.textContent.trim() : '') || el.getAttribute('alt') || ''; }
+  function openLb(el, btn) { if (!lb) return; opener = btn; img.setAttribute('src', el.getAttribute('src'));
+    var c = capFor(el); img.setAttribute('alt', c); cap.textContent = c;
+    cap.style.display = c ? '' : 'none';
+    lb.classList.add('open'); lb.setAttribute('aria-hidden', 'false'); closeBtn.focus(); }
+  function closeLb() { if (!lb || !lb.classList.contains('open')) return; lb.classList.remove('open');
+    lb.setAttribute('aria-hidden', 'true'); img.removeAttribute('src');
+    if (opener) { opener.focus(); opener = null; } }
+  document.addEventListener('DOMContentLoaded', function () {
+    lb = document.getElementById('lightbox'); if (!lb) return;
+    img = lb.querySelector('img'); cap = lb.querySelector('.lb-cap'); closeBtn = lb.querySelector('.lb-close');
+    lb.addEventListener('click', closeLb);
+    document.querySelectorAll('article img').forEach(function (el) {
+      var c = capFor(el), btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'lb-open'; btn.textContent = 'Enlarge figure';
+      btn.setAttribute('aria-label', c ? 'Enlarge figure: ' + c : 'Enlarge figure');
+      el.insertAdjacentElement('afterend', btn);
+      btn.addEventListener('click', function () { openLb(el, btn); });
+      el.addEventListener('click', function () { openLb(el, btn); });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!lb.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLb();
+      else if (e.key === 'Tab') { e.preventDefault(); closeBtn.focus(); }
+    });
+  });
+})();
+</script>
+</body>
+</html>

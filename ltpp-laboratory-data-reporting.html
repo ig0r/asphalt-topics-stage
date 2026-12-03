@@ -1,0 +1,731 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LTPP Laboratory Data Reporting</title>
+<style>
+:root {
+  --bg: #ffffff;
+  --fg: #1c1c1c;
+  --ink: #1c1c1c;
+  --muted: #5b6472;
+  --sub: #5b6472;
+  --border: #e4e0da;
+  --line: #e4e0da;
+  --table-border: #8a857d;
+  --chip: #f1ede6;
+  --code: #f4f4f0;
+  --accent: #7a4a63;
+  --link: #2456c7;
+  --sidebar-bg: #23222a;
+  --sidebar-ink: #eae7e2;
+  --sidebar-sub: #9d97a8;
+  --sidebar-line: rgba(255, 255, 255, 0.1);
+  --sidebar-active: #c98fa8;
+  --sidebar-width: 300px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; padding: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+/* a11y: focus-visible (light content + dark sidebar) + skip link (FR-OB-14.1) */
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.sidebar :focus-visible { outline: 2px solid var(--sidebar-active); outline-offset: 2px; }
+.skip-link { position: absolute; left: -9999px; top: 0; background: var(--bg);
+  color: var(--link); padding: .5rem 1rem; border: 1px solid var(--border); z-index: 100; }
+.skip-link:focus { left: 0; }
+
+/* layout shell (adapted from example/00_table_of_contents.html) */
+.shell { display: flex; min-height: 100vh; }
+.sidebar { position: sticky; top: 0; align-self: flex-start; width: var(--sidebar-width);
+  flex: 0 0 var(--sidebar-width); height: 100vh; overflow-y: auto; background: var(--sidebar-bg);
+  color: var(--sidebar-ink); padding: 28px 20px 40px;
+  font-family: "Helvetica Neue", Arial, sans-serif; }
+.sidebar-head { margin-bottom: 18px; padding-bottom: 16px;
+  border-bottom: 1px solid var(--sidebar-line); }
+.brand-kicker { margin: 0 0 6px; letter-spacing: .14em; text-transform: uppercase;
+  font-size: .72rem; color: var(--sidebar-active); font-weight: 700; }
+.brand-title { margin: 0 0 8px; font-size: 1.1rem; line-height: 1.3; font-weight: 700;
+  color: var(--sidebar-ink); }
+.brand-count { margin: 0; font-size: .8rem; color: var(--sidebar-sub); }
+.sidebar-filter { width: 100%; padding: .5rem .7rem; margin: 0 0 16px; font: inherit;
+  font-size: .85rem; color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--sidebar-line); border-radius: 6px; }
+.sidebar-filter::placeholder { color: var(--sidebar-sub); }
+.content { flex: 1 1 auto; min-width: 0; padding: 48px 56px 120px; max-width: none; }
+.nav-toggle { display: none; }
+
+/* sidebar hierarchy tree: native <details>, indent capped for 375px (FR-OB-6.4) */
+.tree, .tree ul { list-style: none; margin: 0; padding: 0; }
+.tree li { padding: 1px 0; }
+.tree ul { margin-left: .3rem; padding-left: .6rem; border-left: 1px solid var(--sidebar-line); }
+.tree a { display: inline-block; color: var(--sidebar-sub); text-decoration: none;
+  padding: 3px 6px; border-radius: 5px; overflow-wrap: break-word; word-break: break-word; }
+.tree a:hover { color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06); }
+.tree a.active { color: var(--sidebar-ink); font-weight: 700;
+  border-left: 3px solid var(--sidebar-active); padding-left: 6px;
+  background: rgba(201, 143, 168, 0.16); }
+.tree details { display: inline; }
+.tree summary { list-style: none; cursor: pointer; color: var(--sidebar-sub);
+  user-select: none; padding: 0 4px; display: inline-block; }
+.tree summary::-webkit-details-marker { display: none; }
+.tree details[open] > summary { color: var(--sidebar-ink); }
+.tree li[hidden] { display: none; }
+
+/* content typography */
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+/* WCAG 1.4.1 (FR-OB-14.2, amended 2026-09-29): a link in running text is underlined, not
+   marked by colour alone. `:where` keeps the rule at the weight of `a`, so `sup a` and `.tag`
+   keep their own style; nav (breadcrumb, page TOC, sidebar) is chrome. */
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)) {
+  text-decoration: underline; }
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)):hover {
+  text-decoration-thickness: 2px; }
+h1 { font-size: 1.75rem; line-height: 1.25; margin: .1em 0 .4em;
+  border-bottom: 3px solid var(--accent); padding-bottom: .35em; color: var(--ink); }
+h2 { font-size: 1.25rem; color: var(--accent); margin-top: 2rem; padding-bottom: .3rem;
+  border-bottom: 1px solid var(--border); }
+h3 { font-size: 1.05rem; color: var(--sub); }
+p, li { color: var(--ink); }
+blockquote { margin: 1rem 0; padding: .1rem 1rem; border-left: 3px solid var(--border);
+  color: var(--muted); }
+hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+code { background: var(--code); padding: .1em .35em; border-radius: 4px; font-size: .9em; }
+pre { background: var(--code); padding: .75rem 1rem; border-radius: 6px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+
+/* tables keep display:table; each sits in a focusable, named div.table-scroll region that
+   scrolls instead (FR-OB-5.1, amended 2026-09-28) */
+table { border-collapse: collapse; }
+div.table-scroll { overflow-x: auto; margin: 1rem 0; }
+div.table-scroll:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+th, td { border: 1px solid var(--table-border); padding: .35rem .65rem; text-align: left; }
+th { background: var(--chip); color: var(--fg); }
+caption { text-align: left; font-weight: 600; padding-bottom: .35rem; color: var(--fg); }
+
+/* images capped to the content column (FR-OB-3.4) */
+img { max-width: 100%; height: auto; display: block; margin: 1rem 0;
+  border: 1px solid var(--border); border-radius: 4px; }
+article img { max-width: 100%; height: auto; }
+figure { margin: 1.4em 0; }
+figcaption { font-size: .86rem; color: var(--sub); margin-top: .5em; font-style: italic; }
+
+/* concept-viewer content classes, retuned to the light content palette */
+nav { margin-bottom: 1.5rem; font-size: .9rem; }
+.muted { color: var(--muted); }
+.meta { margin: .25rem 0 1.75rem; padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--border); font-size: .85rem; color: var(--muted); }
+.meta div { margin-top: .2rem; }
+.tag { display: inline-block; background: var(--chip); border: 1px solid var(--border);
+  border-radius: 999px; padding: 0 .6em; font-size: .74rem; color: var(--muted);
+  margin: 0 .15rem .15rem 0; white-space: nowrap; }
+a.tag:hover { text-decoration: none; color: var(--fg); border-color: var(--muted); }
+.src { font-size: .78em; color: var(--muted); }
+a.src { color: var(--link); }
+.missing { color: var(--muted); border-bottom: 1px dotted var(--muted); cursor: help; }
+.breadcrumb { color: var(--muted); }
+.breadcrumb a { color: var(--link); }
+.breadcrumb .crumb-sep { margin: 0 .35em; color: var(--muted); }
+.breadcrumb .crumb-current { color: var(--fg); }
+.part-of { color: var(--muted); }
+.part-of::before { content: "\2193 "; }
+.subconcepts { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts::before { content: "\25b8 "; }
+
+/* citation rules */
+sup a { text-decoration: none; color: var(--link); }
+.references { margin-top: 2.5rem; font-size: .9rem; }
+.references li { margin: .35rem 0; overflow-wrap: anywhere; }
+.references li:target { background: var(--chip); outline: 2px solid var(--accent); }
+.page-toc { border: 1px solid var(--border); border-radius: 6px; padding: .55rem .9rem;
+  margin: 1.25rem 0 1.75rem; background: var(--chip); font-size: .9rem; }
+.page-toc-title { margin: 0 0 .3rem; font-size: .72rem; text-transform: uppercase;
+  letter-spacing: .05em; color: var(--muted); }
+.page-toc ul { margin: 0; padding-left: 1.15rem; }
+.page-toc ul ul { padding-left: 1rem; }
+.page-toc li { margin: .12rem 0; }
+.sources-toggle { margin: .2rem 0; }
+.sources-toggle > summary { cursor: pointer; color: var(--muted); }
+.sources-toggle > summary:hover { color: var(--fg); }
+.sources-body { margin-top: .35rem; }
+.subconcepts-toggle { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts-toggle > summary { cursor: pointer; }
+.subconcepts-body { margin-top: .4rem; }
+
+/* responsive: off-canvas sidebar */
+@media (max-width: 900px) {
+  .content { padding: 40px 24px 100px; max-width: 100%; }
+}
+@media (max-width: 760px) {
+  .nav-toggle { display: block; position: fixed; top: 14px; left: 14px; z-index: 40;
+    background: var(--sidebar-bg); color: var(--sidebar-ink); border: none;
+    border-radius: 20px; padding: 10px 16px; font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: .85rem; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+  .shell { display: block; }
+  .sidebar { position: fixed; top: 0; left: 0; height: 100vh; z-index: 30;
+    transform: translateX(-100%); transition: transform .2s ease;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.3); }
+  .sidebar.open { transform: translateX(0); }
+  .content { padding: 84px 20px 100px; }
+}
+
+/* print */
+@media print {
+  .sidebar, .nav-toggle { display: none; }
+  .shell { display: block; }
+  .content { padding: 0; max-width: 100%; }
+}
+
+/* reduced motion (FR-OB-14.3) */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; animation: none !important; }
+}
+/* figures: neat max size + centered, with its caption; click-to-zoom lightbox overlay.
+   Inert on figure-free pages (no `article img` -> no handlers). Self-contained, no loads. */
+article img { max-width: 100%; max-height: 20rem; width: auto; height: auto;
+  margin: 1.1rem auto; display: block; cursor: zoom-in; border-radius: 6px;
+  border: 1px solid rgba(128,128,128,.28); }
+article p:has(img) { text-align: center; }
+article p:has(img) em { color: var(--sub); font-size: .9rem; line-height: 1.5; }
+#lightbox { position: fixed; inset: 0; z-index: 3000; display: none;
+  flex-direction: column; align-items: center; justify-content: center; gap: 1.1rem;
+  padding: 3rem 1.5rem; background: rgba(0,0,0,.9); cursor: zoom-out; }
+#lightbox.open { display: flex; }
+#lightbox img { max-width: 94vw; max-height: 80vh; width: auto; height: auto;
+  object-fit: contain; border-radius: 4px; box-shadow: 0 8px 44px rgba(0,0,0,.6); }
+#lightbox .lb-cap { color: #f1f1f1; max-width: 58rem; text-align: center;
+  font-size: .95rem; line-height: 1.5; }
+#lightbox .lb-close { position: fixed; top: .6rem; right: 1rem; color: #fff;
+  font: 400 2.2rem/1 system-ui, sans-serif; background: none; border: 0;
+  cursor: pointer; opacity: .85; }
+#lightbox .lb-close:focus-visible { outline: 2px solid #ffffff; }
+/* concept-compliance figures (FR-OB-14.8): the image centred and capped by `article img`; the
+   figcaption styled as the `<p><img><em>` caption line; the long description a native
+   disclosure (ring: :focus-visible). */
+figure.cmp-figure { text-align: center; }
+figure.cmp-figure figcaption { color: var(--sub); font-size: .9rem; line-height: 1.5;
+  font-style: italic; }
+details.cmp-longdesc > summary { cursor: pointer; color: var(--muted); }
+/* the lightbox opener LIGHTBOX_JS puts after each image: a native button, shown while it has
+   keyboard focus (mouse users click the image, as before) */
+.lb-open { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.lb-open:focus-visible { position: static; display: block; width: auto; height: auto;
+  margin: 0 auto 1rem; padding: .2rem .7rem; overflow: visible; clip-path: none;
+  font: inherit; font-size: .85rem; color: var(--link); background: var(--bg);
+  border: 1px solid var(--border); border-radius: 4px; cursor: zoom-in; }
+
+/* FR-MH-5.1: parent_relation typed-edge chip + reading sub-line (md->html reverse builder) */
+.edge { display: inline-block; margin-left: .5em; padding: 0 .55em; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--chip); color: var(--muted);
+  font-size: .72rem; white-space: nowrap; vertical-align: baseline; }
+.edge-taxonomic { border-color: #6b7fd7; color: #4a5fc0; }
+.edge-evaluative { border-color: #d78f6b; color: #b5673f; }
+.edge-attributive { border-color: #6bb2d7; color: #3f86b5; }
+.edge-compositional { border-color: #7ac07a; color: #4a9a4a; }
+.edge-causal { border-color: #c07a9a; color: #a04a72; }
+.edge-reading { font-size: .8rem; color: var(--muted); font-style: italic; margin-top: .15rem; }
+
+/* FR-MH-17: per-page under-construction badge (md->html reverse builder) */
+#uc-banner{position:fixed;top:14px;right:14px;z-index:100000;display:inline-flex;align-items:center;
+  gap:.45em;padding:.5em .9em;background:#ffcf33;color:#1a1a1a;border:2px solid #1a1a1a;border-radius:10px;
+  font:700 .82rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:.03em;
+  text-transform:uppercase;box-shadow:0 3px 12px rgba(0,0,0,.28);pointer-events:none;user-select:none}
+@media (prefers-reduced-motion:no-preference){#uc-banner{animation:uc-bob 1.8s ease-in-out infinite}
+  @keyframes uc-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}}
+@media (max-width:760px){#uc-banner{top:10px;right:10px;font-size:.72rem;padding:.4em .7em}}
+</style>
+</head>
+<body>
+<!-- Generated by output-builder 1.0 from corpus: /private/var/folders/xw/2czr5dw570s6ch6fmb3rxllh0000gn/T/tmp.4Ih7Ms1p2U -->
+<a class="skip-link" href="#content">Skip to content</a>
+<button id="navToggle" class="nav-toggle" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">&#9776; Concepts</button>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Concept hierarchy">
+<div class="sidebar-head">
+<p class="brand-kicker">Wiki</p>
+<p class="brand-title">Concepts</p>
+<p class="brand-count">91 concepts</p>
+</div>
+<input id="filter" class="sidebar-filter" type="search" aria-label="Filter concepts by title, tag, or alias" placeholder="Filter concepts…">
+<ul class="tree" id="tree"><li><a href="fhwa-asphalt-pavement-guides.html">FHWA Asphalt Pavement Guides (Sustainability, Recycled Tire Rubber, LTPP Laboratory Testing)</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="sustainable-pavement-materials-and-mixtures.html">Sustainable Pavement Materials and Mixtures</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binders-and-mixtures.html">Asphalt Binders and Mixtures</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-production-and-utilization.html">Asphalt Production and Utilization</a></li><li><a href="binder-content-optimization-in-asphalt-mix-design.html">Binder Content Optimization in Asphalt Mix Design</a></li><li><a href="gtr-modified-asphalt-binder-design.html">GTR Modified Asphalt Binder Design</a></li><li><a href="reclaimed-asphalt-material-utilization-in-mixture-design.html">Reclaimed Asphalt Material Utilization in Mixture Design</a></li><li><a href="warm-mix-asphalt-production-management.html">Warm-Mix Asphalt Production Management</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="warm-mix-asphalt-production-technologies.html">Warm-Mix Asphalt Production Technologies</a></li></ul></details></li></ul></details></li><li><a href="sustainable-aggregate-selection-and-material-processing.html">Sustainable Aggregate Selection and Material Processing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-concrete-aggregate-properties-and-applications.html">Recycled Concrete Aggregate Properties and Applications</a></li></ul></details></li><li><a href="sustainable-concrete-mix-design.html">Sustainable Concrete Mix Design</a></li></ul></details></li><li><a href="sustainable-pavement-construction.html">Sustainable Pavement Construction</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="construction-emissions.html">Construction Emissions</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="construction-traffic-delays-and-emissions.html">Construction Traffic Delays and Emissions</a></li><li><a href="energy-efficiency-in-pavement-construction.html">Energy Efficiency in Pavement Construction</a></li></ul></details></li><li><a href="nondestructive-testing-in-asphalt-pavement-quality-assurance.html">Nondestructive Testing in Asphalt Pavement Quality Assurance</a></li><li><a href="pavement-construction-noise-and-emissions.html">Pavement Construction Noise and Emissions</a></li><li><a href="timely-joint-sawing.html">Timely Joint Sawing</a></li><li><a href="two-lift-paving-environmental-sustainability.html">Two-Lift Paving Environmental Sustainability</a></li></ul></details></li><li><a href="pavement-maintenance-rehabilitation-and-end-of-life.html">Pavement Maintenance, Rehabilitation and End of Life</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-end-of-life-options.html">Concrete Pavement End-of-Life Options</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-reuse.html">Concrete Pavement Reuse</a></li></ul></details></li><li><a href="foamed-asphalt-recycling-technique.html">Foamed Asphalt Recycling Technique</a></li><li><a href="sustainable-pavement-maintenance-practices.html">Sustainable Pavement Maintenance Practices</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-preservation-and-rehabilitation.html">Concrete Pavement Preservation and Rehabilitation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="bonding-quality-in-concrete-overlays.html">Bonding Quality in Concrete Overlays</a></li><li><a href="diamond-grinding-surface-texture-enhancement.html">Diamond Grinding Surface Texture Enhancement</a></li><li><a href="dowel-bar-load-transfer-enhancement.html">Dowel Bar Load Transfer Enhancement</a></li><li><a href="drainable-material-use-in-pavement-maintenance.html">Drainable Material Use in Pavement Maintenance</a></li><li><a href="slab-stabilization-and-repair-techniques.html">Slab Stabilization and Repair Techniques</a></li></ul></details></li><li><a href="asphalt-overlay-environmental-burden.html">Asphalt Overlay Environmental Burden</a></li><li><a href="crack-sealing-and-chip-sealing.html">Crack Sealing and Chip Sealing</a></li><li><a href="environmental-impact-of-preservation-treatments.html">Environmental Impact of Preservation Treatments</a></li><li><a href="hot-in-place-recycling-process.html">Hot In-Place Recycling Process</a></li><li><a href="ultra-thin-bonded-wearing-course-application.html">Ultra-Thin Bonded Wearing Course Application</a></li></ul></details></li></ul></details></li><li><a href="material-testing-methods.html">LTPP Laboratory Test Methods for Pavement Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binder-characterization.html">Laboratory Characterization of Asphalt Binders</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binder-rheological-testing.html">Asphalt Binder Rheological Testing</a></li><li><a href="asphalt-cement-recovery-and-testing.html">Asphalt Cement Recovery and Testing</a></li><li><a href="asphalt-viscosity-measurement.html">Asphalt Viscosity Measurement</a></li></ul></details></li><li><a href="seal-and-sealant-material-testing.html">Seal and Sealant Material Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="emulsified-asphalt-testing-procedures.html">Emulsified Asphalt Testing Procedures</a></li><li><a href="joint-sealant-evaluation-protocol.html">Joint Sealant Evaluation Protocol</a></li><li><a href="slurry-seal-testing-procedures.html">Slurry Seal Testing Procedures</a></li></ul></details></li><li><a href="aggregate-sieve-analysis-and-specific-gravity-testing.html">Aggregate Sieve Analysis and Specific Gravity Testing</a></li><li><a href="environmental-control-in-specimen-testing.html">Environmental Control in Specimen Testing</a></li><li><a href="pavement-material-sampling-and-testing.html">Pavement Material Sampling and Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="aggregate-sample-separation-protocol.html">Aggregate Sample Separation Protocol</a></li><li><a href="ltpp-subgrade-and-base-material-testing.html">LTPP Subgrade and Base Material Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-specimen-dimensional-reporting.html">LTPP Specimen Dimensional Reporting</a></li></ul></details></li><li><a href="mold-usage-in-testing-procedures.html">Mold Usage in Testing Procedures</a></li><li><a href="permeability-testing-of-unbound-granular-layers.html">Permeability Testing of Unbound Granular Layers</a></li></ul></details></li><li><a href="standardized-asphalt-concrete-testing-procedures.html">Standardized Asphalt Concrete Testing Procedures</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="resilient-modulus-testing.html">Resilient Modulus, Creep Compliance and Indirect Tensile Strength Testing of Asphalt Concrete (LTPP P07)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="mechanical-testing-data-organization-and-analysis.html">Mechanical Test Data Files and Deformation Analysis (LTPP P07)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-testing-data-file-standards.html">Asphalt Testing Data File Standards</a></li><li><a href="body-deformation-regression-analysis.html">Body Deformation Regression Analysis</a></li><li><a href="cycle-deformation-normalization.html">Cycle Deformation Normalization</a></li><li><a href="data-averaging-for-deformation-analysis.html">Data Averaging for Deformation Analysis</a></li><li><a href="subscript-convention-for-specimen-and-cycle-numbers.html">Subscript Convention for Specimen and Cycle Numbers</a></li></ul></details></li><li><a href="axial-load-measurement.html">Axial Load Measurement</a></li><li><a href="creep-testing-load-application.html">Creep Testing Load Application</a></li><li><a href="indirect-tensile-strength-calculation.html">Indirect Tensile Strength Calculation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="failure-load-determination.html">Failure Load Determination</a></li></ul></details></li></ul></details></li><li><a href="asphalt-concrete-testing-protocols.html">Asphalt Concrete Testing Protocols</a></li><li><a href="test-specimen-preparation.html">Test Specimen Preparation</a></li><li><a href="water-absorption-testing.html">Water Absorption Testing</a></li></ul></details></li><li><a href="standardized-concrete-testing-methods.html">Standardized Concrete Testing Methods</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="portland-cement-testing-protocols.html">Portland Cement Testing Protocols</a></li></ul></details></li></ul></details></li><li><a href="pavement-material-analysis-quality-control.html">Pavement Material Analysis Quality Control</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-test-assignment-and-protocol-usage.html">LTPP Test Assignment and Protocol Usage</a></li><li><a href="ltpp-test-documentation-and-reporting.html">LTPP Test Documentation and Reporting</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-laboratory-data-reporting.html" class="active" aria-current="page">LTPP Laboratory Data Reporting</a></li><li><a href="sample-identification-and-test-documentation.html">Sample Identification and Test Documentation</a></li><li><a href="si-unit-expression-method.html">SI Unit Expression Method</a></li></ul></details></li><li><a href="pavement-layer-structure-analysis.html">Pavement Layer Structure Analysis</a></li><li><a href="sample-receipt-and-inspection-details.html">Sample Receipt and Inspection Details</a></li></ul></details></li><li><a href="sustainability-in-pavement-design.html">Sustainability in Pavement Design</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-reflectivity-impact-on-thermal-performance.html">Pavement Reflectivity Impact on Thermal Performance</a></li><li><a href="pavement-structural-responsiveness-and-fuel-efficiency.html">Pavement Structural Responsiveness and Fuel Efficiency</a></li><li><a href="permeable-pavement-stormwater-management.html">Permeable Pavement Stormwater Management</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="porous-pavement-structural-advantages.html">Porous Pavement Structural Advantages</a></li></ul></details></li></ul></details></li><li><a href="sustainability-in-pavement-life-cycle.html">Sustainability in Pavement Life Cycle</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-sustainability-practices.html">Pavement Sustainability Practices</a></li><li><a href="sustainability-measurement-and-risk-assessment.html">Sustainability Measurement and Risk Assessment</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-cost-analysis.html">Life-Cycle Cost Analysis</a></li><li><a href="pavement-life-cycle-assessment-frameworks.html">Pavement Life Cycle Assessment Frameworks</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="environmental-impact-allocation-in-pavement-systems.html">Environmental Impact Allocation in Pavement Systems</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-material-benefit-allocation.html">Recycled Material Benefit Allocation</a></li></ul></details></li></ul></details></li><li><a href="sustainable-pavement-life-cycle-analysis.html">Sustainable Pavement Life Cycle Analysis</a></li></ul></details></li></ul></details></li></ul></details></li></ul>
+</nav>
+<main class="content" id="content" tabindex="-1">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">All concepts</a><span class="crumb-sep">›</span><a href="fhwa-asphalt-pavement-guides.html">FHWA Asphalt Pavement Guides (Sustainability, Recycled Tire Rubber, LTPP Laboratory Testing)</a><span class="crumb-sep">›</span><a href="pavement-material-analysis-quality-control.html">Pavement Material Analysis Quality Control</a><span class="crumb-sep">›</span><a href="ltpp-test-documentation-and-reporting.html">LTPP Test Documentation and Reporting</a><span class="crumb-sep">›</span><span class="crumb-current">LTPP Laboratory Data Reporting</span></nav>
+<article><h1>LTPP Laboratory Data Reporting</h1>
+<div class="meta"><div class="part-of">Part of: <a href="ltpp-test-documentation-and-reporting.html">LTPP Test Documentation and Reporting</a> <span class="edge edge-taxonomic" title="LTPP Laboratory Data Reporting is a topic under LTPP Test Documentation and Reporting.">is-subtopic-of</span></div><div class="edge-reading">LTPP Laboratory Data Reporting is a topic under LTPP Test Documentation and Reporting.</div><div><a class="tag" href="index.html?q=laboratory-test-data">laboratory-test-data</a><a class="tag" href="index.html?q=standardized-reporting">standardized-reporting</a><a class="tag" href="index.html?q=test-sheet-t52">test-sheet-t52</a><a class="tag" href="index.html?q=ltpp-standard-comments">ltpp-standard-comments</a><a class="tag" href="index.html?q=data-spreadsheet-format">data-spreadsheet-format</a></div><div>Created 2026-11-23 · Updated 2026-12-02</div></div>
+<p>The LTPP Laboratory Data Reporting system is a systematic framework that evaluates and controls the documentation of the physical and mechanical characteristics of all pavement materials, using prescribed description codes, forms, and numeric precisions to capture layer‑specific data [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. Its purpose is to ensure traceability, completeness, and consistency of laboratory test results by requiring full specimen identification, raw‑data file recording, and a uniform flat‑file spreadsheet, with repeatability checks and standardized comment codes that flag any limitation or procedural deviation [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. The process operates through designated forms (e.g., T52, T46A/B, T47), strict tolerances such as ±0.2 g weight and three‑decimal specific‑gravity reporting, and a set of comment codes, thereby providing a verifiable, quality‑controlled record for every test from aggregate gradation to resilient‑modulus [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>].</p>
+
+<nav class="page-toc" aria-label="On this page"><p class="page-toc-title">Contents</p><ul><li><a href="#purpose-and-quality-objectives">Purpose and quality objectives</a></li><li><a href="#scope-and-applicability">Scope and applicability</a></li><li><a href="#test-methods-and-procedures">Test methods and procedures</a></li><li><a href="#sampling-and-testing-frequency">Sampling and testing frequency</a></li><li><a href="#acceptance-criteria-and-tolerances">Acceptance criteria and tolerances</a></li><li><a href="#quality-control-and-process-monitoring">Quality control and process monitoring</a></li><li><a href="#documentation-and-reporting">Documentation and reporting</a></li><li><a href="#reference-tables">Reference tables</a></li></ul></nav>
+<details class="sources-toggle"><summary>Sources (1)</summary><div class="sources-body"><a href="#ref-1">Long Term Pavement Performance Project Laboratory Materials Testing And Handling Guide (2007)</a></div></details>
+
+<h2 id="purpose-and-quality-objectives">Purpose and quality objectives</h2>
+<p>The LTPP Laboratory Data Reporting system evaluates and controls the systematic documentation of the physical and mechanical characteristics of all pavement materials. For each core, the material type, treatment, aggregate type, geologic classification and color are recorded with description codes drawn from the LTPP Laboratory Material Testing Guide. Subgrade and unbound granular base or subbase samples are described visually‑manual according to ASTM D2488‑00, with particle‑size range, maximum particle size and color entered on Test Sheet T52. Bulk‑sample weight is checked against the minimum required weight in Table 3.6; when the received weight is insufficient, a rule set determines which of the classification, gradation and resilient‑modulus tests (Protocols P52, P51, P46) may be performed and comment codes 82 or 86 are placed on Form T52 to flag the deficiency. For asphaltic‑concrete layers the reporting captures average specimen thickness in millimetres, bulk specific gravity, bulk dry specific gravity to three decimal places, percent water absorption to two decimal places, and uncompacted void content to two decimal places, with duplicate determinations and their average recorded. The weight tolerance for sieve fractions is ±0.2 g. Fine‑aggregate properties are similarly entered, and when a bulk‑dry specific‑gravity value is missing the nearest‑available sample from the same layer is used. Plasticity is evaluated by measuring liquid limit, plastic limit and the derived plasticity index, each expressed as a whole‑number percent, and the appropriate LTPP test designation (UG04 or SS03) is recorded on Form T43; a special comment code is applied if the plastic limit exceeds the liquid limit or the index cannot be determined. Resilient‑modulus testing of recompacted or thin‑wall tube specimens is controlled by documenting whether the 5 % total vertical permanent strain limit was reached, the moisture‑density condition, confining pressure, axial cyclic stress, recoverable axial deformation from LVDTs for the last five load cycles, and the calculated resilient modulus for those cycles on Form T46A, using standard comment codes. All raw data files generated during resilient‑modulus and indirect‑tensile‑strength tests are named and recorded. In every case the prescribed forms, numeric precisions, thresholds and comment codes ensure consistent evaluation of material properties, test procedures and performance characteristics across the LTPP program. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<!-- concept-tabular:begin key=94685fbd src=fhwa-hrt-07-052::tab:3.6 -->
+<p>Table 3.6 specifies the approximate weights of test samples for various protocols and aggregate sizes.</p>
+<div class="table-scroll" role="region" aria-labelledby="ct-ltpp-laboratory-data-reporting-1-cap" tabindex="0"><table class="ct-table" id="ct-ltpp-laboratory-data-reporting-1" aria-describedby="ct-ltpp-laboratory-data-reporting-1-sum">
+<caption id="ct-ltpp-laboratory-data-reporting-1-cap">Approximate weights of test samples.</caption>
+<thead>
+<tr><th id="ct-ltpp-laboratory-data-reporting-1-h0-0" scope="col" rowspan="2">Protocols</th><th id="ct-ltpp-laboratory-data-reporting-1-h0-1" scope="col" colspan="3">Approximate weight of test sample for maximum size aggregate of, lbs (kg)</th></tr>
+<tr><th id="ct-ltpp-laboratory-data-reporting-1-h1-1" scope="col">1-inch (25 mm)</th><th id="ct-ltpp-laboratory-data-reporting-1-h1-2" scope="col">2-inch (51 mm)</th><th id="ct-ltpp-laboratory-data-reporting-1-h1-3" scope="col">3-inch (76 mm)</th></tr>
+<tr><th id="ct-ltpp-laboratory-data-reporting-1-h2-0" scope="col" colspan="4">(a) Unbound Granular Base or Subbase Material Per Layer</th></tr>
+</thead>
+<tbody>
+<tr><td headers="ct-ltpp-laboratory-data-reporting-1-h0-0 ct-ltpp-laboratory-data-reporting-1-h2-0">P41</td><td headers="ct-ltpp-laboratory-data-reporting-1-h0-1 ct-ltpp-laboratory-data-reporting-1-h1-1 ct-ltpp-laboratory-data-reporting-1-h2-0">11 (5.0)</td><td headers="ct-ltpp-laboratory-data-reporting-1-h0-1 ct-ltpp-laboratory-data-reporting-1-h1-2 ct-ltpp-laboratory-data-reporting-1-h2-0">40 (18)</td><td headers="ct-ltpp-laboratory-data-reporting-1-h0-1 ct-ltpp-laboratory-data-reporting-1-h1-3 ct-ltpp-laboratory-data-reporting-1-h2-0">*50 or 40 (23 or 18)(see rule 7)</td></tr>
+<tr><td headers="ct-ltpp-laboratory-data-reporting-1-h0-0 ct-ltpp-laboratory-data-reporting-1-h2-0">P43</td><td headers="ct-ltpp-laboratory-data-reporting-1-h0-1 ct-ltpp-laboratory-data-reporting-1-h1-1 ct-ltpp-laboratory-data-reporting-1-h2-0">4 (1.8)</td><td headers="ct-ltpp-laboratory-data-reporting-1-h0-1 ct-ltpp-laboratory-data-reporting-1-h1-2 ct-ltpp-laboratory-data-reporting-1-h2-0">9 (4.1)</td><td headers="ct-ltpp-laboratory-data-reporting-1-h0-1 ct-ltpp-laboratory-data-reporting-1-h1-3 ct-ltpp-laboratory-data-reporting-1-h2-0">11 (5.0)</td></tr>
+<tr><td headers="ct-ltpp-laboratory-data-reporting-1-h0-0 ct-ltpp-laboratory-data-reporting-1-h2-0">P47</td><td headers="ct-ltpp-laboratory-data-reporting-1-h0-1 ct-ltpp-laboratory-data-reporting-1-h1-1 ct-ltpp-laboratory-data-reporting-1-h2-0">+4 (+1.8)</td><td headers="ct-ltpp-laboratory-data-reporting-1-h0-1 ct-ltpp-laboratory-data-reporting-1-h1-2 ct-ltpp-laboratory-data-reporting-1-h2-0">18 (8.2)</td><td headers="ct-ltpp-laboratory-data-reporting-1-h0-1 ct-ltpp-laboratory-data-reporting-1-h1-3 ct-ltpp-laboratory-data-reporting-1-h2-0">*50 or 40 (23 or 18)(see Rule 7)</td></tr>
+<tr><td headers="ct-ltpp-laboratory-data-reporting-1-h0-0 ct-ltpp-laboratory-data-reporting-1-h2-0">P44</td><td headers="ct-ltpp-laboratory-data-reporting-1-h0-1 ct-ltpp-laboratory-data-reporting-1-h1-1 ct-ltpp-laboratory-data-reporting-1-h2-0">20 (9.1)</td><td headers="ct-ltpp-laboratory-data-reporting-1-h0-1 ct-ltpp-laboratory-data-reporting-1-h1-2 ct-ltpp-laboratory-data-reporting-1-h2-0">30 (14)</td><td headers="ct-ltpp-laboratory-data-reporting-1-h0-1 ct-ltpp-laboratory-data-reporting-1-h1-3 ct-ltpp-laboratory-data-reporting-1-h2-0">30 (14)</td></tr>
+<tr><td headers="ct-ltpp-laboratory-data-reporting-1-h0-0 ct-ltpp-laboratory-data-reporting-1-h2-0">P46</td><td headers="ct-ltpp-laboratory-data-reporting-1-h0-1 ct-ltpp-laboratory-data-reporting-1-h1-1 ct-ltpp-laboratory-data-reporting-1-h2-0">10 (4.5)</td><td headers="ct-ltpp-laboratory-data-reporting-1-h0-1 ct-ltpp-laboratory-data-reporting-1-h1-2 ct-ltpp-laboratory-data-reporting-1-h2-0">30 (14)</td><td headers="ct-ltpp-laboratory-data-reporting-1-h0-1 ct-ltpp-laboratory-data-reporting-1-h1-3 ct-ltpp-laboratory-data-reporting-1-h2-0">65 (30)</td></tr>
+<tr><td headers="ct-ltpp-laboratory-data-reporting-1-h0-0 ct-ltpp-laboratory-data-reporting-1-h2-0">Total Weight (a)</td><td headers="ct-ltpp-laboratory-data-reporting-1-h0-1 ct-ltpp-laboratory-data-reporting-1-h1-1 ct-ltpp-laboratory-data-reporting-1-h2-0">49 (22)</td><td headers="ct-ltpp-laboratory-data-reporting-1-h0-1 ct-ltpp-laboratory-data-reporting-1-h1-2 ct-ltpp-laboratory-data-reporting-1-h2-0">127 (58)</td><td headers="ct-ltpp-laboratory-data-reporting-1-h0-1 ct-ltpp-laboratory-data-reporting-1-h1-3 ct-ltpp-laboratory-data-reporting-1-h2-0">206 (93)</td></tr>
+<tr><td headers="ct-ltpp-laboratory-data-reporting-1-h0-0 ct-ltpp-laboratory-data-reporting-1-h0-1 ct-ltpp-laboratory-data-reporting-1-h1-1 ct-ltpp-laboratory-data-reporting-1-h1-2 ct-ltpp-laboratory-data-reporting-1-h1-3 ct-ltpp-laboratory-data-reporting-1-h2-0" colspan="4">(b) Subgrade Soils (Weight in lbs.)</td></tr>
+<tr><td headers="ct-ltpp-laboratory-data-reporting-1-h0-0 ct-ltpp-laboratory-data-reporting-1-h2-0">P51</td><td headers="ct-ltpp-laboratory-data-reporting-1-h0-1 ct-ltpp-laboratory-data-reporting-1-h1-1 ct-ltpp-laboratory-data-reporting-1-h2-0">11 (5.0)</td><td headers="ct-ltpp-laboratory-data-reporting-1-h0-1 ct-ltpp-laboratory-data-reporting-1-h1-2 ct-ltpp-laboratory-data-reporting-1-h2-0">40 (18)</td><td headers="ct-ltpp-laboratory-data-reporting-1-h0-1 ct-ltpp-laboratory-data-reporting-1-h1-3 ct-ltpp-laboratory-data-reporting-1-h2-0">*50 or 40 (23 or 18)(see Rule 7)</td></tr>
+<tr><td headers="ct-ltpp-laboratory-data-reporting-1-h0-0 ct-ltpp-laboratory-data-reporting-1-h2-0">P42</td><td headers="ct-ltpp-laboratory-data-reporting-1-h0-1 ct-ltpp-laboratory-data-reporting-1-h1-1 ct-ltpp-laboratory-data-reporting-1-h2-0">4(1.8)</td><td headers="ct-ltpp-laboratory-data-reporting-1-h0-1 ct-ltpp-laboratory-data-reporting-1-h1-2 ct-ltpp-laboratory-data-reporting-1-h2-0">9 (4.1)</td><td headers="ct-ltpp-laboratory-data-reporting-1-h0-1 ct-ltpp-laboratory-data-reporting-1-h1-3 ct-ltpp-laboratory-data-reporting-1-h2-0">11 (5.0)</td></tr>
+<tr><td headers="ct-ltpp-laboratory-data-reporting-1-h0-0 ct-ltpp-laboratory-data-reporting-1-h2-0">P43</td><td headers="ct-ltpp-laboratory-data-reporting-1-h0-1 ct-ltpp-laboratory-data-reporting-1-h1-1 ct-ltpp-laboratory-data-reporting-1-h2-0">4 (1.8)</td><td headers="ct-ltpp-laboratory-data-reporting-1-h0-1 ct-ltpp-laboratory-data-reporting-1-h1-2 ct-ltpp-laboratory-data-reporting-1-h2-0">9 (4.1)</td><td headers="ct-ltpp-laboratory-data-reporting-1-h0-1 ct-ltpp-laboratory-data-reporting-1-h1-3 ct-ltpp-laboratory-data-reporting-1-h2-0">11 (5.0)</td></tr>
+<tr><td headers="ct-ltpp-laboratory-data-reporting-1-h0-0 ct-ltpp-laboratory-data-reporting-1-h2-0">P52</td><td headers="ct-ltpp-laboratory-data-reporting-1-h0-1 ct-ltpp-laboratory-data-reporting-1-h1-1 ct-ltpp-laboratory-data-reporting-1-h2-0">+4 (+1.8)</td><td headers="ct-ltpp-laboratory-data-reporting-1-h0-1 ct-ltpp-laboratory-data-reporting-1-h1-2 ct-ltpp-laboratory-data-reporting-1-h2-0">18 (8.2)</td><td headers="ct-ltpp-laboratory-data-reporting-1-h0-1 ct-ltpp-laboratory-data-reporting-1-h1-3 ct-ltpp-laboratory-data-reporting-1-h2-0">*50 or 40 (23 or 18)(See Rule 7)</td></tr>
+<tr><td headers="ct-ltpp-laboratory-data-reporting-1-h0-0 ct-ltpp-laboratory-data-reporting-1-h2-0">P55</td><td headers="ct-ltpp-laboratory-data-reporting-1-h0-1 ct-ltpp-laboratory-data-reporting-1-h1-1 ct-ltpp-laboratory-data-reporting-1-h2-0">20 (9.1)</td><td headers="ct-ltpp-laboratory-data-reporting-1-h0-1 ct-ltpp-laboratory-data-reporting-1-h1-2 ct-ltpp-laboratory-data-reporting-1-h2-0">30 (14)</td><td headers="ct-ltpp-laboratory-data-reporting-1-h0-1 ct-ltpp-laboratory-data-reporting-1-h1-3 ct-ltpp-laboratory-data-reporting-1-h2-0">30 (14)</td></tr>
+<tr><td headers="ct-ltpp-laboratory-data-reporting-1-h0-0 ct-ltpp-laboratory-data-reporting-1-h2-0">P46</td><td headers="ct-ltpp-laboratory-data-reporting-1-h0-1 ct-ltpp-laboratory-data-reporting-1-h1-1 ct-ltpp-laboratory-data-reporting-1-h2-0">10 (4.5)</td><td headers="ct-ltpp-laboratory-data-reporting-1-h0-1 ct-ltpp-laboratory-data-reporting-1-h1-2 ct-ltpp-laboratory-data-reporting-1-h2-0">30 (14)</td><td headers="ct-ltpp-laboratory-data-reporting-1-h0-1 ct-ltpp-laboratory-data-reporting-1-h1-3 ct-ltpp-laboratory-data-reporting-1-h2-0">65 (30)</td></tr>
+<tr><td headers="ct-ltpp-laboratory-data-reporting-1-h0-0 ct-ltpp-laboratory-data-reporting-1-h2-0">Total Weight (b)</td><td headers="ct-ltpp-laboratory-data-reporting-1-h0-1 ct-ltpp-laboratory-data-reporting-1-h1-1 ct-ltpp-laboratory-data-reporting-1-h2-0">53 (24)</td><td headers="ct-ltpp-laboratory-data-reporting-1-h0-1 ct-ltpp-laboratory-data-reporting-1-h1-2 ct-ltpp-laboratory-data-reporting-1-h2-0">136 (62)</td><td headers="ct-ltpp-laboratory-data-reporting-1-h0-1 ct-ltpp-laboratory-data-reporting-1-h1-3 ct-ltpp-laboratory-data-reporting-1-h2-0">217 (98)</td></tr>
+</tbody>
+</table></div>
+
+<p class="ct-summary" id="ct-ltpp-laboratory-data-reporting-1-sum">Rows list test protocols for unbound granular base/subbase materials and subgrade soils. Columns provide approximate sample weights for different maximum aggregate sizes.</p>
+<p class="ct-notes">Notes: Notes: 1. Approximate weights were based on the requirements of the pertinent Protocol and/or AASHTO and ASTM standards. 2. * indicates smaller test size was permitted by the pertinent Protocol as compared to the test size requirement by the pertinent AASHTO/ASTM standards. 3. + indicates that the listed weight was a slight increase over the minimum weight required by the pertinent AASHTO/ASTM standards.</p>
+
+<p><em>Source: Long Term Pavement Performance Project Laboratory Materials Testing and Handling Guide, Table 3.6.</em> [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<!-- concept-tabular:end -->
+
+<p><small>[1] — Ch. 3 (pp. 40–43), App. B (pp. 130–321), App. D (pp. 352–379)</small></p>
+<p>LTPP Laboratory Data Reporting is intended to ensure traceability, completeness, and consistency of laboratory test results by requiring that every specimen and test be fully identified and that all associated raw‑data files be recorded in a uniform flat‑file spreadsheet. The reporting forms, such as Form T52, T46A and T46B, contain fields for State Code, SHRP ID, layer number, test number, sample area, bulk dry specific gravity, absorption, duplicate void‑content values, and the filenames and temperatures for resilient‑modulus, creep‑compliance and indirect‑tensile tests. Standardized comment codes—ranging from 80 through 90 for bulk‑sample size, reuse, or thin‑walled tube suitability, and 67‑68 for liquid‑limit or plastic‑limit anomalies—must be entered to flag any limitation or procedural deviation, including insufficient bulk sample weight, use of alternative specimens, inability to obtain reliable liquid‑ or plastic‑limit values, or specimens that slip in the liquid‑limit cup. Duplicate test results are required together with their difference, and every tenth specimen is retested to provide a repeatability check. Explanatory notes are limited to 25 characters, which together mitigate the risk of incomplete or inconsistent reporting and preserve data integrity throughout the LTPP program. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<!-- concept-tabular:begin key=5c9ff765 src=fhwa-hrt-07-052::tab:p509#1 -->
+<p>The table below lists the LTPP standard comment codes used to flag procedural deviations and specimen limitations.</p>
+<div class="table-scroll" role="region" aria-labelledby="ct-ltpp-laboratory-data-reporting-2-cap" tabindex="0"><table class="ct-table" id="ct-ltpp-laboratory-data-reporting-2" aria-describedby="ct-ltpp-laboratory-data-reporting-2-sum">
+<caption id="ct-ltpp-laboratory-data-reporting-2-cap">LTPP Standard Comments</caption>
+<thead>
+<tr><th scope="col">COMMENTCODE</th><th scope="col">LTPP STANDARD COMMENT</th><th scope="col">RELEVANT TOPROTOCOL</th></tr>
+</thead>
+<tbody>
+<tr><th scope="row">01</th><td>Test is performed on insufficient size sample according tothe test standard/protocol.</td><td>All</td></tr>
+<tr><th scope="row">02</th><td>The test specimen is flawed, not ideal, still tested.</td><td>All</td></tr>
+<tr><th scope="row">03</th><td>Procedural mistake is made by the laboratory or thelaboratory suspects that some test parts were not in strictconformance to the protocol.</td><td>All</td></tr>
+<tr><th scope="row">04</th><td>Test results (partially) do not seem reasonable; noexplanation is provided.</td><td>All</td></tr>
+<tr><th scope="row">05</th><td>Test results (partially) do not seem reasonable; explanationis provided in the following note.</td><td>All</td></tr>
+<tr><th scope="row">06</th><td>Test is suspect, sample was misnumbered.</td><td>All</td></tr>
+<tr><th scope="row">07</th><td>Test is suspect, sample was not correctly identified.</td><td>All</td></tr>
+<tr><th scope="row">08</th><td>Equipment was not in calibration (found after inspection).</td><td>All</td></tr>
+<tr><th scope="row">09</th><td>L/D (specimen length to diameter) ratio is not according tothe requirement of the test for layer thickness.</td><td>All</td></tr>
+<tr><th scope="row">10</th><td>L/D ratio is not according to the requirement for maximumsize aggregate.</td><td>All</td></tr>
+<tr><th scope="row">11</th><td>The technician&#x27;s results are not consistent with theprevious technician&#x27;s results.</td><td>All</td></tr>
+<tr><th scope="row">12</th><td>This test is a replacement for the previous test.</td><td>All</td></tr>
+<tr><th scope="row">13</th><td>LTPP has directed a deviation in the test procedure.</td><td>All</td></tr>
+<tr><th scope="row">14</th><td>Substantial update in the LTPP protocol.</td><td>All</td></tr>
+<tr><th scope="row">15</th><td>Very thin, untestable, layer.</td><td>All</td></tr>
+<tr><th scope="row">16</th><td>Layer thickness was measured in the laboratory prior tosawing from other bonded layers.</td><td>All</td></tr>
+<tr><th scope="row">17</th><td>Layer thickness was not measured in the laboratory prior tosawing from other bonded layers.</td><td>All</td></tr>
+<tr><th scope="row">18</th><td>Insufficient material to perform the test. Test was notperformed.</td><td>All</td></tr>
+<tr><th scope="row">19</th><td>Insufficient material to perform the moisture content test.Test was not performed.</td><td>All</td></tr>
+<tr><th scope="row">20</th><td>Not enough AC for H03L/H04L on separate samples.H03L sample reused for the H04L test.</td><td>All</td></tr>
+<tr><th scope="row">21</th><td>Length to diameter ratio was less than 1.0 because the layerthickness was less than the diameter of the specimen.</td><td>P61</td></tr>
+<tr><th scope="row">22</th><td>Length to diameter ratio was equal to or less than 1.0because the specimen was sawed in order to removeconcrete with embedded steel.</td><td>P61</td></tr>
+<tr><th scope="row">23</th><td>Embedded steel was noted in the specimen near the middleof the diametral plane.</td><td>P61</td></tr>
+<tr><th scope="row">24</th><td>Embedded steel was noted at or near the side of the testspecimen.</td><td>P61</td></tr>
+<tr><th scope="row">25</th><td>The specimen was skewed (either end of the specimendeparted from perpendicularity to the axis by more than 0.5°or ½8 inch in 12 inches (3 mm in 305 mm), as tested byplacing the specimen on a level surface).</td><td>P61</td></tr>
+<tr><th scope="row">26</th><td>Mr determinations generally done within four minutes.</td><td>All</td></tr>
+<tr><th scope="row">27</th><td>$\mathrm { M } _ { \mathrm { r } }$ determinations were generally not done within fourminutes.</td><td>All</td></tr>
+<tr><th scope="row">28</th><td>Test performed in a temperature controlled cabinet.</td><td>All</td></tr>
+<tr><th scope="row">29</th><td>Dummy specimen used to monitor temperature.</td><td>All</td></tr>
+<tr><th scope="row">30</th><td>Specimen damaged and not tested. Replacement was used.</td><td>All</td></tr>
+<tr><th scope="row">31</th><td>Length to diameter ratio was equal to or less than 1.0because the layer thickness was less than the diameter of thespecimen.</td><td>P62</td></tr>
+<tr><th scope="row">32</th><td>The specimen was trimmed only at the bottom end.</td><td>P62</td></tr>
+<tr><th scope="row">33</th><td>The specimen was trimmed only at the top end.</td><td>P62</td></tr>
+<tr><th scope="row">34</th><td>The specimen was trimmed at the bottom and top ends.</td><td>P62</td></tr>
+<tr><th scope="row">35</th><td>The line of contact between the specimen and each bearingstrip was straight and free from any projections ordepressions higher or deeper than 0.01 inches (0.25 mm).</td><td>P62</td></tr>
+<tr><th scope="row">36</th><td>The line of contact described in code 35 above was madepossible by grinding.</td><td>P62</td></tr>
+<tr><th scope="row">37</th><td>The line of contact described in code 35 above was madepossible by capping, or by grinding and capping.</td><td>P62</td></tr>
+<tr><th scope="row">38</th><td>The line of contact between the specimen and each bearingstrip had more than 0.01-inch (0.25-mm) tolerance asdescribed in Code 35 but less than 0.1-inch (2.5-mm)tolerance. The specimen was tested.</td><td>P62</td></tr>
+<tr><th scope="row">39</th><td>The projections/depressions on the test surface (as describedin Code 35) were higher or deeper than 0.1 inch (2.5 mm).The specimen was tested because there was no otherreplacement specimen.</td><td>P62</td></tr>
+<tr><th scope="row">40</th><td>The PCC core retrieved from the field did not have anyarrow or &quot;T&quot; to show the direction of traffic.</td><td>P62</td></tr>
+<tr><th scope="row">41</th><td>Length to diameter ratio was less than 1.5 because the layerwas equal to or less than the diameter of the specimen.</td><td>P64</td></tr>
+<tr><th scope="row">42</th><td>Length to diameter ratio was equal to or less than 1.5because the specimen was sawed in order to removeconcrete with embedded steel.</td><td>P64</td></tr>
+<tr><th scope="row">43</th><td>Embedded steel was noted in the specimen near the middleof the diametral plane.</td><td>P64</td></tr>
+<tr><th scope="row">44</th><td>Embedded steel was noted at or near the side of the testspecimen.</td><td>P64</td></tr>
+<tr><th scope="row">45</th><td>The specimen was trimmed only at the bottom end.</td><td>P64</td></tr>
+<tr><th scope="row">46</th><td>The specimen was trimmed only at the top end.</td><td>P64</td></tr>
+<tr><th scope="row">47</th><td>The specimen was trimmed at the top and bottom ends.</td><td>P64</td></tr>
+<tr><th scope="row">48</th><td>Percent smaller than 0.001 mm (0.04 mils) could not bedetermined in 1440 minutes (24 hours).</td><td>P42</td></tr>
+<tr><th scope="row">50</th><td>Specimen capped</td><td>P69</td></tr>
+<tr><th scope="row">51</th><td>Specimen ground</td><td>P69</td></tr>
+<tr><th scope="row">52</th><td>Leather shims used</td><td>P69</td></tr>
+<tr><th scope="row">53</th><td>Irregular interface between existing and overlay concrete.</td><td>P67</td></tr>
+<tr><th scope="row">54</th><td>Failure plane in overlay concrete.</td><td>P67</td></tr>
+<tr><th scope="row">55</th><td>Failure plane in existing concrete.</td><td>P67</td></tr>
+<tr><th scope="row">56</th><td>Failure plane in interface between existing and overlayconcrete.</td><td>P67</td></tr>
+<tr><th scope="row">61</th><td>Insufficient size of test sample because the quantity of thebulk sample was significantly less than that required for thetests.</td><td>P14A, P41, P44,P47, P51, P51A,P52, P55</td></tr>
+<tr><th scope="row">62</th><td>Presence of roots and other organic matter in the bulksample retrieved from the field.</td><td>P41, P44, P47,P51, P51A, P52,P55</td></tr>
+<tr><th scope="row">63</th><td>Presence of mica in the bulk sample retrieved from the field.</td><td>P41, P44, P47,P51, P51A, P52,P55</td></tr>
+<tr><th scope="row">64</th><td>The bulk sample contained cobbles or large size aggregates(stone fragments passing the 12-in. [305-mm] sieve andretained on the 3-in. [76-mm] size sieve).</td><td>P41, P44, P47,P51, P51A, P52,P55</td></tr>
+<tr><th scope="row">65</th><td>The test sample included shale chunks, claystone, mudstone,siltstone, and sandstone which convert into soils after fieldand/or laboratory processing (crushing, slacking, etc.).</td><td>P41, P44, P47,P51, P51A, P52,P55</td></tr>
+<tr><th scope="row">67</th><td>PI reported as &#x27;NP&#x27; because the LL and/or PL cannot bedetermined.</td><td>P43</td></tr>
+<tr><th scope="row">68</th><td>PI is reported as &#x27;NP&#x27; because the PL is equal to or greaterthan the LL.</td><td>P43</td></tr>
+<tr><th scope="row">69</th><td>The test specimen slipped in the cup of the LL device.</td><td>P43</td></tr>
+<tr><th scope="row">70</th><td>Test could not be completed within five water additionincrements. Additional increments were made.</td><td>P44, P55</td></tr>
+<tr><th scope="row">71</th><td>Degradation of the test sample was observed during themoisture-density test.</td><td>P44, P55</td></tr>
+<tr><th scope="row">72</th><td>The quantity of the test sample was inadequate to completethe moisture-density test. Additional quantity was takenfrom other test samples or extra material to complete themoisture-density test.</td><td>P44, P55</td></tr>
+<tr><th scope="row">73</th><td>Free water appeared at the bottom of the mold (i.e., seepedonto the place).</td><td>P44, P55</td></tr>
+<tr><th scope="row">74</th><td>The gradation test results (Protocol P41 and Form T41 orProtocol P51 and Form T51, as appropriate) indicate up to5% coarse material passing the 1 ½2-in. (38-mm) sieve andretained on the No. 4 (4.75-mm) sieve. This coarse fractionwas included in the test sample for the moisture-density test.</td><td>P44, P55</td></tr>
+<tr><th scope="row">75</th><td>The coarse fraction passing the 1 ½2 in. (38-mm) sieve andretained on the No. 4 (4.75-mm) sieve was more than 5%.Method D was used to perform the moisture-density test.</td><td>P44, P55</td></tr>
+<tr><th scope="row">76</th><td>The test sample contained coarse material larger than the 1½/2 in. (38-mm) sieve. This coarse material was removed andnot used for the moisture-density test.</td><td>P44, P55</td></tr>
+<tr><th scope="row">77</th><td>The gradation test results (Protocol P41 and Form T41 orProtocol P51 and Form T51, as appropriate) indicate up to5% coarse material passing the 1 ½2-in. (38-mm) sieve andretained on the 3/4-in. (19-mm) sieve. This coarse materialwas included in the test sample for the moisture-density test.</td><td>P44, P55</td></tr>
+<tr><th scope="row">78</th><td>The coarse fraction passing the 1 ½2-in. (38-mm) sieve andretained on the 3/4-in. (19-mm) sieve was more than 5%.The test sample for the moisture-density testing was sievedusing a 3/4-in. (19-mm) sieve to separate the coarse fractionfrom the test sample. This coarse fraction was discardedfrom the test sample and not used in the moisture-densitytest.The test sample was, therefore, not truly representative ofthe bulk sample.</td><td>P44, P55</td></tr>
+<tr><th scope="row">80</th><td>Due to insufficient size of the bulk sample, the test samplewas used for the last test (Protocol P46, if the sample wasreconstituted was saved and stored for possible future useby the LTPP program.</td><td>P46</td></tr>
+<tr><th scope="row">81</th><td>A seperate test sample was used for classification anddescription tests (Protocols P46 or P52)</td><td>P46</td></tr>
+<tr><th scope="row">82</th><td>Due to the insufficient size of the bulk sample, the testsample for the gradation test (Protocol P41 or P51) wasalso used to complete the classification and descriptiontests. (Protocol P47 or P52)</td><td>P46</td></tr>
+<tr><th scope="row">83</th><td>Due to the insufficient size of the bulk sample, the testsample for the moisture-density test (Protocol P44 or P55)was saved after the test and reused for the resilientmodulus testing (Protocol P46).</td><td>P44, P46, P55</td></tr>
+<tr><th scope="row">84</th><td>Due to insufficient size of the bulk sample; the sample forthe moisture-density testing was obtained from the gradationtest sample. The gradation test (Protocol P41 or P51) wasperformed by dry sieving only.</td><td>P44, P55</td></tr>
+<tr><th scope="row">85</th><td>Due to the insufficient size of the bulk sample, only drysieving was used for the gradation test (Protocol P41 orP51). The test sample after the gradation test was savedand reused to reconstitute the test sample of the resilientmodulus testing (Protocol P46).</td><td>P46</td></tr>
+<tr><th scope="row">86</th><td>Due to the insufficient size of the bulk sample, only drysieving was used for the gradation test (Protocol P41 orP51). The test sample was reused for other designatedtests and the remnant of the sample was saved and storedfor possible future use by the LTPP program.</td><td>P46</td></tr>
+<tr><th scope="row">87</th><td>The &quot;undisturbed&quot; thin-wall tube sample was used for theresilient modulus testing (Protocol P46).</td><td>P46</td></tr>
+<tr><th scope="row">88</th><td>The thin-wall tube sample was not suitable, therefore areconstituted sample from the bulk samples was used forthe resilient modulus testing.</td><td>P46</td></tr>
+<tr><th scope="row">89</th><td>The thin-wall tube sample was not available. The testsample for the resilient modulus testing (Protocol P46) wasreconstituted from the bulk sample.</td><td>P46</td></tr>
+<tr><th scope="row">90</th><td>An excess portion of the thin-wall tube sample was savedand stored for possible future use by the LTPP program.</td><td>P46</td></tr>
+<tr><th scope="row">91</th><td>The thickness of the treated layer was determined in thelaboratory using the intact cores and the Protocol P31procedure. Compressive strength test (Protocol P32 forOTB materials) or resilient modulus test (Protocol P07 forATB materials) shall not be performed on the cores from thedesignated locations, because the thickness is less than 3inches (76 mm) or 1 inch (25 mm), respectively.</td><td>P31, P32</td></tr>
+<tr><th scope="row">92</th><td>Intact cores were not available. The thickness of the treatedlayer was averaged from the information available on fieldexploration logs and used as is in reporting the test results ofProtocol P31 on Form T31. Only the Protocol P31 test wasconducted on chunks and pieces. Compressive strength teston OTB materials (Protocol P32) or resilient modulus teston ATB materials (Protocol P07) shall not be performed.</td><td>P31, P32</td></tr>
+<tr><th scope="row">93</th><td>The thickness of the treated layer was 3 inches (76 mm)(Protocol P32) or 1 inch (25 mm) (Protocol P07) or more asdetermined from the intact cores. Protocol P31 test wasperformed. Other tests were or will be performed on intactcores using Protocol P32 (compressive strength for otherthan asphalt treated materials, ATB).</td><td>P31, P32</td></tr>
+<tr><th scope="row">94</th><td>The test was not performed because of the oversizeaggregate; sample was stored until further instruction fromthe FHWA-LTPP division.</td><td>P46</td></tr>
+<tr><th scope="row">95</th><td>Length to diameter ratio was less than 1.0 because the layerthickness was less than the diameter of the specimen. Acorrection factor of 0.87 was applied to calculate thecompressive strength.</td><td>P32</td></tr>
+<tr><th scope="row">99</th><td>Other comment (see the following note).</td><td>All</td></tr>
+</tbody>
+</table></div>
+
+<p class="ct-summary" id="ct-ltpp-laboratory-data-reporting-2-sum">Rows list COMMENTCODE; columns give LTPP STANDARD COMMENT, RELEVANT TOPROTOCOL.</p>
+
+<p><em>Source: Long Term Pavement Performance Project Laboratory Materials Testing and Handling Guide, Table 4.24.</em> [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<!-- concept-tabular:end -->
+
+<p><small>[1] — Ch. 3 (pp. 40–43), App. B (pp. 130–321), App. D (pp. 509–514)</small></p>
+<h2 id="scope-and-applicability">Scope and applicability</h2>
+<p>The LTPP Laboratory Data Reporting procedure is applied to any pavement layer—including subgrade, base or subbase, and the asphaltic concrete core—when specimens are taken either as recompacted bulk samples or as thin‑wall tube samples for resilient‑modulus and quick‑shear testing. For fine‑aggregate and texture data derived from individual layers of an asphaltic concrete core, the reporting captures the layer number (as recorded on T14), the laboratory test number, location, LTPP sample number, void‑content measurements and the associated codes. When specimens are recompacted from bulk material, Form T46A is used; when thin‑wall tube specimens are used, Form T46B is employed. In both cases the report must indicate whether the specimen reached the 5 % total vertical permanent strain threshold during pre‑conditioning, record the specimen dimensions, moisture‑density values, compaction weights, and any applicable comment codes such as those for insufficient sample size, and all test‑sequence data are forwarded to the FHWA COTR. For unbound granular base and subbase materials, a visual‑manual classification is performed, recording particle‑size range, maximum size, color and coded property information using the three‑digit codes from Table 4.29 and the property codes from Table 4.27; these materials are assigned an “Mr Material Type” of 1 and reported on Form T47. No other materials, construction processes, pavement components, or project conditions are covered by this reporting protocol. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<!-- concept-tabular:begin key=51ecfa6f src=fhwa-hrt-07-052::tab:4.29 -->
+<p>The table below lists the material codes and descriptions for unbound and treated base and subbase materials.</p>
+<div class="table-scroll" role="region" aria-labelledby="ct-ltpp-laboratory-data-reporting-3-cap" tabindex="0"><table class="ct-table" id="ct-ltpp-laboratory-data-reporting-3">
+<caption id="ct-ltpp-laboratory-data-reporting-3-cap">Base and Subbase Materials Description.</caption>
+<thead>
+<tr><th scope="col">MATERIALTYPE</th><th scope="col">DESCRIPTION</th><th scope="col">CODE</th></tr>
+</thead>
+<tbody>
+<tr><td colspan="3">1. Detailed Description of Unbound Granular Base/Subbase MaterialUnbound Granular Base: Unbound granular base layer material includes material codes 302through 308, 310.Unbound Granular Subbase: Unbound granular subbase layer material includes material codes 302through 308, 310.</td></tr>
+<tr><td>Gravel(Uncrushed)</td><td>The product resulting from screening blending of material fromthe deposit, consisting of particles with a shape and texturelargely dependent on the nature of the deposit. The productmay include some particles with fracture faces resulting fromcrushing oversize material. (ASTM D1139-83)</td><td>302</td></tr>
+<tr><td>Crushed Stone</td><td>The product resulting from the artificial crushing of rocks,boulders, or large cobblestones, substantially all faces of whichhave resulted from the crushing operation. (ASTM D1139-83)</td><td>303</td></tr>
+<tr><td>Crushed Gravel</td><td>The product resulting from the crushing of gravel, with arequirement that at least a prescribed percentage of the resultingparticles have fracture faces. Some uncrushed particles may beincluded. (ASTM D1139-82)</td><td>304</td></tr>
+<tr><td>Crushed Slag</td><td>The nonmetallic product, consisting essentially of silicates andalumino-silicates of lime and of other bases, that is developedsimultaneously with iron in a blast furnace. The productresulting from the crushing of air-cooled iron blast-furnace slag.(ASTM D1139-83)</td><td>305</td></tr>
+<tr><td>Sand</td><td>Fine aggregate resulting from natural disintegration andabrasion of rock or processing of completely friable sandstone.</td><td>306</td></tr>
+<tr><td>Soil-AggregateMixture(PredominantlyFine-GrainedSoil</td><td>Natural or prepared mixture of fine-grained soil with apercentage of aggregates included in the mixture. This materialmeets the criteria of less than 70 percent passing the No. 10(2.00-mm) sieve and more than 35 percent passing the No. 200(0.075-mm) sieve. Typically this material includes all thosematerials which do not meet the criteria given below for thepredominantly coarse-grained soil aggregate mixture.Note: If greater than 70 percent passes the No. 10 (2.00-mm)sieve, then the material is considered a soil. If less than 70percent passes the No. 10 (2.00-mm) sieve, the material shouldbe considered a soil-aggregate mixture.</td><td>307</td></tr>
+<tr><td>Soil-AggregateMixture(PredominantlyCoarse-GrainedSoil</td><td>Natural or prepared mixtures of coarse-grained soil with apercentage of aggregates included in the mixture. Typically thismaterial meets the criteria of less than 70 percent passing theNo. 10 (2.00-mm) sieve and less than 35 percent passing theNo. 200 (0.075-mm) sieve.</td><td>308</td></tr>
+<tr><td>Fine-GrainedSoil</td><td>This material meets the criteria of more than 70 percent passingthe No. 10 (2.00-mm) sieve and more than 50 percent passingthe No. 200 (0.075-mm) sieve.</td><td>309</td></tr>
+<tr><td colspan="2">Other (Specify if possible or use the term unknown)</td><td>310</td></tr>
+<tr><td colspan="3">2. Detailed Description of Treated Base/Subbase Material</td></tr>
+<tr><td>TreatedBase/Subbase</td><td>Treated base/subbase material includes material codes 319through 341, 350. The asphalt treated material (ATB) consistsof material codes 319 through 330. Other than asphalt treatedmaterial (OTB) consists of material codes 331 through 341.</td><td></td></tr>
+<tr><td>HMAC</td><td>HMAC (hot-mix, hot-laid asphaltic concrete) is a mixture ofheated coarse and fine aggregate or fine aggregate alone, withor without mineral filler, uniformly mixed with asphalt cement.Typically HMAC material is produced in an asphalt plant ordrum mixer and laid hot at the paving site for AC surface,wearing, binder, and bituminous base courses.</td><td>319</td></tr>
+<tr><td>Sand Asphalt</td><td>A mixture of sand and asphalt cement or cutback or emulsifiedasphalt. It may be prepared with or without special control ofaggregate grading and may or may not contain mineral filler.Either mixed-in-place or plant-mix construction may beemployed. Sand-asphalt is used in construction of both baseand surface courses.</td><td>320</td></tr>
+<tr><td>Asphalt-TreatedMixture</td><td>(Also called Asphalt-Treated Base, ATB, Black Base) Generalterm used for all types of bituminous treated material. With the</td><td>321</td></tr>
+<tr><td></td><td>exception of HMAC material (material codes 700, 319) andSand Asphalt (material codes 02, 320).</td><td></td></tr>
+<tr><td>Dense GradedHot Laid CentralPlant Mix</td><td>A mixture of asphalt cement and mineral aggregate prepared ina central bituminous mixing plant and spread and compacted atthe job site at a temperature above ambient temperature, andcontaining an aggregate that has a particle size distribution suchthat when it is compacted, the resulting voids between theaggregate particles, expressed as a percentage of the total spaceoccupied by the material, are relatively small.</td><td>322</td></tr>
+<tr><td>Dense-Graded,Cold-Laid,Central PlantMix</td><td>A mixture of cut-back asphalt, bituminous emulsion or tar andmineral aggregate prepared in a central bituminous mixing plantand spread and compacted at the job site when the mixture is ator near ambient temperature containing an aggregate that has aparticle size distribution such that when it is compacted, theresulting voids between the aggregate particles, expressed as apercentage of the total space occupied by the material, arerelatively small.</td><td>323</td></tr>
+<tr><td>Dense-Graded,Cold-Laid,Mixed In-Place</td><td>A bituminous surface or base course produced by mixingmineral aggregate and cut-back asphalt, bituminous emulsion,or tar at the job-site by means of travel plants, motor graders,drags, or special road-mixing equipment designed to be laideither shortly after mixing or when the mixture is at or nearambient temperature, and containing an aggregate that has aparticle size distribution such that when it is compacted, theresulting voids between the aggregate particles, expressed as apercentage of the total space occupied by the material, arerelatively small.</td><td>324</td></tr>
+<tr><td>Open-Graded,Hot-Laid, CentralPlant Mix</td><td>A mixture of emulsion and heated mineral aggregate usuallyprepared in a conventional asphalt plant or drum mixer andspread and compacted at the job site at a temperature aboveambient containing an aggregate that has a particle sizedistribution such that when it is compacted, the voids betweenthe aggregate particles, expressed as a percentage of the totalspace occupied by the material, remain relatively large.</td><td>325</td></tr>
+<tr><td>Open-Graded,Cold-Laid,Central PlantMix</td><td>A mixture of cut-back asphalt, bituminous emulsion, or tar andmineral aggregate prepared in a central bituminous mixing plantand spread and compacted at the job-site when the mixture is ator near ambient temperature containing an aggregate that has aparticle size distribution such that when it is compacted, thevoids between the aggregate particles, expressed as a percentageof the total space occupied by the material, remain relativelylarge.</td><td>326</td></tr>
+<tr><td>Open-Graded,Cold-Laid,Mixed-in-Place</td><td>A bituminous base or subbase course produced by mixingmineral aggregate and cut-back asphalt, bituminous emulsion,or tar at the job-site by means of travel plants, motor graders,drags, or special road-mixing equipment designed to be laideither shortly after missing or when the mixture is at or nearambient temperature, and containing an aggregate that has aparticle size distribution such that when it is compacted, thevoids between the aggregate particles, expressed as a percentageof total space occupied by the material, remain relatively large.</td><td>327</td></tr>
+<tr><td>Recycled AsphaltConcrete, PlantMix, Hot Laid</td><td>HMAC containing reclaimed AC which is mixed at the plant,transported to the job site and laid at a temperature substantiallyhigher than ambient temperature.</td><td>328</td></tr>
+<tr><td>Recycled AsphaltConcrete, PlantMix, Cold Laid</td><td>A cold laid bituminous mixture containing reclaimed asphaltconcrete which is batch mixed at the plant, transported to thejob site and laid at ambient temperature.</td><td>329</td></tr>
+<tr><td>Recycled AsphaltConcrete, Mixed-In-Place</td><td>A bituminous concrete layer containing reclaimed asphaltconcrete which is mixed in-place and laid at the job site atambient temperature.</td><td>330</td></tr>
+<tr><td>CementAggregateMixture</td><td>(Also called cement-treated base, CTB) A mixture of aggregateand soil binder treated with portland cement and used as base orsubbase to increase the stability of the pavement structure.Typically 4 to 8 percent portland cement is used to achieve aspecified minimum value of compressive strength. Thematerials may have been mixed in-place or produced at a batchor a continuous mixing plant.</td><td>331</td></tr>
+<tr><td>Lean Concrete</td><td>(Also called lean-concrete base, LCB) A PCC mixture with arelatively low cement content.</td><td>334</td></tr>
+<tr><td>Econocrete</td><td>A PCC mixture made with marginal aggregate and a relativelylow cement content.</td><td>332</td></tr>
+<tr><td>Cement-TreatedSoil</td><td>The addition of cement to the soil to improve the plasticitycharacteristics of the soil and its load bearing capacity.</td><td>333</td></tr>
+<tr><td>RecycledPortland CementConcrete</td><td>Waste concrete which has been crushed which will have at leastthree-quarters of the compressive strength, good workabilityand durability and two-thirds of the modulus of elasticity ofregular, new concrete. Recycled PCC mixture is producedusing crushed and processed PCC for more than 50 percent ofthe total aggregate.</td><td>335</td></tr>
+<tr><td>Sand-ShellMixture</td><td>A mixture of sandy material and shell fragment or material usedin the subbase or base course or a mixture of processed shellblended with predominantly coarse-grained soil.</td><td>336</td></tr>
+<tr><td>Limerock,Caliche</td><td>Soft Carbonate Rock. Caliche is a granular material consistingof at least 70 percent calcium carbonate, obtained from theprocessing of a soft carbonate rock (lime rock) or calciumcarbonate deposits precipitated underground in aridenvironments. The granular material will pass a 3-inch (76-mm) sieve and will typically contain a relatively highpercentage passing the No. 40 (0.425-mm) sieve.</td><td>337</td></tr>
+<tr><td>Lime-TreatedSoil</td><td>The addition of lime to soil (usually fine-grained) which resultsin decreased soil density, changes in the plasticity properties ofthe soil and increased soil strength (also called lump-modifiedsoil).</td><td>338</td></tr>
+<tr><td>Soil Cement</td><td>Soil (generally granular soil) bound by portland cement toproduce a hardened soil-cement mixture with a requirement forminimum compressive strength. Soil cement generally has ahigher cement content than that used in cement-treated soil.</td><td>339</td></tr>
+<tr><td>Pozzolanic-Aggregate Miture</td><td>A mixture of natural pozzolanic aggregate or soil or flyashmaterial that produces a stiff bound material with cementitiousproperties.</td><td>340</td></tr>
+<tr><td>Cracked andSeated PCCLayer</td><td>The original cracked PCC surface layer has been broken orcracked and seated by rolling this material. May not besalvageable from core sampling.</td><td>341</td></tr>
+<tr><td colspan="2">Other (Specify if possible or use the term unknown)</td><td>350</td></tr>
+<tr><td colspan="3">3. Detailed Description of Treated Subgrade Soil</td></tr>
+<tr><td>Treated SubgradeSoil</td><td>For the LTPP-GPS study, a treated subgrade soil is considered atreated subbase layer. Material code 180 indicates a generalterm for treated subgrade soils. Material codes 180 through 183are also included in Table 4.26 of this Guide.</td><td>180</td></tr>
+<tr><td>Lime-TreatedSoil</td><td>The addition of lime to the soil which results in decreased soildensity, changes in plasticity properties of the soil and increasedsoil strength.</td><td>181</td></tr>
+<tr><td>Cement-TreatedSubgrade Soil</td><td>The addition of cement to the soil to improved the plasticityproperties of the soil and its load carrying capacity.</td><td>182</td></tr>
+<tr><td>BituminousTreated SubgradeSoil</td><td>The soil treated with bituminous materials to improve the soilstrength.</td><td>183</td></tr>
+<tr><td colspan="3">4. Type of Treatment in Treated Base/Subbase/Subgrade Material</td></tr>
+<tr><td colspan="2">Lime includes all classes of quick lime and hydrated lime</td><td>351</td></tr>
+<tr><td colspan="2">Lime-flyash</td><td>352</td></tr>
+<tr><td colspan="2">Lime- and cement-flyash</td><td>353</td></tr>
+<tr><td colspan="2">Cement portland cement</td><td>354</td></tr>
+<tr><td colspan="2">Bitumen includes all classes of bituminous and asphalt treatments</td><td>355</td></tr>
+<tr><td colspan="2">Calcium Chloride</td><td>356</td></tr>
+<tr><td colspan="2">Sodium Chloride</td><td>357</td></tr>
+<tr><td colspan="2">Other Chemical Treatment includes polymer stabilization</td><td>358</td></tr>
+<tr><td colspan="2">Other (specify if possible or use the term unknown)</td><td>360</td></tr>
+</tbody>
+</table></div>
+
+<p><em>Source: Long Term Pavement Performance Project Laboratory Materials Testing and Handling Guide, Table 4.29.</em> [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<!-- concept-tabular:end -->
+
+<p><small>[1] — App. B (pp. 205–321), App. D (pp. 352–353)</small></p>
+<p>LTPP laboratory data reporting is required whenever a laboratory generates results for the Appendix B Protocol P14A fine‑aggregate and texture test; the data must be entered into the FHWA‑provided spreadsheet and submitted in printed, Excel and ASCII formats. When a laboratory anticipates performing a high volume of such tests, the spreadsheet is the mandatory vehicle, and each record must contain the full specimen identification, the calculated bulk dry specific gravity, absorption and uncompacted void‑content values with the prescribed precision (three decimal places for specific gravity and two for absorption and void content), a comment code limited to forty characters, and sample‑weight tolerances of plus or minus 0.2 g. If the laboratory expects to run fewer than fifteen tests, the protocol permits the use of the optional data sheet at the end of the document instead of the spreadsheet, although the same identification and comment requirements still apply.</p>
+<p>For the documentation of individual asphaltic‑concrete core layers, reporting is also mandatory. The laboratory must supply between five and ten four‑digit description codes, each optionally accompanied by a note of no more than twenty‑five characters, and must include the standard LTPP comment codes. When determining layer thickness on Form T43, the required items must be completed; if the liquid limit or plastic limit cannot be measured, or if the plastic limit equals or exceeds the liquid limit, the plasticity index is recorded as “NP” and the appropriate standard comment code (67 or 68) is applied.</p>
+<p>Specimen‑type reporting is strictly required on the designated forms: recompacted bulk samples must be recorded on Form T46A and thin‑wall tube samples on Form T46B, with each form limited to its respective specimen type; using the wrong form is prohibited. The completed forms must be accompanied by the worksheet of test results and any applicable LTPP comment codes. No situation is described in which reporting is inappropriate, but the only prohibitions are the misuse of forms for the wrong specimen type and the omission of required fields. Optional entries include the lot number and the note to the comment code, which may be left blank without affecting compliance. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 197–321)</small></p>
+<h2 id="test-methods-and-procedures">Test methods and procedures</h2>
+<p>The LTPP laboratory reporting system specifies a series of standardized test methods, required equipment, and detailed procedural steps for each type of material test. For fine‑aggregate samples the protocol calls for weighing the material, sieving it on nested fine‑aggregate sieves in a mechanical shaker for five minutes, and then determining bulk dry specific gravity with a pycnometer; the bulk specific gravity must be calculated and reported to three decimal places while percent absorption is computed from oven‑dry and SSD weights and reported to two decimal places. All weight measurements must be within a tolerance of ±0.2 g (0.01 oz). Results, together with specimen identifiers, comment codes, duplicate void‑content averages and differences, are entered into the flat‑file spreadsheet defined in Appendix B. When evaluating the liquid and plastic limits of core samples the LTPP designations UG04 or SS03 are applied using a standard liquid‑limit device. The liquid limit and plastic limit are each expressed as a percent to the nearest whole number, and the plasticity index is derived; if limits cannot be determined or the plastic limit equals or exceeds the liquid limit the index is recorded as “NP.” All of these values are recorded on Test Sheet T43. Resilient‑modulus testing follows the quick‑shear and resilient‑modulus procedures outlined in Sections 8.1.2.10, 8.2.2.10 and 8.1.2.12/8.2.2.12. Specimens are pre‑conditioned and monitored for a total vertical permanent strain of five percent, with a “Y” or “N” recorded to indicate whether this threshold was reached. During the test the confining pressure, nominal axial cyclic stress, actual loads, and LVDT‑measured axial deformations are captured for each of the last five load cycles; the recoverable axial deformation from each LVDT is recorded, and axial strain and resilient modulus are calculated together with averages and standard deviations. Results for recompacted cores are entered on Form T46A and for thin‑wall tubes on Form T46B, and any applicable comment codes (e.g., 80 for insufficient sample size) are attached. The visual‑manual description of materials must be performed in accordance with ASTM D2488‑00. The particle‑size range, maximum particle size, and color are reported, and the material is classified using a three‑digit visual‑manual code from Table 4.29 of the LTPP Material Testing Guide. Up to ten four‑digit material property codes are assigned from Table 4.27, and an AASHTO classification code is taken from Table 4.28 when required. The appropriate “Mr Material Type” is assigned based on the protocol, and standard comment codes (61‑65) are used as needed. These descriptive data are entered on the designated test sheets—Test Sheet T47 for the base and subbase description and Test Sheet T52 when the broader classification is required. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p>The following figure illustrates a typical resilient modulus test.</p>
+<!-- concept-compliance:begin fig=a35271fe n=1 -->
+<figure class="cmp-figure" id="cmp-ltpp-laboratory-data-reporting-1">
+<img src="assets/ltpp-laboratory-data-reporting/a35271fe7636111d0df8146867c1ccaeb37d18d0c8fdbf0bde5e47639dc452c4.jpg" alt="Load and deformation plots showing four load pulses with durations of 0.9, 0.1, and 1.0 seconds." aria-describedby="cmp-ltpp-laboratory-data-reporting-1-ld">
+<figcaption>Typical resilient modulus test [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</figcaption>
+</figure>
+<div id="cmp-ltpp-laboratory-data-reporting-1-ld" hidden>
+<p>The image displays two line graphs stacked vertically, plotting Load and Deformation against Time in seconds. The horizontal axis represents Time, ranging from 9.7 to 13.7 seconds. The vertical axes represent Load and Deformation respectively, with specific points labeled P_max and P_contact.</p>
+<p>The top graph shows four distinct load pulses. The first pulse has a duration of 0.9 seconds. The second pulse is much shorter, with a duration of 0.1 seconds. The third and fourth pulses are longer, with a duration of 1.0 seconds. The load rises sharply to P_max and drops to P_contact for each pulse.</p>
+<p>The bottom graph shows the corresponding deformation response. For each load pulse, the deformation rises sharply and then decays exponentially back towards zero during the unloading phase.</p>
+</div>
+<details class="cmp-longdesc">
+<summary>Text description of this figure</summary>
+<p>The image displays two line graphs stacked vertically, plotting Load and Deformation against Time in seconds. The horizontal axis represents Time, ranging from 9.7 to 13.7 seconds. The vertical axes represent Load and Deformation respectively, with specific points labeled P_max and P_contact.</p>
+<p>The top graph shows four distinct load pulses. The first pulse has a duration of 0.9 seconds. The second pulse is much shorter, with a duration of 0.1 seconds. The third and fourth pulses are longer, with a duration of 1.0 seconds. The load rises sharply to P_max and drops to P_contact for each pulse.</p>
+<p>The bottom graph shows the corresponding deformation response. For each load pulse, the deformation rises sharply and then decays exponentially back towards zero during the unloading phase.</p>
+</details>
+<!-- concept-compliance:end -->
+
+<p>The figure displays a graph with two panels plotting Load and Deformation against Time (sec.) during a cyclic test. The top panel shows four distinct load pulses reaching a maximum value ($P_{max}$) and returning to a contact baseline ($P_{contact}$), with annotations indicating the duration of the load application and the recovery period. The bottom panel shows the corresponding deformation response, characterized by a sharp increase during loading followed by a gradual recovery curve.</p>
+<!-- concept-tabular:begin key=1a0d7ac4 src=fhwa-hrt-07-052::tab:4.28 -->
+<p>The table below provides the AASHTO classification codes for soil and soil-aggregate material types.</p>
+<div class="table-scroll" role="region" aria-labelledby="ct-ltpp-laboratory-data-reporting-4-cap" tabindex="0"><table class="ct-table" id="ct-ltpp-laboratory-data-reporting-4" aria-describedby="ct-ltpp-laboratory-data-reporting-4-sum">
+<caption id="ct-ltpp-laboratory-data-reporting-4-cap">AASHTO Classification for Soil and Soil-Aggregate Material Types.</caption>
+<thead>
+<tr><th scope="col">MATERIALTYPE</th><th scope="col">DESCRIPTION</th><th scope="col">CODE</th></tr>
+</thead>
+<tbody>
+<tr><th scope="row">A-1</th><td>The typical material of this group is a well-graded mixture of stonefragments or gravel, coarse sand, fine sand, and a non-plastic orfeebly plastic soil binder. However, this group includes also stonefragments, gravel, coarse sand, volcanic cinders, etc. without soilbinder. (AASHTO M145-82)</td><td>501</td></tr>
+<tr><th scope="row">A-1-a</th><td>Subgroup A-1-a includes those materials consisting predominantlyof stone fragments or gravel, either with or without a well-gradedbinder of fine material. (AASHTO M145-82)</td><td>502</td></tr>
+<tr><th scope="row">A-1-b</th><td>Subgroup A-1-b includes those materials consisting predominantlyof coarse sand either with or without a well-graded soil binder.(AASHTO M145-82)</td><td>503</td></tr>
+<tr><th scope="row">A-2</th><td>This group includes a wide variety of &quot;granular&quot; materials whichare border-line between the materials falling in Groups A-1 and A-3and silt-clay materials of Group A-4, A-5, A-6, and A-7. It includesall materials containing 35 percent or less passing the No. 200(0.075-mm) sieve which cannot be classified as A-1 or A-3, due tofines content or plasticity or both, in excess of the limitations forthose groups. (AASHTO M145-82)</td><td>505</td></tr>
+<tr><th scope="row">A-2-4A-2-5</th><td>Subgroups A-2-4 and A-2-5 include various granular materialscontaining 35 percent or less passing the No. 200 (0.075-mm) sieveand with a minus No. 40 (0.425-mm) portion having thecharacteristics of the A-4 and A-5 groups. These groups includesuch materials as gravel and coarse sand with silt contents or PIs inexcess of the limitations of Group A-1, and fine sand with non-plastic silt content in excess of the limitations of Group A-3.(AASHTO M145-82)</td><td>506507</td></tr>
+<tr><th scope="row">A-2-6A-2-7</th><td>Subgroups A-2-6 and A-2-7 include materials similar to thosedescribed under Subgroups A-2-4 and A-2-5 except that the fineportion contains plastic clay having the characteristics of the A-6 orA-7 group. (AASHTO M145-82)</td><td>508509</td></tr>
+<tr><th scope="row">A-3</th><td>The typical material of this group is fine beach sand or fine desertblow sand without silty or clay fines or with a very small amount ofnon-plastic silt. The group includes also stream-deposited mixturesof poorly-graded fine sand and limited amounts of coarse sand andgravel. (AASHTO M145-82)</td><td>504</td></tr>
+<tr><th scope="row">A-4</th><td>The typical material of this group is a non-plastic or moderatelyplastic silty soil having 75 percent or more passing the No. 200(0.075-mm) sieve. The group includes also mixtures of fine siltysoil and up to 64 percent of sand and gravel retained on the No. 200(0.075-mm) sieve. (AASHTO M145-82)</td><td>510</td></tr>
+<tr><th scope="row">A-5</th><td>The typical material of this group is similar to that described underGroup A-4, except that it is usually of diatomaceous or micaceouscharacter and may be highly elastic as indicated by the high LL.(AASHTO M145-82)</td><td>511</td></tr>
+<tr><th scope="row">A-6</th><td>The typical material of this group is a plastic clay soil usuallyhaving 75 percent or more passing the No. 200 (0.075-mm) sieve.The group includes also mixtures of fine clayey soil and up to 64percent of sand and gravel retained on the No. 200 (0.075-mm)sieve. Materials of this group usually have high volume changebetween wet and dry states. (AASHTO M145-82)</td><td>512</td></tr>
+<tr><th scope="row">A-7</th><td>The typical material of this group is similar to that described underGroup A-6, except that it has the high LLs characteristic of the A-5group and may be elastic as well as subject to high volume change.(AASHTO M145-82)</td><td>513</td></tr>
+<tr><th scope="row">A-7-5</th><td>Subgroup A-7-5 includes those materials with moderate PIs inrelation to LL and which may be highly elastic as well as subject toconsiderable volume change. (AASHTO M145-82)</td><td>514</td></tr>
+<tr><th scope="row">A-7-6</th><td>Subgroup A-7-6 includes those materials with high PIs in relation toLL and which are subject to extremely high volume change.(AASHTO M145-82)</td><td>515</td></tr>
+</tbody>
+</table></div>
+
+<p class="ct-summary" id="ct-ltpp-laboratory-data-reporting-4-sum">Rows list soil material types and subgroups, columns provide their descriptions and corresponding AASHTO codes.</p>
+<p class="ct-notes">Notes: Notes: 1. Follow AASHTO M145-82 (1986) procedures to classify the material according to these AASHTO classification groups and then assign appropriate material codes. Use specific classification in A-1 group; for example a soil should be classified either A-1-a (material code 502) or A-1-b (material code 503) 2. According to Tables 1 and 2 of AASHTO M145-82 (1986):</p>
+
+<p><em>Source: Long Term Pavement Performance Project Laboratory Materials Testing and Handling Guide, Table 4.28.</em> [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<!-- concept-tabular:end -->
+
+<p><small>[1] — App. B (pp. 197–321), App. D (pp. 352–379)</small></p>
+<!-- formulas-check:begin fhwa-hrt-07-052::f:d238b39ea602 x ltpp-laboratory-data-reporting -->
+
+<p>The percent absorption is calculated using the oven dry weight and the SSD weight of the fine aggregate sample:</p>
+<!-- gaps: 446777d557f2f95d -->
+
+<!-- formula-anchor: eq-fhwa-hrt-07-052-d238b39ea602 -->
+
+<div class="fc-math" id="eq-fhwa-hrt-07-052-d238b39ea602" role="region" aria-label="Formula 1" tabindex="0"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block" alttext="A b s o r p t i o n , \% = 100 \times \frac { ( D - A ) } { A }"><mrow><mi>A</mi><mi>b</mi><mi>s</mi><mi>o</mi><mi>r</mi><mi>p</mi><mi>t</mi><mi>i</mi><mi>o</mi><mi>n</mi><mo>&#x0002C;</mo><mi>&#x00025;</mi><mo>&#x0003D;</mo><mn>100</mn><mo>&#x000D7;</mo><mfrac><mrow><mo stretchy="false">&#x00028;</mo><mi>D</mi><mo>&#x02212;</mo><mi>A</mi><mo stretchy="false">&#x00029;</mo></mrow><mrow><mi>A</mi></mrow></mfrac></mrow></math></div>
+<p>This formula computes the percent absorption of fine aggregate using the oven dry weight and the saturated surface dry weight. As the oven dry weight increases, the percent absorption falls. As the saturated surface dry weight increases, the percent absorption rises.</p>
+<div class="table-scroll" role="region" aria-labelledby="tbl-cap-5" tabindex="0"><table class="fc-symbols">
+<caption id="tbl-cap-5">Symbols: Percent absorption from oven dry and SSD weights ([1] p. 190)</caption>
+<tr><th scope="col">Symbol</th><th scope="col">Meaning</th><th scope="col">Unit</th><th scope="col">Role</th><th scope="col">Value or range</th></tr>
+<tr><td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" alttext="Absorption, \%"><mrow><mi>A</mi><mi>b</mi><mi>s</mi><mi>o</mi><mi>r</mi><mi>p</mi><mi>t</mi><mi>i</mi><mi>o</mi><mi>n</mi><mo>&#x0002C;</mo><mi>&#x00025;</mi></mrow></math></td><td>percent absorption</td><td>%</td><td>output</td><td></td></tr>
+<tr><td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" alttext="A"><mrow><mi>A</mi></mrow></math></td><td>Oven dry weight of fine aggregate</td><td>grams</td><td>input</td><td></td><!-- gaps: da81a3151ecd8781 --></tr>
+<tr><td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline" alttext="D"><mrow><mi>D</mi></mrow></math></td><td>SSD weight of fine aggregate sample</td><td>grams</td><td>input</td><td></td><!-- gaps: 7d064598926e1b61 --></tr>
+</table></div>
+
+<p><small>[1] — p. 190; PDF p. 198</small></p>
+<p>See also:</p>
+<ul>
+<li><a href="aggregate-sieve-analysis-and-specific-gravity-testing.html#eq-fhwa-hrt-07-052-d238b39ea602">Aggregate Sieve Analysis and Specific Gravity Testing</a></li>
+</ul>
+<details class="fc-calc"><summary>Calculator: Percent absorption from oven dry and SSD weights ([1] p. 190)</summary><iframe src="_apps/fhwa-hrt-07-052-d238b39ea602.html" title="Calculator: Percent absorption from oven dry and SSD weights ([1] p. 190)" loading="lazy"></iframe><p><a href="_apps/fhwa-hrt-07-052-d238b39ea602.html">Open the calculator on its own page</a></p></details>
+<!-- formulas-check:end -->
+
+<h2 id="sampling-and-testing-frequency">Sampling and testing frequency</h2>
+<p>LTPP Laboratory Data Reporting uses the specimen identification fields—Laboratory Identification Code, State Code, SHRP ID, Layer Number, Field Set Number, Sampling Area No., Sample Location Number, and LTPP Sample Number—to uniquely define where each test sample originates. The protocol prescribes exact sample masses for each sieve size (e.g., 44 g for the 2.36‑1.18 mm fraction) with a tolerance of ± 0.2 g, and requires at least 300 particles from each fraction to be archived. To monitor repeatability, the procedure mandates that after every ten tests the tenth specimen be set aside and retested within a few days, providing a built‑in frequency check on the testing program. Reporting is done in a flat‑file spreadsheet that includes these identifiers, the measured bulk dry specific gravity, absorption, duplicate void‑content results, and any comment codes. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 197–199)</small></p>
+<p>To ensure that laboratory measurements faithfully represent the material, process, lot, or completed work, the sampling plan follows a series of weight‑based and procedural rules. For aggregate testing the bulk material is sampled directly, and each test specimen is declared representative of the entire bulk portion. When the bulk of 1‑inch (25‑mm) aggregate near one end of the section reaches at least 80 lb, a separate test sample is cut. For 2‑inch (51‑mm) and 3‑inch (76‑mm) aggregates, separate specimens for the full suite of protocols are prepared when the bulk weight exceeds 140 lb, while a reduced set of tests is allowed if the bulk lies between 95 lb and 140 lb. If the bulk weight falls between 40 lb and 80 lb, a single 40‑lb gradation sample is used for all required tests, the sample is reused for the other protocols, and a comment code is entered to flag the size deficiency. Any excess material is retained for future LTPP use or discarded after testing, with appropriate comment codes documenting the sampling condition. In addition, the protocol calls for quartering the as‑received aggregate and retaining the leftover portion of the minus 4.75‑mm fraction, preserving at least 50 g of this material, labeling it, and archiving it for future reference. For the void‑content test a nominal 190‑g sample is prepared from the appropriate sieve‑size fractions; if a fraction is slightly short, the sample may be reduced proportionally provided the receiving container is filled to overflow. When a size fraction is insufficient, additional aggregate is sieved to meet the required weight, and duplicate specimens—one in every ten tests—are retained for repeatability checks. These combined procedures guarantee that the selected samples accurately reflect the overall lot and that the documented data meet LTPP reporting standards. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 3 (pp. 40–43), App. B (pp. 197–199)</small></p>
+<h2 id="acceptance-criteria-and-tolerances">Acceptance criteria and tolerances</h2>
+<p>Acceptability of LTPP laboratory data is determined through a combination of quantitative thresholds, statistical checks, and prescribed visual‑manual classifications. For aggregate sampling, the bulk weight of the material must meet size‑specific minima: a 1‑inch (25 mm) aggregate requires at least 80 lb (36 kg) to justify separate test samples, while 2‑inch and 3‑inch aggregates are evaluated against tiered limits of 80 lb, 95 lb, and 140 lb (36 kg, 43 kg, 64 kg) with sampling rules that change as the weight falls within or below these ranges. When the bulk weight falls short of the required total, the laboratory records a deficiency comment code, most notably code 86, to indicate that the sample size is insufficient; codes 82 through 85 are used when sampling complies with the prescribed procedures. For plasticity testing, both the liquid limit (LL) and plastic limit (PL) must be successfully measured and the PL must be lower than the LL; if either limit cannot be determined or the PL equals or exceeds the LL, the plasticity index is entered as “NP” and the result is flagged with the appropriate comment code, and a slipped specimen in the liquid‑limit cup also triggers a comment code. Resilient‑modulus testing is accepted only after the specimen achieves a total vertical permanent strain of at least 5 % during both the pre‑conditioning phase and the subsequent testing sequence, a condition recorded as a “Y” or “N”. For data that meet this strain criterion, the average and standard deviation of the last five load cycles are calculated using the prescribed formulae, and these statistics are examined to confirm result consistency. Finally, a visual‑manual description following ASTM D2488‑00 is required, documenting the particle‑size range, maximum particle size, and color, and assigning up to ten four‑digit property codes together with a three‑digit base or subbase material code from Table 4.29; unbound granular base and subbase materials receive a material‑type flag of “1”, and standard LTPP comment codes (61‑65) are included on Form T47. Compliance is judged by meeting all of these numerical limits, statistical criteria, and visual‑coding requirements. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 3 (pp. 40–43), App. B (pp. 280–321), App. D (pp. 352–353)</small></p>
+<h2 id="quality-control-and-process-monitoring">Quality control and process monitoring</h2>
+<p>During production and construction the LTPP laboratory reporting system must capture a comprehensive set of identifiers and material characteristics to ensure traceability and consistent quality. Each core is recorded with its state code, SHRP identification, layer, field‑set, location and LTPP sample numbers, together with the average specimen thickness, diameter and bulk specific gravity. The bulk‑dry specific gravity is entered to three decimal places, the percent absorption to two decimal places, and the uncompacted void content is obtained from duplicate tests, reported as an average to two decimal places together with the difference between the two determinations; the weight of each sieve fraction is limited to a tolerance of ±0.2 g. Test temperatures for resilient‑modulus, creep‑compliance and indirect‑tensile tests are logged, and the names of the raw‑data files are recorded. For each specimen the liquid limit, plastic limit and derived plasticity index are measured to the nearest whole percent, with the plasticity index flagged as “NP” when the limits cannot be determined or when the plastic limit equals or exceeds the liquid limit, and the appropriate comment codes are entered. The laboratory also records whether the specimen reaches the 5 % total vertical permanent strain threshold during pre‑conditioning, the exact dimensions of the specimen, and computes its area and volume. Compaction weights, in‑situ moisture content and density (or the optimum moisture and target densities when field data are unavailable) are entered, as are the moisture content after resilient‑modulus testing and the target density used for recompaction. Quick‑shear test results, including axial strain and resilient modulus, are documented on the appropriate worksheet. Visual‑manual descriptions required by ASTM D2488‑00 are captured, including particle‑size range, maximum particle size and color, and up to ten four‑digit material codes are assigned from Table 4.27 together with a three‑digit visual‑manual classification code, a three‑digit AASHTO classification code, a treated‑material type code, an aggregate‑type code and a geologic‑classification code; at least five such four‑digit codes must be entered. The “Mr Material Type” is set to 1 for all unbound granular base and sub‑base materials. All entries are accompanied by the standard LTPP comment codes and any additional notes required, providing a systematic documentation framework that supports quality verification throughout production and construction. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 130–321), App. D (pp. 352–379)</small></p>
+<p>When the bulk sample weight falls below the minimum required for a particular aggregate size—such as less than 80 lb for 1‑inch aggregates or less than 80 lb for 2‑ and 3‑inch aggregates—the laboratory must modify the testing plan. The gradation sample is reused for the remaining protocols, the appropriate comment code (for example 86, or 82‑85 for intermediate weight ranges) is entered, and the remaining material is stored for future use. Intermediate weight intervals, for instance 80–140 lb for 2‑inch aggregates, also dictate which protocols receive separate samples and which rely on reused material, with specific comment codes documenting the deviation. If a thin‑walled tube cannot be employed for the resilient modulus test (Protocol P46), the lab follows the bulk‑sample reconstitution rules and records comment code 88 (or 89 when no tube is available), indicating the need for an alternative preparation.</p>
+<p>In addition, repeatability and void‑content checks trigger further action. A notable difference between duplicate uncompacted void‑content measurements (the Diff value) signals poor repeatability and requires corrective measures. The routine repeatability check—re‑testing the tenth specimen after a short interval—must agree with the original result; a disagreement mandates either a repeat of the test or an adjustment to the sample preparation. When a sample lacks a required size fraction so that specific gravity or void content cannot be reported, the laboratory must either correct the preparation, use the specific gravity of the nearest comparable sample from the same layer, or repeat the test to bring the results within documented tolerances. Consequently, weight deficiencies, unsuitable tube conditions, excessive void‑content differences, failed repeatability checks, and missing size fractions are the primary trends and deviations that prompt procedural adjustments or additional testing under LTPP laboratory data reporting. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 3 (pp. 40–43), App. B (pp. 197–199)</small></p>
+<h2 id="documentation-and-reporting">Documentation and reporting</h2>
+<p>In LTPP laboratory data reporting, every core specimen must be uniquely identified by a full set of fields that include the laboratory identification code, state code, SHRP ID, layer number, field set number, sampling area number (for SPS‑only projects), sample location number and the LTPP sample number, as well as the test number that is common to the three specimens from a given core. The basic physical characteristics of each specimen—average thickness, diameter and bulk specific gravity—are recorded, with bulk dry specific gravity reported to three decimal places and percent absorption to two decimal places. Duplicate determinations of uncompacted void content are performed, and both the individual results and their average, together with the difference between the two tests, are entered. Inspection records are captured through comment codes and an accompanying notes field that may contain up to forty characters. For each laboratory test, the name of the raw data file and the temperature at which the test was conducted are entered; this applies to resilient‑modulus testing (which includes up to three temperature runs), creep‑compliance testing (also up to three temperature runs) and the indirect tensile strength test. The corresponding analysis file names generated by the appropriate software are also listed. Retained archival samples are noted as part of the sampling information. The reporting requirements do not call for separate certification records or corrective‑action documentation within this section. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — App. B (pp. 130–199)</small></p>
+<!-- concept-tabular:begin section=reference-tables -->
+
+<h2 id="reference-tables">Reference tables</h2>
+<!-- concept-tabular:begin key=d4666c0b src=fhwa-hrt-07-052::tab:4.30 -->
+<p>The table below lists the LTPP description codes for coarse and fine aggregate types. It relates to the section <a href="#purpose-and-quality-objectives">Purpose and quality objectives</a>.</p>
+<div class="table-scroll" role="region" aria-labelledby="ct-ltpp-laboratory-data-reporting-5-cap" tabindex="0"><table class="ct-table" id="ct-ltpp-laboratory-data-reporting-5">
+<caption id="ct-ltpp-laboratory-data-reporting-5-cap">Aggregate Type Description</caption>
+<thead>
+<tr><th scope="col">TYPE AND DESCRIPTION</th><th scope="col">CODE</th></tr>
+</thead>
+<tbody>
+<tr><td>1. Coarse Aggregate:Aggregate predominantly retained on the No. 4 (4.75-mm) sieve; or thatportion of an aggregate retained on the No. 4 (4.75-mm) sieve. (ASTMC125-85)</td><td></td></tr>
+<tr><td>Gravel: (See Table 4.29 for definition, same as Code 302)</td><td>401</td></tr>
+<tr><td>Crushed Stone: (See Table 4.29 for definition, same as Code 303)</td><td>402</td></tr>
+<tr><td>Crushed Gravel: (See Table 4.29 for definition, same as Code 304)</td><td>403</td></tr>
+<tr><td>Crushed Slag; (See Table 4.29 for definition, same as Code 305)</td><td>404</td></tr>
+<tr><td>Blend: The combination of several sizes of coarse aggregate to form a uniformlygraded composition of materials.</td><td>405</td></tr>
+<tr><td>Manufactured: Coarse aggregate produced by crushing rock, gravel iron blastfurnace slag, or hydraulic-cement concrete.</td><td>406</td></tr>
+<tr><td>Light Weight: Aggregate of low density used to produce lightweight concrete,included; pumice, scoria, volcanic cinders, tuff and diatomite; expanded orsintered clay, shale, slate, diatomaceous shale, perlite, vermiculate, or slag;and end products of coal or coke combustion. (ASTM C125-85)</td><td>407</td></tr>
+<tr><td>Other: (Specify if possible or use the term unknown)</td><td>408</td></tr>
+<tr><td>2. Fine Aggregate:Aggregate passing the 3/8-inch (9.5-mm) sieve and almost entirely passing theNo. 4 (4.75-mm) sieve and predominantly retained on the No. 200 (0.075-mm) sieve; or that portion of an aggregate passing the No. 4 (4.75-mm) sieveand retained on the No. 200 (0.075-mm) sieve. (ASTM C125-85)</td><td></td></tr>
+<tr><td>Natural Sand: (See Table 4.26, Code 201 for definition)</td><td>409</td></tr>
+<tr><td>Manufactured Sand: Fine aggregate produced by crushing rock, gravel, iron blastfurnace slag, or hydraulic-cement concrete. (ASTM C125-85)</td><td>410</td></tr>
+<tr><td>Blend: The combination of several differently sized fine aggregates to produce auniformly graded mixture of materials.</td><td>411</td></tr>
+<tr><td>Other: (Specify if possible or use the term unknown)</td><td>412</td></tr>
+</tbody>
+</table></div>
+
+<p><em>Source: Long Term Pavement Performance Project Laboratory Materials Testing and Handling Guide, Table 4.30.</em> [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<!-- concept-tabular:end -->
+
+<!-- concept-tabular:end section=reference-tables -->
+<section class="references" aria-labelledby="references-heading">
+<h2 id="references-heading">References</h2>
+<ol>
+<li id="ref-1">A. L. Simpson, P. N. Schmalzer, and G. R. Rada, &quot;Long Term Pavement Performance Project Laboratory Materials Testing And Handling Guide,&quot; MACTEC Engineering and Consulting, Inc., Rep. FHWA-HRT-07-052, 2007.</li>
+</ol>
+</section></article>
+<style>
+/* FR-MH-21.2: formula-block display math (md->html reverse builder; per-page inject) */
+div.fc-math { overflow-x: auto; margin: 1rem 0; }
+
+/* FR-MH-21.12(a): formula-block calculator disclosure (md->html reverse builder; per-page inject) */
+details.fc-calc { margin: 1rem 0; }
+details.fc-calc > summary { cursor: pointer; }
+details.fc-calc iframe { display: block; box-sizing: content-box; width: calc(100% - 2px);
+  height: 28rem; margin-top: .5rem; border: 1px solid var(--border); }
+</style>
+<script>
+window.addEventListener("message", function (e) {
+  if (!e.data || e.data.type !== "fc-calc-height") return;
+  var frames = document.querySelectorAll("details.fc-calc iframe");
+  for (var i = 0; i < frames.length; i++) {
+    if (frames[i].contentWindow === e.source) frames[i].style.height = e.data.height + "px";
+  }
+});
+</script>
+<div id="uc-banner" role="status" title="This page is still being built and may change."><span aria-hidden="true">🚧</span> Under construction</div>
+</main>
+</div>
+<div id="lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="lb-cap"><button class="lb-close" aria-label="Close">×</button><img alt=""><div class="lb-cap" id="lb-cap"></div></div>
+<script>
+(function () {
+  var toggle = document.getElementById('navToggle');
+  var sidebar = document.getElementById('sidebar');
+  var mobile = window.matchMedia('(max-width: 760px)');
+  function setInert() { if (sidebar) { if (mobile.matches && !sidebar.classList.contains('open')) { sidebar.setAttribute('inert', ''); } else { sidebar.removeAttribute('inert'); } } }
+  setInert();
+  if (mobile.addEventListener) mobile.addEventListener('change', setInert);
+  if (toggle && sidebar) {
+    toggle.addEventListener('click', function () {
+      var open = sidebar.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        sidebar.removeAttribute('inert');
+        var first = sidebar.querySelector('input, a, summary');
+        if (first) first.focus();
+      } else {
+        setInert();
+        toggle.focus();
+      }
+    });
+    sidebar.addEventListener('click', function (e) {
+      if (e.target.closest('a') && mobile.matches) {
+        sidebar.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+        setInert();
+      }
+    });
+  }
+  var filter = document.getElementById('filter');
+  var tree = document.getElementById('tree');
+  if (filter && tree) {
+    var snapshot = new Set();
+    tree.querySelectorAll('details').forEach(function (d) { if (d.hasAttribute('open')) snapshot.add(d); });
+    filter.addEventListener('input', function () {
+      var q = filter.value.trim().toLowerCase();
+      var items = tree.querySelectorAll('li');
+      if (!q) {
+        items.forEach(function (li) { li.hidden = false; });
+        tree.querySelectorAll('details').forEach(function (d) { d.open = snapshot.has(d); });
+        return;
+      }
+      items.forEach(function (li) { li.hidden = true; });
+      tree.querySelectorAll('li > a').forEach(function (a) {
+        if (a.textContent.toLowerCase().indexOf(q) === -1) return;
+        var li = a.parentElement;
+        li.hidden = false;
+        var p = li.parentElement;
+        while (p && p !== tree) {
+          if (p.tagName === 'LI') p.hidden = false;
+          if (p.tagName === 'DETAILS') p.open = true;
+          p = p.parentElement;
+        }
+      });
+    });
+  }
+})();
+</script>
+<script>
+(function () {
+  var lb, img, cap, closeBtn, opener;
+  function capFor(el) { var f = el.closest('figure'), fc = f && f.querySelector('figcaption');
+    var p = el.closest('p'), em = p && p.querySelector('em');
+    return (fc ? fc.textContent.trim().replace(/\s*\[\d+\]$/, '') : '')
+      || (em ? em.textContent.trim() : '') || el.getAttribute('alt') || ''; }
+  function openLb(el, btn) { if (!lb) return; opener = btn; img.setAttribute('src', el.getAttribute('src'));
+    var c = capFor(el); img.setAttribute('alt', c); cap.textContent = c;
+    cap.style.display = c ? '' : 'none';
+    lb.classList.add('open'); lb.setAttribute('aria-hidden', 'false'); closeBtn.focus(); }
+  function closeLb() { if (!lb || !lb.classList.contains('open')) return; lb.classList.remove('open');
+    lb.setAttribute('aria-hidden', 'true'); img.removeAttribute('src');
+    if (opener) { opener.focus(); opener = null; } }
+  document.addEventListener('DOMContentLoaded', function () {
+    lb = document.getElementById('lightbox'); if (!lb) return;
+    img = lb.querySelector('img'); cap = lb.querySelector('.lb-cap'); closeBtn = lb.querySelector('.lb-close');
+    lb.addEventListener('click', closeLb);
+    document.querySelectorAll('article img').forEach(function (el) {
+      var c = capFor(el), btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'lb-open'; btn.textContent = 'Enlarge figure';
+      btn.setAttribute('aria-label', c ? 'Enlarge figure: ' + c : 'Enlarge figure');
+      el.insertAdjacentElement('afterend', btn);
+      btn.addEventListener('click', function () { openLb(el, btn); });
+      el.addEventListener('click', function () { openLb(el, btn); });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!lb.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLb();
+      else if (e.key === 'Tab') { e.preventDefault(); closeBtn.focus(); }
+    });
+  });
+})();
+</script>
+</body>
+</html>

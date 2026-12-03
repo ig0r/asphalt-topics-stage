@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Life-Cycle Cost Analysis</title>
+<style>
+:root {
+  --bg: #ffffff;
+  --fg: #1c1c1c;
+  --ink: #1c1c1c;
+  --muted: #5b6472;
+  --sub: #5b6472;
+  --border: #e4e0da;
+  --line: #e4e0da;
+  --table-border: #8a857d;
+  --chip: #f1ede6;
+  --code: #f4f4f0;
+  --accent: #7a4a63;
+  --link: #2456c7;
+  --sidebar-bg: #23222a;
+  --sidebar-ink: #eae7e2;
+  --sidebar-sub: #9d97a8;
+  --sidebar-line: rgba(255, 255, 255, 0.1);
+  --sidebar-active: #c98fa8;
+  --sidebar-width: 300px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; padding: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+/* a11y: focus-visible (light content + dark sidebar) + skip link (FR-OB-14.1) */
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.sidebar :focus-visible { outline: 2px solid var(--sidebar-active); outline-offset: 2px; }
+.skip-link { position: absolute; left: -9999px; top: 0; background: var(--bg);
+  color: var(--link); padding: .5rem 1rem; border: 1px solid var(--border); z-index: 100; }
+.skip-link:focus { left: 0; }
+
+/* layout shell (adapted from example/00_table_of_contents.html) */
+.shell { display: flex; min-height: 100vh; }
+.sidebar { position: sticky; top: 0; align-self: flex-start; width: var(--sidebar-width);
+  flex: 0 0 var(--sidebar-width); height: 100vh; overflow-y: auto; background: var(--sidebar-bg);
+  color: var(--sidebar-ink); padding: 28px 20px 40px;
+  font-family: "Helvetica Neue", Arial, sans-serif; }
+.sidebar-head { margin-bottom: 18px; padding-bottom: 16px;
+  border-bottom: 1px solid var(--sidebar-line); }
+.brand-kicker { margin: 0 0 6px; letter-spacing: .14em; text-transform: uppercase;
+  font-size: .72rem; color: var(--sidebar-active); font-weight: 700; }
+.brand-title { margin: 0 0 8px; font-size: 1.1rem; line-height: 1.3; font-weight: 700;
+  color: var(--sidebar-ink); }
+.brand-count { margin: 0; font-size: .8rem; color: var(--sidebar-sub); }
+.sidebar-filter { width: 100%; padding: .5rem .7rem; margin: 0 0 16px; font: inherit;
+  font-size: .85rem; color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--sidebar-line); border-radius: 6px; }
+.sidebar-filter::placeholder { color: var(--sidebar-sub); }
+.content { flex: 1 1 auto; min-width: 0; padding: 48px 56px 120px; max-width: none; }
+.nav-toggle { display: none; }
+
+/* sidebar hierarchy tree: native <details>, indent capped for 375px (FR-OB-6.4) */
+.tree, .tree ul { list-style: none; margin: 0; padding: 0; }
+.tree li { padding: 1px 0; }
+.tree ul { margin-left: .3rem; padding-left: .6rem; border-left: 1px solid var(--sidebar-line); }
+.tree a { display: inline-block; color: var(--sidebar-sub); text-decoration: none;
+  padding: 3px 6px; border-radius: 5px; overflow-wrap: break-word; word-break: break-word; }
+.tree a:hover { color: var(--sidebar-ink); background: rgba(255, 255, 255, 0.06); }
+.tree a.active { color: var(--sidebar-ink); font-weight: 700;
+  border-left: 3px solid var(--sidebar-active); padding-left: 6px;
+  background: rgba(201, 143, 168, 0.16); }
+.tree details { display: inline; }
+.tree summary { list-style: none; cursor: pointer; color: var(--sidebar-sub);
+  user-select: none; padding: 0 4px; display: inline-block; }
+.tree summary::-webkit-details-marker { display: none; }
+.tree details[open] > summary { color: var(--sidebar-ink); }
+.tree li[hidden] { display: none; }
+
+/* content typography */
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+/* WCAG 1.4.1 (FR-OB-14.2, amended 2026-09-29): a link in running text is underlined, not
+   marked by colour alone. `:where` keeps the rule at the weight of `a`, so `sup a` and `.tag`
+   keep their own style; nav (breadcrumb, page TOC, sidebar) is chrome. */
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)) {
+  text-decoration: underline; }
+:where(main :is(p, li, td, th, caption, figcaption, .meta):not(nav *, .index *)) a:where(:not(.tag)):hover {
+  text-decoration-thickness: 2px; }
+h1 { font-size: 1.75rem; line-height: 1.25; margin: .1em 0 .4em;
+  border-bottom: 3px solid var(--accent); padding-bottom: .35em; color: var(--ink); }
+h2 { font-size: 1.25rem; color: var(--accent); margin-top: 2rem; padding-bottom: .3rem;
+  border-bottom: 1px solid var(--border); }
+h3 { font-size: 1.05rem; color: var(--sub); }
+p, li { color: var(--ink); }
+blockquote { margin: 1rem 0; padding: .1rem 1rem; border-left: 3px solid var(--border);
+  color: var(--muted); }
+hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+code { background: var(--code); padding: .1em .35em; border-radius: 4px; font-size: .9em; }
+pre { background: var(--code); padding: .75rem 1rem; border-radius: 6px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+
+/* tables keep display:table; each sits in a focusable, named div.table-scroll region that
+   scrolls instead (FR-OB-5.1, amended 2026-09-28) */
+table { border-collapse: collapse; }
+div.table-scroll { overflow-x: auto; margin: 1rem 0; }
+div.table-scroll:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+th, td { border: 1px solid var(--table-border); padding: .35rem .65rem; text-align: left; }
+th { background: var(--chip); color: var(--fg); }
+caption { text-align: left; font-weight: 600; padding-bottom: .35rem; color: var(--fg); }
+
+/* images capped to the content column (FR-OB-3.4) */
+img { max-width: 100%; height: auto; display: block; margin: 1rem 0;
+  border: 1px solid var(--border); border-radius: 4px; }
+article img { max-width: 100%; height: auto; }
+figure { margin: 1.4em 0; }
+figcaption { font-size: .86rem; color: var(--sub); margin-top: .5em; font-style: italic; }
+
+/* concept-viewer content classes, retuned to the light content palette */
+nav { margin-bottom: 1.5rem; font-size: .9rem; }
+.muted { color: var(--muted); }
+.meta { margin: .25rem 0 1.75rem; padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--border); font-size: .85rem; color: var(--muted); }
+.meta div { margin-top: .2rem; }
+.tag { display: inline-block; background: var(--chip); border: 1px solid var(--border);
+  border-radius: 999px; padding: 0 .6em; font-size: .74rem; color: var(--muted);
+  margin: 0 .15rem .15rem 0; white-space: nowrap; }
+a.tag:hover { text-decoration: none; color: var(--fg); border-color: var(--muted); }
+.src { font-size: .78em; color: var(--muted); }
+a.src { color: var(--link); }
+.missing { color: var(--muted); border-bottom: 1px dotted var(--muted); cursor: help; }
+.breadcrumb { color: var(--muted); }
+.breadcrumb a { color: var(--link); }
+.breadcrumb .crumb-sep { margin: 0 .35em; color: var(--muted); }
+.breadcrumb .crumb-current { color: var(--fg); }
+.part-of { color: var(--muted); }
+.part-of::before { content: "\2193 "; }
+.subconcepts { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts::before { content: "\25b8 "; }
+
+/* citation rules */
+sup a { text-decoration: none; color: var(--link); }
+.references { margin-top: 2.5rem; font-size: .9rem; }
+.references li { margin: .35rem 0; overflow-wrap: anywhere; }
+.references li:target { background: var(--chip); outline: 2px solid var(--accent); }
+.page-toc { border: 1px solid var(--border); border-radius: 6px; padding: .55rem .9rem;
+  margin: 1.25rem 0 1.75rem; background: var(--chip); font-size: .9rem; }
+.page-toc-title { margin: 0 0 .3rem; font-size: .72rem; text-transform: uppercase;
+  letter-spacing: .05em; color: var(--muted); }
+.page-toc ul { margin: 0; padding-left: 1.15rem; }
+.page-toc ul ul { padding-left: 1rem; }
+.page-toc li { margin: .12rem 0; }
+.sources-toggle { margin: .2rem 0; }
+.sources-toggle > summary { cursor: pointer; color: var(--muted); }
+.sources-toggle > summary:hover { color: var(--fg); }
+.sources-body { margin-top: .35rem; }
+.subconcepts-toggle { font-size: .92rem; color: var(--muted); margin: 0 0 1.6rem; }
+.subconcepts-toggle > summary { cursor: pointer; }
+.subconcepts-body { margin-top: .4rem; }
+
+/* responsive: off-canvas sidebar */
+@media (max-width: 900px) {
+  .content { padding: 40px 24px 100px; max-width: 100%; }
+}
+@media (max-width: 760px) {
+  .nav-toggle { display: block; position: fixed; top: 14px; left: 14px; z-index: 40;
+    background: var(--sidebar-bg); color: var(--sidebar-ink); border: none;
+    border-radius: 20px; padding: 10px 16px; font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: .85rem; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+  .shell { display: block; }
+  .sidebar { position: fixed; top: 0; left: 0; height: 100vh; z-index: 30;
+    transform: translateX(-100%); transition: transform .2s ease;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.3); }
+  .sidebar.open { transform: translateX(0); }
+  .content { padding: 84px 20px 100px; }
+}
+
+/* print */
+@media print {
+  .sidebar, .nav-toggle { display: none; }
+  .shell { display: block; }
+  .content { padding: 0; max-width: 100%; }
+}
+
+/* reduced motion (FR-OB-14.3) */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; animation: none !important; }
+}
+/* figures: neat max size + centered, with its caption; click-to-zoom lightbox overlay.
+   Inert on figure-free pages (no `article img` -> no handlers). Self-contained, no loads. */
+article img { max-width: 100%; max-height: 20rem; width: auto; height: auto;
+  margin: 1.1rem auto; display: block; cursor: zoom-in; border-radius: 6px;
+  border: 1px solid rgba(128,128,128,.28); }
+article p:has(img) { text-align: center; }
+article p:has(img) em { color: var(--sub); font-size: .9rem; line-height: 1.5; }
+#lightbox { position: fixed; inset: 0; z-index: 3000; display: none;
+  flex-direction: column; align-items: center; justify-content: center; gap: 1.1rem;
+  padding: 3rem 1.5rem; background: rgba(0,0,0,.9); cursor: zoom-out; }
+#lightbox.open { display: flex; }
+#lightbox img { max-width: 94vw; max-height: 80vh; width: auto; height: auto;
+  object-fit: contain; border-radius: 4px; box-shadow: 0 8px 44px rgba(0,0,0,.6); }
+#lightbox .lb-cap { color: #f1f1f1; max-width: 58rem; text-align: center;
+  font-size: .95rem; line-height: 1.5; }
+#lightbox .lb-close { position: fixed; top: .6rem; right: 1rem; color: #fff;
+  font: 400 2.2rem/1 system-ui, sans-serif; background: none; border: 0;
+  cursor: pointer; opacity: .85; }
+#lightbox .lb-close:focus-visible { outline: 2px solid #ffffff; }
+/* concept-compliance figures (FR-OB-14.8): the image centred and capped by `article img`; the
+   figcaption styled as the `<p><img><em>` caption line; the long description a native
+   disclosure (ring: :focus-visible). */
+figure.cmp-figure { text-align: center; }
+figure.cmp-figure figcaption { color: var(--sub); font-size: .9rem; line-height: 1.5;
+  font-style: italic; }
+details.cmp-longdesc > summary { cursor: pointer; color: var(--muted); }
+/* the lightbox opener LIGHTBOX_JS puts after each image: a native button, shown while it has
+   keyboard focus (mouse users click the image, as before) */
+.lb-open { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.lb-open:focus-visible { position: static; display: block; width: auto; height: auto;
+  margin: 0 auto 1rem; padding: .2rem .7rem; overflow: visible; clip-path: none;
+  font: inherit; font-size: .85rem; color: var(--link); background: var(--bg);
+  border: 1px solid var(--border); border-radius: 4px; cursor: zoom-in; }
+
+/* FR-MH-5.1: parent_relation typed-edge chip + reading sub-line (md->html reverse builder) */
+.edge { display: inline-block; margin-left: .5em; padding: 0 .55em; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--chip); color: var(--muted);
+  font-size: .72rem; white-space: nowrap; vertical-align: baseline; }
+.edge-taxonomic { border-color: #6b7fd7; color: #4a5fc0; }
+.edge-evaluative { border-color: #d78f6b; color: #b5673f; }
+.edge-attributive { border-color: #6bb2d7; color: #3f86b5; }
+.edge-compositional { border-color: #7ac07a; color: #4a9a4a; }
+.edge-causal { border-color: #c07a9a; color: #a04a72; }
+.edge-reading { font-size: .8rem; color: var(--muted); font-style: italic; margin-top: .15rem; }
+
+/* FR-MH-17: per-page under-construction badge (md->html reverse builder) */
+#uc-banner{position:fixed;top:14px;right:14px;z-index:100000;display:inline-flex;align-items:center;
+  gap:.45em;padding:.5em .9em;background:#ffcf33;color:#1a1a1a;border:2px solid #1a1a1a;border-radius:10px;
+  font:700 .82rem/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:.03em;
+  text-transform:uppercase;box-shadow:0 3px 12px rgba(0,0,0,.28);pointer-events:none;user-select:none}
+@media (prefers-reduced-motion:no-preference){#uc-banner{animation:uc-bob 1.8s ease-in-out infinite}
+  @keyframes uc-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}}
+@media (max-width:760px){#uc-banner{top:10px;right:10px;font-size:.72rem;padding:.4em .7em}}
+</style>
+</head>
+<body>
+<!-- Generated by output-builder 1.0 from corpus: /private/var/folders/xw/2czr5dw570s6ch6fmb3rxllh0000gn/T/tmp.4Ih7Ms1p2U -->
+<a class="skip-link" href="#content">Skip to content</a>
+<button id="navToggle" class="nav-toggle" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">&#9776; Concepts</button>
+<div class="shell">
+<nav class="sidebar" id="sidebar" aria-label="Concept hierarchy">
+<div class="sidebar-head">
+<p class="brand-kicker">Wiki</p>
+<p class="brand-title">Concepts</p>
+<p class="brand-count">91 concepts</p>
+</div>
+<input id="filter" class="sidebar-filter" type="search" aria-label="Filter concepts by title, tag, or alias" placeholder="Filter concepts…">
+<ul class="tree" id="tree"><li><a href="fhwa-asphalt-pavement-guides.html">FHWA Asphalt Pavement Guides (Sustainability, Recycled Tire Rubber, LTPP Laboratory Testing)</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="sustainable-pavement-materials-and-mixtures.html">Sustainable Pavement Materials and Mixtures</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binders-and-mixtures.html">Asphalt Binders and Mixtures</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-production-and-utilization.html">Asphalt Production and Utilization</a></li><li><a href="binder-content-optimization-in-asphalt-mix-design.html">Binder Content Optimization in Asphalt Mix Design</a></li><li><a href="gtr-modified-asphalt-binder-design.html">GTR Modified Asphalt Binder Design</a></li><li><a href="reclaimed-asphalt-material-utilization-in-mixture-design.html">Reclaimed Asphalt Material Utilization in Mixture Design</a></li><li><a href="warm-mix-asphalt-production-management.html">Warm-Mix Asphalt Production Management</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="warm-mix-asphalt-production-technologies.html">Warm-Mix Asphalt Production Technologies</a></li></ul></details></li></ul></details></li><li><a href="sustainable-aggregate-selection-and-material-processing.html">Sustainable Aggregate Selection and Material Processing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-concrete-aggregate-properties-and-applications.html">Recycled Concrete Aggregate Properties and Applications</a></li></ul></details></li><li><a href="sustainable-concrete-mix-design.html">Sustainable Concrete Mix Design</a></li></ul></details></li><li><a href="sustainable-pavement-construction.html">Sustainable Pavement Construction</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="construction-emissions.html">Construction Emissions</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="construction-traffic-delays-and-emissions.html">Construction Traffic Delays and Emissions</a></li><li><a href="energy-efficiency-in-pavement-construction.html">Energy Efficiency in Pavement Construction</a></li></ul></details></li><li><a href="nondestructive-testing-in-asphalt-pavement-quality-assurance.html">Nondestructive Testing in Asphalt Pavement Quality Assurance</a></li><li><a href="pavement-construction-noise-and-emissions.html">Pavement Construction Noise and Emissions</a></li><li><a href="timely-joint-sawing.html">Timely Joint Sawing</a></li><li><a href="two-lift-paving-environmental-sustainability.html">Two-Lift Paving Environmental Sustainability</a></li></ul></details></li><li><a href="pavement-maintenance-rehabilitation-and-end-of-life.html">Pavement Maintenance, Rehabilitation and End of Life</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-end-of-life-options.html">Concrete Pavement End-of-Life Options</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-reuse.html">Concrete Pavement Reuse</a></li></ul></details></li><li><a href="foamed-asphalt-recycling-technique.html">Foamed Asphalt Recycling Technique</a></li><li><a href="sustainable-pavement-maintenance-practices.html">Sustainable Pavement Maintenance Practices</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="concrete-pavement-preservation-and-rehabilitation.html">Concrete Pavement Preservation and Rehabilitation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="bonding-quality-in-concrete-overlays.html">Bonding Quality in Concrete Overlays</a></li><li><a href="diamond-grinding-surface-texture-enhancement.html">Diamond Grinding Surface Texture Enhancement</a></li><li><a href="dowel-bar-load-transfer-enhancement.html">Dowel Bar Load Transfer Enhancement</a></li><li><a href="drainable-material-use-in-pavement-maintenance.html">Drainable Material Use in Pavement Maintenance</a></li><li><a href="slab-stabilization-and-repair-techniques.html">Slab Stabilization and Repair Techniques</a></li></ul></details></li><li><a href="asphalt-overlay-environmental-burden.html">Asphalt Overlay Environmental Burden</a></li><li><a href="crack-sealing-and-chip-sealing.html">Crack Sealing and Chip Sealing</a></li><li><a href="environmental-impact-of-preservation-treatments.html">Environmental Impact of Preservation Treatments</a></li><li><a href="hot-in-place-recycling-process.html">Hot In-Place Recycling Process</a></li><li><a href="ultra-thin-bonded-wearing-course-application.html">Ultra-Thin Bonded Wearing Course Application</a></li></ul></details></li></ul></details></li><li><a href="material-testing-methods.html">LTPP Laboratory Test Methods for Pavement Materials</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binder-characterization.html">Laboratory Characterization of Asphalt Binders</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-binder-rheological-testing.html">Asphalt Binder Rheological Testing</a></li><li><a href="asphalt-cement-recovery-and-testing.html">Asphalt Cement Recovery and Testing</a></li><li><a href="asphalt-viscosity-measurement.html">Asphalt Viscosity Measurement</a></li></ul></details></li><li><a href="seal-and-sealant-material-testing.html">Seal and Sealant Material Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="emulsified-asphalt-testing-procedures.html">Emulsified Asphalt Testing Procedures</a></li><li><a href="joint-sealant-evaluation-protocol.html">Joint Sealant Evaluation Protocol</a></li><li><a href="slurry-seal-testing-procedures.html">Slurry Seal Testing Procedures</a></li></ul></details></li><li><a href="aggregate-sieve-analysis-and-specific-gravity-testing.html">Aggregate Sieve Analysis and Specific Gravity Testing</a></li><li><a href="environmental-control-in-specimen-testing.html">Environmental Control in Specimen Testing</a></li><li><a href="pavement-material-sampling-and-testing.html">Pavement Material Sampling and Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="aggregate-sample-separation-protocol.html">Aggregate Sample Separation Protocol</a></li><li><a href="ltpp-subgrade-and-base-material-testing.html">LTPP Subgrade and Base Material Testing</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-specimen-dimensional-reporting.html">LTPP Specimen Dimensional Reporting</a></li></ul></details></li><li><a href="mold-usage-in-testing-procedures.html">Mold Usage in Testing Procedures</a></li><li><a href="permeability-testing-of-unbound-granular-layers.html">Permeability Testing of Unbound Granular Layers</a></li></ul></details></li><li><a href="standardized-asphalt-concrete-testing-procedures.html">Standardized Asphalt Concrete Testing Procedures</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="resilient-modulus-testing.html">Resilient Modulus, Creep Compliance and Indirect Tensile Strength Testing of Asphalt Concrete (LTPP P07)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="mechanical-testing-data-organization-and-analysis.html">Mechanical Test Data Files and Deformation Analysis (LTPP P07)</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="asphalt-testing-data-file-standards.html">Asphalt Testing Data File Standards</a></li><li><a href="body-deformation-regression-analysis.html">Body Deformation Regression Analysis</a></li><li><a href="cycle-deformation-normalization.html">Cycle Deformation Normalization</a></li><li><a href="data-averaging-for-deformation-analysis.html">Data Averaging for Deformation Analysis</a></li><li><a href="subscript-convention-for-specimen-and-cycle-numbers.html">Subscript Convention for Specimen and Cycle Numbers</a></li></ul></details></li><li><a href="axial-load-measurement.html">Axial Load Measurement</a></li><li><a href="creep-testing-load-application.html">Creep Testing Load Application</a></li><li><a href="indirect-tensile-strength-calculation.html">Indirect Tensile Strength Calculation</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="failure-load-determination.html">Failure Load Determination</a></li></ul></details></li></ul></details></li><li><a href="asphalt-concrete-testing-protocols.html">Asphalt Concrete Testing Protocols</a></li><li><a href="test-specimen-preparation.html">Test Specimen Preparation</a></li><li><a href="water-absorption-testing.html">Water Absorption Testing</a></li></ul></details></li><li><a href="standardized-concrete-testing-methods.html">Standardized Concrete Testing Methods</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="portland-cement-testing-protocols.html">Portland Cement Testing Protocols</a></li></ul></details></li></ul></details></li><li><a href="pavement-material-analysis-quality-control.html">Pavement Material Analysis Quality Control</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-test-assignment-and-protocol-usage.html">LTPP Test Assignment and Protocol Usage</a></li><li><a href="ltpp-test-documentation-and-reporting.html">LTPP Test Documentation and Reporting</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="ltpp-laboratory-data-reporting.html">LTPP Laboratory Data Reporting</a></li><li><a href="sample-identification-and-test-documentation.html">Sample Identification and Test Documentation</a></li><li><a href="si-unit-expression-method.html">SI Unit Expression Method</a></li></ul></details></li><li><a href="pavement-layer-structure-analysis.html">Pavement Layer Structure Analysis</a></li><li><a href="sample-receipt-and-inspection-details.html">Sample Receipt and Inspection Details</a></li></ul></details></li><li><a href="sustainability-in-pavement-design.html">Sustainability in Pavement Design</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-reflectivity-impact-on-thermal-performance.html">Pavement Reflectivity Impact on Thermal Performance</a></li><li><a href="pavement-structural-responsiveness-and-fuel-efficiency.html">Pavement Structural Responsiveness and Fuel Efficiency</a></li><li><a href="permeable-pavement-stormwater-management.html">Permeable Pavement Stormwater Management</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="porous-pavement-structural-advantages.html">Porous Pavement Structural Advantages</a></li></ul></details></li></ul></details></li><li><a href="sustainability-in-pavement-life-cycle.html">Sustainability in Pavement Life Cycle</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="pavement-sustainability-practices.html">Pavement Sustainability Practices</a></li><li><a href="sustainability-measurement-and-risk-assessment.html">Sustainability Measurement and Risk Assessment</a><details open><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="life-cycle-cost-analysis.html" class="active" aria-current="page">Life-Cycle Cost Analysis</a></li><li><a href="pavement-life-cycle-assessment-frameworks.html">Pavement Life Cycle Assessment Frameworks</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="environmental-impact-allocation-in-pavement-systems.html">Environmental Impact Allocation in Pavement Systems</a><details><summary aria-label="Toggle sub-concepts">▸</summary><ul><li><a href="recycled-material-benefit-allocation.html">Recycled Material Benefit Allocation</a></li></ul></details></li></ul></details></li><li><a href="sustainable-pavement-life-cycle-analysis.html">Sustainable Pavement Life Cycle Analysis</a></li></ul></details></li></ul></details></li></ul></details></li></ul>
+</nav>
+<main class="content" id="content" tabindex="-1">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html">All concepts</a><span class="crumb-sep">›</span><a href="fhwa-asphalt-pavement-guides.html">FHWA Asphalt Pavement Guides (Sustainability, Recycled Tire Rubber, LTPP Laboratory Testing)</a><span class="crumb-sep">›</span><a href="sustainability-in-pavement-life-cycle.html">Sustainability in Pavement Life Cycle</a><span class="crumb-sep">›</span><a href="sustainability-measurement-and-risk-assessment.html">Sustainability Measurement and Risk Assessment</a><span class="crumb-sep">›</span><span class="crumb-current">Life-Cycle Cost Analysis</span></nav>
+<article><h1>Life-Cycle Cost Analysis</h1>
+<div class="meta"><div class="part-of">Part of: <a href="sustainability-measurement-and-risk-assessment.html">Sustainability Measurement and Risk Assessment</a> <span class="edge edge-taxonomic" title="Life-Cycle Cost Analysis is a topic under Sustainability Measurement and Risk Assessment.">is-subtopic-of</span></div><div class="edge-reading">Life-Cycle Cost Analysis is a topic under Sustainability Measurement and Risk Assessment.</div><div><a class="tag" href="index.html?q=life-cycle-cost-analysis">life-cycle-cost-analysis</a><a class="tag" href="index.html?q=pavement-management">pavement-management</a><a class="tag" href="index.html?q=lcca-methodology">lcca-methodology</a><a class="tag" href="index.html?q=realcost-software">realcost-software</a><a class="tag" href="index.html?q=economic-evaluation">economic-evaluation</a></div><div>Created 2026-11-23 · Updated 2026-12-01</div></div>
+<p>Life‑Cycle Cost Analysis (LCCA) is a systematic, uniform economic technique that evaluates the total cost of a pavement investment over a defined analysis horizon by aggregating construction, maintenance, rehabilitation, and user‑impact expenditures and discounting them to present‑day values [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. It is employed as a decision‑support tool when competing alternatives are expected to deliver equivalent performance, allowing the agency to compare net present cost or equivalent uniform annual cost and select the option with the lowest life‑cycle expense, subject to policy thresholds such as a ten‑percent net‑present‑value equivalence or initial‑cost ceilings [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]. The analysis relies on comprehensive input data—condition, design, cost, traffic, and stakeholder information—and is typically performed early in the planning or design phase using tools such as FHWA’s RealCost, with deterministic or probabilistic modeling to capture uncertainty [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>].</p>
+
+<nav class="page-toc" aria-label="On this page"><p class="page-toc-title">Contents</p><ul><li><a href="#purpose-and-decision-context">Purpose and decision context</a></li><li><a href="#scope-and-applicability">Scope and applicability</a></li><li><a href="#information-needs">Information needs</a></li><li><a href="#alternatives">Alternatives</a></li><li><a href="#decision-criteria">Decision criteria</a></li><li><a href="#analysis-methods-and-tools">Analysis methods and tools</a></li><li><a href="#stakeholders-and-constraints">Stakeholders and constraints</a></li><li><a href="#timing-and-implementation">Timing and implementation</a></li><li><a href="#outcomes-and-follow-up">Outcomes and follow-up</a></li></ul></nav>
+<details class="sources-toggle"><summary>Sources (1)</summary><div class="sources-body"><a href="#ref-1">Towards Sustainable Pavement Systems: A Reference Document (2015)</a></div></details>
+
+<h2 id="purpose-and-decision-context">Purpose and decision context</h2>
+<p>Life‑Cycle Cost Analysis is applied as a decision‑support tool that enables the owning agency to choose the most economical pavement alternative—whether it be a design, material, construction, rehabilitation, preservation or maintenance option—when several alternatives provide comparable performance. By estimating all relevant costs, including construction, maintenance, rehabilitation, user‑impact and other future expenditures, and discounting them to present value, the analysis produces a net present cost or equivalent uniform annual cost that can be compared across alternatives. The alternative with the lowest life‑cycle cost is selected, subject to any budgetary or initial‑cost ceiling, such as a 10 % net‑present‑value threshold for treating options as cost‑equivalent. This process supports decisions on pavement type (e.g., full‑depth HMA versus deep‑strength HMA, JPCP versus CRCP), principal design features, timing of interventions, and the evaluation of bid or delivery proposals, thereby guiding the agency toward the option that minimizes total life‑cycle expense while meeting project constraints. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 48–407)</small></p>
+<p>Life‑Cycle Cost Analysis was developed to satisfy the agency’s need for a systematic, uniform method that captures the full economic impact of a pavement project over its entire service life. By aggregating the present value of initial construction outlays with discounted future expenditures—maintenance, rehabilitation, work‑zone user impacts, and end‑of‑life treatments—LCCA eliminates the problem of relying on a single deterministic estimate that can give a false sense of certainty. The approach enables agencies to separate agency costs from user costs, ensuring that vehicle operating, delay, and crash costs, which can dominate the analysis, are treated in a distinct stream and do not distort agency‑focused decisions. Because many statutes and state regulations require LCCA for projects above defined size thresholds—such as the National Highway System Designation Act of 1995 for NHS projects exceeding $25 million and various state triggers for larger pavement contracts—the methodology also fulfills statutory and programmatic mandates. With this comprehensive cost picture, agencies can compare two or more design alternatives that are assumed to deliver equivalent benefits and select the option that yields the lowest net‑present cost over a defined analysis period, while still respecting any initial‑cost constraints imposed by policy or funding. The performance goal of minimizing overall life‑cycle cost is reinforced by explicit thresholds: alternatives whose net‑present‑value differences are less than ten percent are treated as cost‑equivalent, whereas a user‑cost NPV gap greater than twenty percent signals the need for a careful evaluation of alternative delivery approaches. LCCA further addresses uncertainty by incorporating probabilistic techniques—often through tools such as FHWA’s RealCost—that model variability in initial costs, discount rates, and the timing and magnitude of future maintenance, thereby quantifying risk and supporting more reliable decisions. In addition to pure cost considerations, the analysis supports broader performance objectives, including durability and sustainability, because longer‑lasting pavements reduce life‑cycle expenditures and improve environmental outcomes. Ultimately, LCCA provides a decision‑support framework that aligns agency objectives, statutory requirements, and risk‑aware cost minimization across the full pavement life cycle. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p>The following figure illustrates an example projected life-cycle cost stream.</p>
+<!-- concept-compliance:begin fig=ae9c4344 n=1 -->
+<figure class="cmp-figure" id="cmp-life-cycle-cost-analysis-1">
+<img src="assets/life-cycle-cost-analysis/ae9c43446d5e8390632fd8fa69bcc20322f1e6ce736e00369b4510c1e57cdf68.jpg" alt="Diagram of a life-cycle cost stream showing agency and user costs at initial construction, two rehabilitation events, and end of analysis." aria-describedby="cmp-life-cycle-cost-analysis-1-ld">
+<figcaption>Example projected life-cycle cost stream diagram (FHWA 2002). [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</figcaption>
+</figure>
+<div id="cmp-life-cycle-cost-analysis-1-ld" hidden>
+<p>The diagram illustrates a projected life-cycle cost stream over time. The vertical axis represents Estimated Activity Costs.</p>
+<p>At time Ti, Initial Construction occurs, involving Agency Costs on the axis and upward User Costs. At time TRSL, the End of Analysis Period, Remaining Service Life Values are shown as downward Agency Costs and User Costs.</p>
+</div>
+<details class="cmp-longdesc">
+<summary>Text description of this figure</summary>
+<p>The diagram illustrates a projected life-cycle cost stream over time. The vertical axis represents Estimated Activity Costs.</p>
+<p>At time Ti, Initial Construction occurs, involving Agency Costs on the axis and upward User Costs. At time TRSL, the End of Analysis Period, Remaining Service Life Values are shown as downward Agency Costs and User Costs.</p>
+</details>
+<!-- concept-compliance:end -->
+
+<p>The figure displays a timeline of estimated agency timing with vertical bars representing estimated activity costs at specific intervals. These costs are categorized into agency costs, which occur at the baseline, and user costs, which are shown as additional expenditures occurring during initial construction, first rehabilitation, second rehabilitation, and at the end of the analysis period.</p>
+<p><small>[1] — Ch. 11 (pp. 48–407)</small></p>
+<h2 id="scope-and-applicability">Scope and applicability</h2>
+<p>Life‑Cycle Cost Analysis (LCCA) is appropriate for pavement projects that have a clearly defined schedule of initial and future activities, whether the work involves new construction, routine maintenance, or rehabilitation of existing asphalt or concrete surfaces. It can be applied to any asset condition as long as the agency can supply reliable cost, service‑life, traffic, and material‑performance inputs before the analysis. The method is most useful when a decision must be made among alternatives that are expected to deliver comparable performance and whose benefits can be expressed in monetary terms. Typical decision points include selecting a pavement type—such as full‑depth HMA, deep‑strength HMA, jointed plain concrete pavement, or continuously reinforced concrete pavement—choosing a rehabilitation strategy, or evaluating alternative materials like asphalt rubber. LCCA is carried out during the planning or design phase, at the alternative‑selection stage, and is used to compare two or more competing options that provide equivalent benefits over an identical analysis period. For large, high‑cost projects—specifically National Highway System projects exceeding $25 million—the technique is mandated as a decision‑support tool, and many agencies also employ it for major projects where pavement type must be chosen in the design phase. LCCA is compatible with all major delivery methods, including traditional design‑bid‑build, alternate‑design‑alternate‑bid, design‑build, and design‑build‑maintain; in each case the analysis is performed early, using preliminary assumptions, to guide selection of the pavement design and to incorporate the present value of construction, maintenance, and user costs. When alternatives are compared, agency‑cost NPVs that differ by less than ten percent are treated as cost‑equivalent, whereas a user‑cost NPV gap greater than twenty percent triggers a detailed suitability review. The analyst may use deterministic or probabilistic approaches, such as those implemented in the RealCost tool, to compute discounted agency and work‑zone user costs for the alternatives under consideration. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 48–407)</small></p>
+<p>Life‑Cycle Cost Analysis is most useful when the alternatives being evaluated differ only in their cost structures and the benefits they provide are essentially the same. It becomes inappropriate the moment the alternatives deliver different levels of service or other outcomes that cannot be expressed in monetary terms. In such cases the assumption that only differential costs matter is violated, and a purely cost‑based ranking cannot reliably identify the preferred option. The same limitation applies when equity, environmental justice, clean‑air or water, habitat impacts, work‑zone safety, or local‑development effects are material to the decision but cannot be monetized; LCCA does not capture those factors unless they are first converted into cost equivalents. A further situation in which LCCA should not be the sole tool is when the user‑cost component is highly uncertain, when it does not affect the agency’s budget, or when the magnitude of user costs is so large that it overwhelms the agency‑cost comparison. FHWA guidance recommends treating user costs separately—either by applying a different weight or by conducting a distinct user‑cost analysis—so that the agency’s own expenditures can be evaluated without distortion. The method also loses relevance when the necessary agency‑cost inputs or service‑life assumptions are missing. RealCost, for example, does not generate agency cost or service‑life data for individual construction, maintenance, or rehabilitation activities; those values must be supplied by the owner beforehand. If those inputs are unavailable, or if non‑economic considerations such as environmental, societal, or agency‑specific priorities dominate the decision, LCCA alone cannot provide a complete basis for selection. Under these circumstances agencies typically turn to alternative decision frameworks that can incorporate both monetary and non‑monetary criteria. Benefit‑cost analysis, incremental BCA, utility theory, and other value‑engineering approaches are commonly employed to balance cost information with safety, environmental, equity, and other stakeholder values. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 48–406)</small></p>
+<h2 id="information-needs">Information needs</h2>
+<p>Life‑Cycle Cost Analysis for a pavement project must be supplied with a comprehensive set of inputs that span condition, site, cost, traffic, environmental, and stakeholder dimensions. Condition information consists of pavement performance data and the historical frequency and cost of maintenance and rehabilitation actions, which allow the model to predict when future activities will be required. Site information begins with the early‑stage design assumptions that define the selected pavement type and its principal design features; these assumptions are used by planners, designers, and right‑of‑way teams to develop detailed plans. Cost data include the agency‑determined unit costs for materials and construction, the construction bid amount, the contractor’s annual maintenance cost, and the projected future agency maintenance and rehabilitation expenditures for each alternative. For each activity the agency must also provide the expected service life, and a discount rate is applied to convert all future outlays to present value. The analysis incorporates assumed maintenance cycles and any policy‑based or standard parameters that the agency has adopted. Traffic‑related user‑cost inputs require vehicle‑class classifications, the distinction between urban and rural trips, and the purpose of the trip (business or personal) so that vehicle operating costs (wear‑and‑tear, fuel, repairs) and delay costs arising from construction‑related congestion can be quantified. RealCost or similar software computes these user‑cost components separately from the agency‑budget costs. Finally, environmental, societal, and other agency‑specific considerations supplied by the owner or other stakeholders are entered to reflect broader impacts, and the resulting net‑present‑value differences are compared against decision thresholds—differences of less than ten percent are treated as essentially equivalent, whereas differences exceeding twenty percent trigger additional evaluation. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 403–406)</small></p>
+<p>A pavement life‑cycle cost analysis can only be trusted when the analyst supplies cost and timing data that are as precise and up‑to‑date as possible. The most influential factor is the exact identification of when each activity—whether initial construction, routine maintenance, rehabilitation, or end‑of‑life treatment—will occur and the amount it will cost. All economic inputs must be reasonable and encompass the entire spectrum of expenses associated with design, construction, maintenance, and disposal, so that the discounted net present value accurately reflects each alternative. High‑quality information on pavement costs, performance levels, and maintenance actions is essential for constructing realistic input‑value distributions, whether the analysis follows a deterministic or a probabilistic framework. When data are missing, outdated, or incomplete, developing appropriate statistical descriptions becomes labor‑intensive and the resulting cost estimates lose credibility, forcing the analyst to rely on the best available, current information to capture real‑world variability and risk. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 400–405)</small></p>
+<h2 id="alternatives">Alternatives</h2>
+<p>To conduct a life‑cycle cost analysis, the analyst should line up a set of alternatives that are expected to provide the same level of service to road users but differ in key attributes such as pavement type, design depth, material composition, construction method, maintenance or rehabilitation strategy, and end‑of‑life disposition. The core programmatic options tracked by most pavement management systems—new construction, preservation, rehabilitation, and, where appropriate, routine maintenance—must be included, and each should be evaluated for both agency and work‑zone user costs. When comparing pavement structures, alternatives such as full‑depth hot‑mix asphalt versus deep‑strength hot‑mix asphalt, or jointed plain concrete versus continuously reinforced concrete, are typical candidates, as are material substitutions like asphalt‑rubber mixes in place of conventional hot‑mix asphalt. The analysis also needs to consider the choice of construction delivery method, for example design‑bid‑build, design‑build, or design‑build‑maintain, because each method carries its own cost and risk profile. For each alternative the analyst estimates the schedule of activities, discounts all costs to present‑day dollars, and aggregates them into a net present cost or net present value. When the alternatives have identical benefits, the same analysis period—generally the shortest among the options—should be used, and any residual value at the end of that period must be represented either by a salvage value for the materials or by the value of the remaining service life, but not both. Cost‑effectiveness is judged by comparing net present values; alternatives whose NPVs differ by less than ten percent are usually regarded as essentially equivalent, while a divergence of more than twenty percent in the user‑cost component signals the need for further evaluation. The analyst may also employ equivalent uniform annual cost when analysis periods differ, and should incorporate any variability in input parameters such as material costs or expected service life to ensure robust decision making. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 50–407)</small></p>
+<h2 id="decision-criteria">Decision criteria</h2>
+<p>According to FHWA guidance, the decision in a Life‑Cycle Cost Analysis is governed primarily by the total life‑cycle cost of the alternatives. The analysis compares the net present value of construction, maintenance, agency, and work‑zone user costs over the defined analysis period, and the alternative with the lowest discounted cost is selected, provided the alternatives deliver equivalent levels of service. When the net‑present‑value differences are less than about ten percent the options are treated as essentially equivalent, whereas differences exceeding roughly twenty percent require a more detailed review. An initial‑cost limit may also be imposed, so the chosen alternative must stay within that budget while minimizing overall cost. Cost remains the controlling criterion even though the schedule of activities influences user‑delay costs and therefore the life‑cycle cost. If alternatives differ in performance, safety, or other benefits, those factors must be monetized and incorporated into the cost model; otherwise cost alone cannot dictate the choice. Consequently, cost drives the decision in equal‑benefit scenarios, and other non‑monetary considerations such as work‑zone safety, environmental impacts, accessibility, or public impact are evaluated only after the cost comparison has identified the most economical option. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 48–406)</small></p>
+<p>Life‑cycle cost analysis is fundamentally an economic technique that evaluates the total cost of a pavement investment over a defined analysis period, operating under the assumption that all alternatives provide the same level of benefit; consequently, only differential costs are compared. The dominant weighting criterion is the minimization of the overall life‑cycle cost to the agency, with the initial construction outlay treated as a budget constraint rather than a competing objective, so the preferred alternative is the one that yields the lowest total cost while remaining within any upfront budget limit. When alternatives have identical benefits, monetary metrics such as net present value or equivalent uniform annual cost are applied first; if the net present values differ by less than about ten percent the alternatives are regarded as having comparable costs, whereas larger gaps become decisive. User‑cost streams are handled in a separate cost stream because they do not debit agency budgets and can be large enough to dominate the decision; if the user‑cost net present values diverge by roughly twenty percent, the suitability of the project for an alternate‑design‑alternate‑bid approach must be re‑examined. Because many important factors—such as work‑zone safety, environmental impacts, or local development—cannot be readily expressed in dollars, LCCA results are often combined with utility‑theory or value‑engineering methods to balance monetary and non‑monetary considerations, recognizing that LCCA alone may not be sufficient when benefits differ among alternatives. Finally, end‑of‑analysis values such as a salvage value versus a remaining service‑life value are mutually exclusive; the analyst selects the value that reflects the agency’s realistic plan for the pavement at the end of the analysis period and allocates it either as a positive cash flow at that point or as a cost reduction for the next project, taking care to avoid double counting. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 48–406)</small></p>
+<h2 id="analysis-methods-and-tools">Analysis methods and tools</h2>
+<p>Life‑Cycle Cost Analysis (LCCA) for pavements relies on a set of quantitative evaluation tools that convert construction, maintenance, rehabilitation, and user‑impact activities into comparable monetary terms. The principal decision‑support platform is the FHWA RealCost program, an Excel‑based application that automates the LCCA methodology and computes both agency and work‑zone user costs for new construction, maintenance, and rehabilitation. A comparable tool is Caltrans’ CA4PRS software, and many states supplement these with their own spreadsheet‑based applications that embed agency‑specific unit costs, discount rates, and maintenance cycles. Pavement management systems serve as another essential tool, gathering condition ratings and tracking treatment actions so that the timing of interventions can be optimized. The core economic technique employed is discounting, which converts all projected costs to present‑day dollars and aggregates them into a net present value (NPV) or net present cost (NPC). When alternatives share identical analysis periods, the NPV or NPC values are compared directly; if the analysis periods differ, equivalent uniform annual cost (EUAC) analysis is used. Agencies often augment the monetary comparison with benefit‑cost analysis, including its incremental form, and may invoke utility‑theory or value‑engineering approaches when non‑monetary factors such as safety or environmental impact must be weighed. LCCA can be performed deterministically, using fixed input values to produce a single NPV, or probabilistically, assigning statistical distributions to inputs and running Monte‑Carlo‑type simulations—features that are built into RealCost—to generate a range of outcomes and support risk quantification. Sensitivity analyses, typically varying one input at a time, are routinely run to test result stability. In practice the NPV results are frequently embedded in an “A + B” bidding framework, where “A” represents the contractor’s bid and “B” is the present value of future agency costs; alternatives whose NPVs differ by less than ten percent are treated as cost‑equivalent, prompting further scrutiny for larger gaps. Although sophisticated software is available, LCCA can also be executed with simple tools such as pencil‑and‑paper calculations, hand calculators, or generic spreadsheet models. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 48–406)</small></p>
+<p>Life‑cycle cost analysis is built on a series of foundational assumptions that shape every output. The analysis begins by treating all competing alternatives as delivering an identical level of service, which permits the focus to be placed solely on differential costs and to express any benefits only when they can be quantified in monetary terms. The agency’s primary goal is assumed to be the minimization of total pavement cost over a defined analysis horizon, and in some cases this minimization must occur while respecting a pre‑specified initial‑cost budget. To enable a fair comparison, a common analysis period—usually the shortest of the alternatives under consideration—is imposed on every option, and any remaining service life or salvage value at the end of that period is entered as a single cash inflow, with the analyst selecting the value that realistically reflects agency intent. All future cost streams are expressed in constant (current) dollars and discounted to present value using a real discount rate that reflects both long‑term historical trends and near‑term projections; agencies typically draw this rate from sources such as OMB Circular A‑94 Appendix C or the real rates on Treasury securities. Because higher discount rates depress the present value of future expenditures and lower or negative rates inflate them, the choice of discount rate introduces considerable uncertainty tied to future interest‑rate and inflation conditions.</p>
+<p>User‑related costs—vehicle operating, delay, and crash costs—are assumed to depend on vehicle class, trip type, and purpose, and are often estimated with tools such as FHWA RealCost. However, the methodology for quantifying these costs is debated, leading many design‑bid‑build projects to omit them and to assume that agency maintenance expenses and associated user‑delay costs will remain constant regardless of contractor. The deterministic approach further assumes that all input values, including activity timing, unit costs, traffic volumes, service lives, and the discount rate, are fixed, thereby ignoring the natural variability of those parameters. Consequently, uncertainty arises from possible changes in initial construction costs, fluctuations in discount rates over the analysis horizon, and the unpredictable timing and magnitude of future maintenance and rehabilitation actions. Additional sources of uncertainty include the predetermined unit prices for materials, the service‑life expectations for each construction, maintenance, and rehabilitation element, and the traffic‑volume forecasts that drive pavement wear. Agency‑specific software tools, often custom spreadsheet‑based programs, embed parameters that can differ markedly from one jurisdiction to another, further contributing to result variability.</p>
+<p>When these uncertainties are recognized, a probabilistic approach can be employed, assigning statistical distributions (e.g., means and standard deviations) to each input to capture variability. This method requires high‑quality cost, performance, and maintenance data, and it can reveal that comparative cost rankings shift under different project conditions. The FHWA adopts practical thresholds to manage uncertainty: alternatives whose net‑present‑value differences are less than ten percent are treated as essentially equivalent, while projects where projected user‑cost differences exceed twenty percent are flagged for additional review. These thresholds, together with the choice between deterministic and probabilistic modeling, the selection of analysis period, and the handling of end‑of‑analysis values, collectively define the assumptions and uncertainties that drive the outcomes of a life‑cycle cost analysis. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p>The following figure illustrates a probabilistic analysis of two design alternatives.</p>
+<!-- concept-compliance:begin fig=daf54c8e n=2 -->
+<figure class="cmp-figure" id="cmp-life-cycle-cost-analysis-2">
+<img src="assets/life-cycle-cost-analysis/daf54c8e3f2c216a2ee60d9900aaed89e810b6285417d75e1dc5278feba539d6.jpg" alt="Probability density functions for the Net Present Value of two competing design alternatives." aria-describedby="cmp-life-cycle-cost-analysis-2-ld">
+<figcaption>Probability density functions for the Net Present Value of two competing design alternatives. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</figcaption>
+</figure>
+<div id="cmp-life-cycle-cost-analysis-2-ld" hidden>
+<p>A line chart displays the probability density functions for the Net Present Value of two competing design alternatives. The horizontal axis represents Net Present Value in $ Millions, ranging from 18 to 38. The vertical axis represents Relative Probability, ranging from 0 to 0.6.</p>
+<p>The chart features two curves.</p>
+</div>
+<details class="cmp-longdesc">
+<summary>Text description of this figure</summary>
+<p>A line chart displays the probability density functions for the Net Present Value of two competing design alternatives. The horizontal axis represents Net Present Value in $ Millions, ranging from 18 to 38. The vertical axis represents Relative Probability, ranging from 0 to 0.6.</p>
+<p>The chart features two curves.</p>
+</details>
+<!-- concept-compliance:end -->
+
+<p>The figure displays two probability distributions representing the Net Present Value for Alternative A and Alternative B. Alternative A is characterized by a narrow distribution with a high peak, indicating low variability and high certainty in its projected value. Alternative B is characterized by a wide, flat distribution, indicating high variability and significant uncertainty in its projected value. This visualization demonstrates the probabilistic approach to LCCA, which uses statistical descriptions of input distributions to account for uncertainty in costs and timing.</p>
+<p><small>[1] — Ch. 11 (pp. 48–407)</small></p>
+<h2 id="stakeholders-and-constraints">Stakeholders and constraints</h2>
+<p>The owner or agency that holds title to the project is the primary participant in the life‑cycle cost analysis. It supplies the fundamental cost and service‑life assumptions, runs the LCCA, and ultimately decides which pavement type and principal design features will be adopted. Planners, designers, and right‑of‑way acquisition teams contribute detailed design information; they use the LCCA outcomes to develop specifications, acquire land, and prepare bid packages. When the project is delivered through design‑build or design‑build‑maintain contracts, the agency also reviews the contractors’ bids and the projected future agency and user costs before approving the selected proposal. Agency decision‑makers, or the owner’s officials, combine the economic metrics generated by the analysis with environmental, societal, and other agency‑specific considerations to select and formally approve the preferred pavement alternative. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 405–406)</small></p>
+<p>Life‑cycle cost analysis is bounded by a hierarchy of federal statutes, executive orders, FHWA policy, and state agency regulations. The National Highway System Designation Act of 1995 first required LCCA for NHS projects exceeding $25 million, a mandate later withdrawn by TEA‑21, yet TEA‑21 still obliges agencies to evaluate total economic worth by accounting for initial and discounted future costs. The 2012 federal transportation authorization further encourages broader use. Executive Order 13123 and OMB Circular A‑94, particularly Appendix C, prescribe that the discount rate be based on real‑interest rates on Treasury securities. FHWA policy adds procedural limits: all alternatives must be analyzed over a common period, usually the shortest among them, and must include salvage value at the end of that period. Alternatives must deliver the same level of performance; when benefits differ, LCCA alone is insufficient. User costs are to be calculated separately from agency costs following NCHRP 2004 guidance and weighted differently because they do not draw on agency budgets. Procurement rules shape which cost streams may be included: design‑bid‑build analyses typically omit user costs, whereas design‑build‑maintain and alternate‑design‑alternate‑bid can incorporate them. Quantitative thresholds further constrain decisions: net‑present‑value differences of less than about 10 percent are treated as cost‑equivalent, while a user‑cost NPV gap exceeding roughly 20 percent triggers a detailed suitability review for ADAB projects. Agencies must also satisfy any initial‑cost budget limit while seeking to minimize life‑cycle cost over the defined analysis period. State highway agencies reinforce these constraints through policies that prescribe agency‑specific inputs such as predetermined unit costs for materials and labor, fixed discount rates, and assumed maintenance cycles that define timing and frequency of rehabilitation. Many states also impose a size threshold for pavement projects, requiring LCCA when a project exceeds that threshold. Collectively, these statutes, orders, FHWA directives, procurement rules, and state‑level policies define the permissible scope of LCCA and the data that must be incorporated, thereby shaping the selection of alternatives. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 48–406)</small></p>
+<h2 id="timing-and-implementation">Timing and implementation</h2>
+<p>The agency should run the LCCA at the earliest stage of a project, when only preliminary assumptions and design inputs are available. At that point the owner uses the analysis, together with other criteria, to choose the pavement type and principal design features (such as full‑depth HMA versus deep‑strength HMA or JPCP versus CRCP). The resulting selection then guides planners, designers, right‑of‑way acquisition and bid preparation. Thus the LCCA decision is made before detailed design and procurement, effectively during the preliminary design phase. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 405–406)</small></p>
+<p>Action to conduct a life‑cycle cost analysis is set in motion when a project meets a statutory or agency‑defined threshold. Under the 1995 National Highway System Designation Act, any NHS project with an estimated cost greater than $25 million required an LCCA, and many state regulations now echo that size limit, so any pavement project that exceeds the prescribed monetary or mileage criteria triggers the analysis before design or construction proceeds. Within the analysis itself, a trigger occurs at the end of the predefined analysis horizon, at which point the analyst must assign an end‑of‑analysis value—either a salvage value or a remaining service‑life value—that reflects the agency’s realistic plan for the pavement and compels collection of condition, ownership, and cost‑saving data. Financial thresholds also prompt action: when net‑present‑value comparisons among alternatives differ by less than about ten percent the options are treated as cost‑equivalent, but a user‑cost NPV gap exceeding roughly twenty percent forces a careful re‑evaluation of the chosen design approach and may require adjustment of the LCCA. Finally, contractual schedule deadlines act as triggers; exceeding the agreed number of construction work days incurs penalties that must be incorporated into the analysis, while early‑completion incentives similarly alter the cost picture. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 48–406)</small></p>
+<p>To carry out the chosen life‑cycle cost analysis, the analyst first prepares a comprehensive schedule that lists the initial construction or rehabilitation tasks and all subsequent maintenance and rehabilitation activities over the analysis horizon. Cost estimates are then gathered for each scheduled activity, creating a projected cost stream that is discounted to present‑day dollars to produce a net present cost for decision making. This work demands analyst time for schedule development, cost estimation, and economic calculations, as well as the data and computational tools required for discounting and cost aggregation. Because the selected option is the probabilistic LCCA, the analyst must also obtain FHWA’s RealCost software and a reliable database of pavement unit costs, performance metrics, and maintenance records. Additional time is allocated to collect the raw data and to construct statistical distributions for each input variable, a step described as time‑consuming. As a result, the overall schedule for the probabilistic analysis is longer than for a deterministic run, reflecting the extra effort needed to develop and validate the input‑value distributions before the simulation can be executed. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 400–405)</small></p>
+<h2 id="outcomes-and-follow-up">Outcomes and follow-up</h2>
+<p>Success in a Life‑Cycle Cost Analysis is realized when the analysis unequivocally identifies the pavement design, construction, and maintenance alternative that delivers the smallest total economic burden over the agency‑defined horizon.  This means that, after assembling a complete schedule of initial and future activities, estimating realistic capital, maintenance, rehabilitation and user‑delay costs, and converting every projected outlay to present‑day dollars through discounting, the resulting net present value (or net present cost) is the lowest among all comparable options.  If the agency imposes an initial‑cost ceiling, the chosen alternative must also respect that limit.  When alternatives differ only modestly—NPVs within ten percent of each other—they are treated as cost‑equivalent, whereas a user‑cost NPV gap exceeding twenty percent triggers a detailed suitability review.  For alternatives with differing analysis periods, an equivalent uniform annual cost calculation is applied to ensure a fair comparison.  The measurement of success therefore rests on the computed NPV/NPC (or EUAC) figures, the clear ranking of alternatives, and the verification that the selected option meets any prescribed thresholds.  A robust LCCA also quantifies uncertainty by generating a statistical distribution of net present costs and conducting sensitivity analyses to demonstrate confidence in the results.  Reliable cost, performance and maintenance data, appropriate input‑value distributions, and the use of capable software such as RealCost are essential to produce an accurate, real‑world economic assessment that supports informed decision‑making. [<sup><a href="#ref-1" aria-label="Reference 1">1</a></sup>]</p>
+<p><small>[1] — Ch. 11 (pp. 142–406)</small></p>
+<section class="references" aria-labelledby="references-heading">
+<h2 id="references-heading">References</h2>
+<ol>
+<li id="ref-1">T. J. Van Dam, J. T. Harvey, S. T. Muench, K. D. Smith, M. B. Snyder, I. L. Al-Qadi, H. Ozer, J. Meijer, P. V. Ram, J. R. Roesler, and A. Kendall, &quot;Towards Sustainable Pavement Systems: A Reference Document,&quot; Applied Pavement Technology, Inc., Rep. FHWA-HIF-15-002, 2015.</li>
+</ol>
+</section></article>
+<div id="uc-banner" role="status" title="This page is still being built and may change."><span aria-hidden="true">🚧</span> Under construction</div>
+</main>
+</div>
+<div id="lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="lb-cap"><button class="lb-close" aria-label="Close">×</button><img alt=""><div class="lb-cap" id="lb-cap"></div></div>
+<script>
+(function () {
+  var toggle = document.getElementById('navToggle');
+  var sidebar = document.getElementById('sidebar');
+  var mobile = window.matchMedia('(max-width: 760px)');
+  function setInert() { if (sidebar) { if (mobile.matches && !sidebar.classList.contains('open')) { sidebar.setAttribute('inert', ''); } else { sidebar.removeAttribute('inert'); } } }
+  setInert();
+  if (mobile.addEventListener) mobile.addEventListener('change', setInert);
+  if (toggle && sidebar) {
+    toggle.addEventListener('click', function () {
+      var open = sidebar.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        sidebar.removeAttribute('inert');
+        var first = sidebar.querySelector('input, a, summary');
+        if (first) first.focus();
+      } else {
+        setInert();
+        toggle.focus();
+      }
+    });
+    sidebar.addEventListener('click', function (e) {
+      if (e.target.closest('a') && mobile.matches) {
+        sidebar.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+        setInert();
+      }
+    });
+  }
+  var filter = document.getElementById('filter');
+  var tree = document.getElementById('tree');
+  if (filter && tree) {
+    var snapshot = new Set();
+    tree.querySelectorAll('details').forEach(function (d) { if (d.hasAttribute('open')) snapshot.add(d); });
+    filter.addEventListener('input', function () {
+      var q = filter.value.trim().toLowerCase();
+      var items = tree.querySelectorAll('li');
+      if (!q) {
+        items.forEach(function (li) { li.hidden = false; });
+        tree.querySelectorAll('details').forEach(function (d) { d.open = snapshot.has(d); });
+        return;
+      }
+      items.forEach(function (li) { li.hidden = true; });
+      tree.querySelectorAll('li > a').forEach(function (a) {
+        if (a.textContent.toLowerCase().indexOf(q) === -1) return;
+        var li = a.parentElement;
+        li.hidden = false;
+        var p = li.parentElement;
+        while (p && p !== tree) {
+          if (p.tagName === 'LI') p.hidden = false;
+          if (p.tagName === 'DETAILS') p.open = true;
+          p = p.parentElement;
+        }
+      });
+    });
+  }
+})();
+</script>
+<script>
+(function () {
+  var lb, img, cap, closeBtn, opener;
+  function capFor(el) { var f = el.closest('figure'), fc = f && f.querySelector('figcaption');
+    var p = el.closest('p'), em = p && p.querySelector('em');
+    return (fc ? fc.textContent.trim().replace(/\s*\[\d+\]$/, '') : '')
+      || (em ? em.textContent.trim() : '') || el.getAttribute('alt') || ''; }
+  function openLb(el, btn) { if (!lb) return; opener = btn; img.setAttribute('src', el.getAttribute('src'));
+    var c = capFor(el); img.setAttribute('alt', c); cap.textContent = c;
+    cap.style.display = c ? '' : 'none';
+    lb.classList.add('open'); lb.setAttribute('aria-hidden', 'false'); closeBtn.focus(); }
+  function closeLb() { if (!lb || !lb.classList.contains('open')) return; lb.classList.remove('open');
+    lb.setAttribute('aria-hidden', 'true'); img.removeAttribute('src');
+    if (opener) { opener.focus(); opener = null; } }
+  document.addEventListener('DOMContentLoaded', function () {
+    lb = document.getElementById('lightbox'); if (!lb) return;
+    img = lb.querySelector('img'); cap = lb.querySelector('.lb-cap'); closeBtn = lb.querySelector('.lb-close');
+    lb.addEventListener('click', closeLb);
+    document.querySelectorAll('article img').forEach(function (el) {
+      var c = capFor(el), btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'lb-open'; btn.textContent = 'Enlarge figure';
+      btn.setAttribute('aria-label', c ? 'Enlarge figure: ' + c : 'Enlarge figure');
+      el.insertAdjacentElement('afterend', btn);
+      btn.addEventListener('click', function () { openLb(el, btn); });
+      el.addEventListener('click', function () { openLb(el, btn); });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!lb.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLb();
+      else if (e.key === 'Tab') { e.preventDefault(); closeBtn.focus(); }
+    });
+  });
+})();
+</script>
+</body>
+</html>
